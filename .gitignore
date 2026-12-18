@@ -1,0 +1,23 @@
+# Data (download from Zenodo, CC BY 4.0, do not redistribute raw)
+data/
+*.mat
+*.h5
+*.hdf5
+# Weights / checkpoints
+*.pt
+*.pth
+*.ckpt
+models/
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+# Node / demo build
+node_modules/
+dist/
+# OS / editor
+.DS_Store
+.vscode/
+.idea/

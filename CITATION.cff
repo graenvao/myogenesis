@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it and the KIN-MUS UJI dataset."
+title: "MyoGenesis"
+authors:
+  - family-names: "Alrasyid"
+    given-names: "Muhammad Revo Akbar"
+version: "0.1.0"
+date-released: "2026-12-19"
+license: MIT
+references:
+  - type: dataset
+    title: "A calibrated database of kinematics and EMG of the forearm and hand during activities of daily living"
+    authors:
+      - family-names: "Jarque-Bou"
+        given-names: "Néstor J."
+      - family-names: "Vergara"
+        given-names: "Margarita"
+      - family-names: "Sancho-Bru"
+        given-names: "Joaquín L."
+      - family-names: "Gracia-Ibáñez"
+        given-names: "Verónica"
+      - family-names: "Roda-Sales"
+        given-names: "Alba"
+    doi: "10.5281/zenodo.3469380"
+    license: "CC-BY-4.0"
+    year: 2019
