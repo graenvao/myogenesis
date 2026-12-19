@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MyoGenesis — Can 3 muscle sensors reconstruct your hand?</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="wordmark">MYOGENESIS</div>
+  <div class="top-meta">
+    <span id="sourceLabel" class="source-label">Loading data…</span>
+    <span class="top-sep" aria-hidden="true"></span>
+    <span>Forearm EMG → hand pose</span>
+  </div>
+</header>
+
+<main>
+  <section class="intro">
+    <h1>Can 3 muscle sensors<br>reconstruct your hand?</h1>
+    <div class="intro-side">
+      <p class="lede">Left: the hand as recorded. Right: the same moment,
+      rebuilt from forearm muscle signals alone. Amber marks the joints
+      the model gets most wrong.</p>
+      <div class="big-metric" aria-live="off">
+        <span id="maeValue">—</span><span class="mae-unit">°</span>
+        <span id="maeCaption" class="mae-caption">mean joint error, this frame</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Measured hand beside predicted hand">
+    <div class="hand-label label-measured">
+      <span class="swatch swatch-ivory" aria-hidden="true"></span>
+      <span class="hand-label-name">Measured</span>
+      <span class="hand-label-sub">recorded ground truth</span>
+    </div>
+    <div class="hand-label label-predicted">
+      <span class="swatch swatch-cyan" aria-hidden="true"></span>
+      <span class="hand-label-name" id="predLabel">Predicted · 3 channels</span>
+      <span class="hand-label-sub" id="predSub">from EMG only</span>
+    </div>
+    <div id="gl" role="img" aria-label="Two articulated 3D hands: measured in ivory on the left, predicted in cyan on the right"></div>
+    <div class="stage-divider" aria-hidden="true"></div>
+  </section>
+
+  <section class="emg" aria-label="Seven EMG channels, synced to playback">
+    <div class="emg-head">
+      <span class="emg-title">Forearm EMG</span>
+      <span id="emgNote" class="emg-note">7 recorded channels · bright = used by the model</span>
+      <span id="clock" class="clock">0.00 s</span>
+    </div>
+    <canvas id="emgCanvas"></canvas>
+  </section>
+
+  <section class="controls" aria-label="Playback controls">
+    <button id="playBtn" class="play" type="button" aria-label="Pause">
+      <svg id="playIcon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+        <rect id="iconBarL" x="2" y="1.5" width="3.4" height="11" fill="currentColor"/>
+        <rect id="iconBarR" x="8.6" y="1.5" width="3.4" height="11" fill="currentColor"/>
+        <path id="iconTri" d="M3 1.5 L12 7 L3 12.5 Z" fill="currentColor" style="display:none"/>
+      </svg>
+    </button>
+
+    <input id="scrub" type="range" min="0" max="1000" value="0" step="1"
+           aria-label="Scrub through the trial">
+
+    <div class="control-group">
+      <span class="control-label" id="chanLabel">Sensors</span>
+      <div class="segmented" role="group" aria-labelledby="chanLabel">
+        <button id="btn3" type="button" class="seg is-active" aria-pressed="true">3</button>
+        <button id="btn7" type="button" class="seg" aria-pressed="false">7</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label class="control-label" for="trialSelect">Trial</label>
+      <select id="trialSelect" aria-label="Choose a trial"></select>
+    </div>
+
+    <div class="trial-mae" title="Whole-trial mean absolute error over the 18 rendered joints (incl. derived DIP); not the primary 8-joint metric in the README">
+      <span>3 ch <strong id="mae3">—</strong></span>
+      <span class="trial-mae-sep">/</span>
+      <span>7 ch <strong id="mae7">—</strong></span>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span id="footerHonest">Recorded EMG playback. Not mind-reading. No clinical claim.</span>
+  <span id="footerData" class="footer-data"></span>
+</footer>
+
+<script src="vendor/three.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

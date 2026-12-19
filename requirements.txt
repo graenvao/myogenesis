@@ -1,0 +1,5 @@
+# Environment that produced the frozen results (2026-12-19):
+# Python 3.12.3, numpy 1.26.4, scipy 1.11.4. No scikit-learn / torch:
+# the ridge decoder is closed-form numpy; scipy is only for .mat loading.
+numpy==1.26.4
+scipy==1.11.4

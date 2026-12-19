@@ -3,17 +3,28 @@ data/
 *.mat
 *.h5
 *.hdf5
+*.npz
+*.npy
+*.mov
+*.mp4
 # Weights / checkpoints
 *.pt
 *.pth
 *.ckpt
+*.onnx
+*.joblib
+*.pkl
 models/
+checkpoints/
 # Python
 __pycache__/
 *.pyc
 .venv/
 venv/
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
 # Node / demo build
 node_modules/
 dist/
@@ -21,3 +32,11 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+# Local scratch / secrets
+.env
+*.log
+tmp/
+
+qa/
+!demo/data/
+!demo/data/demo.json

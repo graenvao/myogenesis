@@ -1,0 +1,79 @@
+{
+  "lag_ms": 100,
+  "alpha": 100.0,
+  "window_ms": 200,
+  "stride_ms": 50,
+  "best3_channels_0based": [
+    2,
+    3,
+    6
+  ],
+  "dev_subjects": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    16,
+    17,
+    19,
+    21,
+    22
+  ],
+  "test_subjects_reserved": [
+    5,
+    14,
+    15,
+    18,
+    20
+  ],
+  "primary_cols": [
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    14,
+    15
+  ],
+  "primary_names": [
+    "MCP2_F",
+    "PIP2_F",
+    "MCP3_F",
+    "PIP3_F",
+    "MCP4_F",
+    "PIP4_F",
+    "MCP5_F",
+    "PIP5_F"
+  ],
+  "angle_names_inferred_order": [
+    "CMC1_F",
+    "CMC1_A",
+    "MCP1_F",
+    "IP1_F",
+    "MCP2-3_A",
+    "MCP2_F",
+    "PIP2_F",
+    "MCP3_F",
+    "PIP3_F",
+    "MCP3-4_A",
+    "MCP4_F",
+    "PIP4_F",
+    "CMC5_F",
+    "MCP4-5_A",
+    "MCP5_F",
+    "PIP5_F",
+    "WRIST_F",
+    "WRIST_D"
+  ],
+  "trained_on": "all 17 development participants",
+  "test_evaluated": false
+}
