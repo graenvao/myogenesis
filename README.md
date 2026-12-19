@@ -8,11 +8,13 @@ seven EMG channels to three?
 
 An articulated 3D hand shows the measured pose (ivory) next to the pose
 predicted from muscle signals alone (cyan). Joints glow amber where the
-prediction error rises. Toggle 7 channels to 3 and watch what breaks.
+prediction error rises. Switch between ridge on 3 or 7 channels and the
+v2 GRU on 7 channels and watch what breaks.
 
 > Status: research prototype. The frozen held-out evaluation was run once
-> on 2026-12-19; numbers below are from `results/dev_results.json` and
-> `results/test_results.json` only.
+> on 2026-12-19; v1 numbers below are from `results/dev_results.json` and
+> `results/test_results.json`, v2 numbers from `results/v2_dev_results.json`
+> and `results/v2_3ch_clean_results.json` (development LOSO only).
 
 ## Results
 
@@ -109,8 +111,9 @@ contain future information and offline error is an upper bound on real-time
 performance; the same 26 ADLs appear in train and test, so this is
 interpolation inside a fixed task set, with novel grasps untested. The demo
 plays back 6 median-error **development** trials with LOSO predictions — not
-test data — and its on-screen error is averaged over 18 rendered joints
-including derived DIP joints, so it is not the primary metric above.
+test data. Its on-screen error is the primary-joint metric above
+(8 MCP/PIP joints, DIP derived and unscored), shown for ridge 3 ch,
+ridge 7 ch and the v2 GRU 7 ch on the same trials.
 
 ## What this is, and what it is not
 
@@ -171,8 +174,8 @@ Multi-output ridge regression (closed form, alpha 100), feature
 normalisation fit on training participants only, triplets retrained rather
 than zero-masked, identical lag/alpha/budget for 7 vs 3 channels. Baselines:
 median pose, mean pose, shuffled-EMG control, and persistence as an oracle
-reference. No deep model was run: ridge barely beats baseline
-cross-participant, so a temporal CNN was deferred to a possible v2 rather
+reference. No deep model was run for v1: ridge barely beats baseline
+cross-participant, so the deep model (v2, below) was kept separate rather
 than allowed to replace the honest baseline. Environment that produced the
 frozen results: Python 3.12.3, numpy 1.26.4, scipy 1.11.4
 (`requirements.txt` is pinned to these).
@@ -209,7 +212,7 @@ data/       downloaded dataset (git-ignored, not redistributed)
 
 Code: MIT (see `LICENSE`). Dataset: CC BY 4.0, credited above.
 
-## V2 deep model (development LOSO only, 2026-12-19)
+## V2 deep model (development LOSO only, 2026-12-19; clean 3 ch rerun 2026-12-20)
 
 GRU over multi-band covariance sequences (8 x 25 ms subwindows, causal
 20-60/60-150/150-450 Hz bands, trace-normalised covariance upper triangle +
@@ -224,18 +227,38 @@ not loaded, tuned on, or evaluated for v2. No test claim is made for v2.**
 | Ridge 7 ch (v1) | 16.67 | — |
 | GRU-Riemannian 7 ch (v2) | **15.49** | -1.19 deg, better in 17/17 participants |
 | Ridge 3 ch spots 3+4+7 (v1) | 16.86 | — |
-| GRU-Riemannian 3 ch (v2) | withdrawn | see correction below |
+| GRU-Riemannian 3 ch spots 3+4+7 (v2, clean rerun, 3 seeds) | **15.72 ± 0.05** | -1.14 deg vs ridge 3 ch, better in 17/17 participants |
 
-Correction (2026-12-19 audit): the v2 3-channel run divided covariance
-entries by the 7-channel trace and reused the 7-channel log-trace feature,
-so its 15.79 deg result and the +0.30 deg 7-to-3 channel cost are not valid
-3-sensor results and are withdrawn until features are recomputed from the
-3-channel submatrix only and the model is rerun. The honest 3-vs-7 comparison
-remains v1: +0.19 deg on development LOSO and +0.26 deg on the held-out test.
+Correction history: the first v2 3-channel run (2026-12-19) divided
+covariance entries by the 7-channel trace and reused the 7-channel
+log-trace feature, so its 15.79 deg result and +0.30 deg 7-to-3 cost were
+not valid 3-sensor results and were withdrawn. The clean rerun above
+(2026-12-20) recomputes every feature from the 3 selected channels only:
+channels are sliced before filtering, the 3x3 covariance is normalised by
+the 3-channel trace, and an anti-leak test
+(`tests/test_3ch_clean.py`) verifies the features are bit-identical when
+the other 4 channels are obliterated. Clean cost of dropping 7 to 3
+channels in v2: **+0.23 deg** (participant-bootstrap 95% CI
+[+0.10, +0.38]; 3 channels better for 4 of 17 participants; seed-0-only
+difference +0.29 deg). Against ridge 3 ch the clean GRU is -1.14 deg
+(CI [-1.48, -0.81]). The v1 comparisons stand as before: +0.19 deg on
+development LOSO and +0.26 deg on the held-out test. No held-out test
+claim is made for either v2 configuration.
 
-Limits: single seed; early-stop participant excluded from each fold's
+Limits: the 7-channel GRU is a single seed (the clean 3-channel rerun is
+3 seeds, 15.68-15.77 deg), so the paired +0.23 deg CI is a
+participant-bootstrap interval and does not include 7-channel seed
+variance; early-stop participant excluded from each fold's
 training (15 train participants vs ridge's 16, so v2 wins despite less
-training data); per-joint R2 remains near zero for index MCP/PIP. Demo data not
-regenerated (v2 predicts the 8 primary joints only; demo renders 18).
-Reproduce: `scripts/extract_v2_features.py`, then
-`scripts/train_v2_loso.py` on a CUDA machine.
+training data); per-joint R2 remains near zero for index MCP/PIP. The demo
+includes a GRU v2 mode: `scripts/export_v2_demo.py` exports the GRU's
+primary-8 predictions for the 6 demo trials (alignment asserted), and the
+demo composites them over ridge-7 for thumb/wrist/palm, labelled on
+screen; on those six median-ridge-error trials the GRU trial MAE ranges
+15.29–18.19° and is not always better than ridge.
+The demo shows the GRU 7-channel mode only; the clean 3-channel result
+above is reported here and in `results/v2_3ch_clean_results.json`, not
+rendered in the demo. Reproduce: `scripts/extract_v2_features.py`, then
+`scripts/train_v2_loso.py` on a CUDA machine; clean 3 ch:
+`scripts/extract_v2_3ch_clean_features.py`, then
+`scripts/train_v2_3ch_clean_loso.py`.

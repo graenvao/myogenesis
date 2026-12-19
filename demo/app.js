@@ -1,7 +1,10 @@
 "use strict";
 /* MyoGenesis demo — recorded EMG playback instrument.
-   Data: data/demo.json (see README.md). Falls back to a clearly
-   labelled synthetic placeholder so the UI works standalone. */
+   Data: data/demo.json (ridge 3/7) + data/v2-gru7.json (v2 GRU 7ch,
+   primary 8 joints only, composited over ridge-7 for thumb/wrist/palm
+   and labelled as such). See README.md. Falls back to a clearly
+   labelled synthetic placeholder so the UI works standalone, and to
+   the launch video if WebGL itself is unavailable. */
 
 const $ = (id) => document.getElementById(id);
 const DEG = Math.PI / 180;
@@ -15,6 +18,11 @@ const DEFAULT_JOINT_NAMES = [
   "wrist_flexion", "wrist_deviation", "palm_arch",
 ];
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+/* Demo-row columns of the 8 primary joints (index..pinky MCP/PIP), the
+   headline metric in the README and the only joints the v2 GRU predicts. */
+const PRIMARY_COLS = [3, 4, 6, 7, 9, 10, 12, 13];
+const PRIMARY_NAMES = ["index MCP", "index PIP", "middle MCP", "middle PIP",
+  "ring MCP", "ring PIP", "pinky MCP", "pinky PIP"];
 const lerp = (a, b, t) => a + (b - a) * t;
 
 /* ---------------- synthetic placeholder ---------------- */
@@ -151,7 +159,7 @@ function normaliseData(raw) {
 async function loadData() {
   for (const url of ["data/demo.json", "../data/demo.json"]) {
     try {
-      const res = await fetch(url, { cache: "no-store" });
+      const res = await fetch(url);
       if (!res.ok) continue;
       const data = normaliseData(await res.json());
       if (data) return { data, source: url };
@@ -170,7 +178,8 @@ function angleRowToFingers(row, jointNames) {
       const fi = FINGERS.findIndex((f) => s.includes(f) || (f === "pinky" && s.includes("little")));
       if (fi < 0) return;
       let ji = -1;
-      if (s.includes("cmc") || s.includes("mcp") && fi === 0) ji = fi === 0 ? (s.includes("cmc") ? 0 : 1) : 0;
+      if (s.includes("cmc")) ji = 0;
+      else if (s.includes("mcp")) ji = fi === 0 ? 1 : 0;
       else if (s.includes("pip")) ji = 1;
       else if (s.includes("dip")) ji = 2;
       else if (s.includes("ip")) ji = 2;
@@ -208,6 +217,18 @@ const KNUCKLE = [ // x, y, spread (rad about z)
   [-0.74, -0.12, 0.6], [-0.56, 0.96, 0.06], [-0.19, 1.08, 0.01],
   [0.19, 1.0, -0.05], [0.54, 0.83, -0.11],
 ];
+let _ringTexture = null;
+function errorRingTexture() {
+  if (_ringTexture) return _ringTexture;
+  const c = document.createElement("canvas");
+  c.width = c.height = 128;
+  const ctx = c.getContext("2d");
+  ctx.strokeStyle = "#e8a33d";
+  ctx.lineWidth = 9;
+  ctx.beginPath(); ctx.arc(64, 64, 52, 0, Math.PI * 2); ctx.stroke();
+  _ringTexture = new THREE.CanvasTexture(c);
+  return _ringTexture;
+}
 function buildHand(material, jointMaterial, withMarkers) {
   const hand = new THREE.Group();
   // Palm: rounded trapezoid, extruded.
@@ -254,15 +275,21 @@ function buildHand(material, jointMaterial, withMarkers) {
         material);
       seg.position.y = SEG_LEN[i][j] / 2;
       joint.add(seg);
-      if (withMarkers) {
-        const halo = new THREE.Mesh(
-          new THREE.SphereGeometry(r * 1.9, 18, 14),
-          new THREE.MeshBasicMaterial({ color: 0xe8a33d, transparent: true, opacity: 0, depthWrite: false }));
+      if (withMarkers && !(i > 0 && j === 2)) {
+        // DIP joints are derived (0.67 * PIP), not predicted: no marker.
+        // The ring is a sprite so it always faces the camera and, with
+        // depthTest off, can never hide inside the palm or a finger.
+        const ring = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: errorRingTexture(), transparent: true, opacity: 0,
+          depthTest: false, depthWrite: false,
+        }));
+        ring.renderOrder = 10;
         const core = new THREE.Mesh(
-          new THREE.SphereGeometry(r * 1.22, 18, 14),
-          new THREE.MeshBasicMaterial({ color: 0xf0aa3e, transparent: true, opacity: 0, depthWrite: false }));
-        joint.add(halo, core);
-        markers.push({ finger: i, joint: j, halo, core });
+          new THREE.SphereGeometry(r * 1.18, 18, 14),
+          new THREE.MeshBasicMaterial({ color: 0xf0aa3e, transparent: true, opacity: 0, depthTest: false, depthWrite: false }));
+        core.renderOrder = 9;
+        joint.add(ring, core);
+        markers.push({ finger: i, joint: j, ring, core, baseR: r });
       }
       fingerJoints.push(joint);
       parent = joint;
@@ -282,11 +309,27 @@ function poseHand(hand, fingersDeg, wristDeg) {
 
 /* ---------------- app state ---------------- */
 const state = {
-  data: null, trial: null, channels: 3,
+  data: null, trial: null, model: "ridge3", channels: 3,
   pos: 0, playing: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-  scrubbing: false, emgScale: new Array(7).fill(1),
-  mae3: 0, mae7: 0,
+  scrubbing: false, emgLo: new Array(7).fill(0), emgHi: new Array(7).fill(1),
+  maeRidge3: 0, maeRidge7: 0, maeGru7: null, endHoldUntil: 0,
 };
+/* v2 GRU predictions, lazy-loaded (data/v2-gru7.json): trial id -> rows
+   of 8 primary-joint angles, frame-aligned with demo.json. */
+const gru = { byId: null, promise: null, failed: false };
+function loadGru() {
+  if (gru.byId) return Promise.resolve(gru.byId);
+  if (gru.promise) return gru.promise;
+  gru.promise = fetch("data/v2-gru7.json")
+    .then((res) => { if (!res.ok) throw new Error("v2 data " + res.status); return res.json(); })
+    .then((raw) => {
+      gru.byId = {};
+      for (const t of raw.trials) gru.byId[t.id] = t.angles_primary8;
+      return gru.byId;
+    })
+    .catch((err) => { gru.failed = true; gru.promise = null; throw err; });
+  return gru.promise;
+}
 let renderer, scene, camera, handMeasured, handPredicted;
 
 function initGL() {
@@ -296,7 +339,7 @@ function initGL() {
   el.appendChild(renderer.domElement);
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(34, 2, 0.1, 60);
-  camera.position.set(0, 0.45, 13.1);
+  camera.position.set(0, 0.45, 12.3);
   camera.lookAt(0, 0.1, 0);
   scene.add(new THREE.AmbientLight(0xffffff, 0.62));
   const key = new THREE.DirectionalLight(0xfff4e2, 1.75);
@@ -316,14 +359,14 @@ function initGL() {
   });
   handMeasured = buildHand(ivory, ivoryJoint, false);
   handPredicted = buildHand(cyan, cyanJoint, true);
-  handMeasured.group.position.set(-2.25, -0.02, 0);
-  handPredicted.group.position.set(2.25, -0.02, 0);
-  handMeasured.group.scale.setScalar(1.07); handPredicted.group.scale.setScalar(1.07);
+  handMeasured.group.position.set(-2.3, -0.05, 0);
+  handPredicted.group.position.set(2.3, -0.05, 0);
+  handMeasured.group.scale.setScalar(1.16); handPredicted.group.scale.setScalar(1.16);
   handMeasured.group.rotation.y = 0.16;
   handPredicted.group.rotation.y = -0.16;
   scene.add(handMeasured.group, handPredicted.group);
   // Faint floor rings under each hand.
-  for (const x of [-2.25, 2.25]) {
+  for (const x of [-2.3, 2.3]) {
     const pts = [];
     for (let a = 0; a <= 64; a++) {
       const t = (a / 64) * Math.PI * 2;
@@ -342,8 +385,16 @@ function resizeGL() {
   if (!w || !h) return;
   renderer.setSize(w, h);
   camera.aspect = w / h;
-  // Keep both hands framed on narrow screens.
-  camera.position.z = camera.aspect < 1.15 ? 13.1 / Math.max(0.55, camera.aspect / 1.15) : 13.1;
+  // Keep both hands framed on narrow screens: pull back and draw the
+  // hands toward the centre line rather than shrinking them away.
+  const narrow = camera.aspect < 1.3;
+  camera.position.z = narrow ? 12.3 / Math.max(0.52, camera.aspect / 1.3) : 12.3;
+  const spread = clamp(camera.aspect * 1.72, 1.86, 2.3);
+  handMeasured.group.position.x = -spread;
+  handPredicted.group.position.x = spread;
+  const handScale = narrow ? 1.05 : 1.16;
+  handMeasured.group.scale.setScalar(handScale);
+  handPredicted.group.scale.setScalar(handScale);
   camera.updateProjectionMatrix();
 }
 
@@ -354,63 +405,124 @@ function interpRow(rows, pos) {
   const t = clamp(pos - i, 0, 1);
   return rows[i].map((v, k) => lerp(v, rows[j][k], t));
 }
-function trialMAE(trial, key) {
-  let sum = 0, count = 0;
+/* Whole-trial MAE over the 8 primary joints — comparable across models
+   and identical in definition to the README headline metric. */
+function trialPrimaryMAE(trial, predRows, cols) {
+  let sum = 0;
   for (let f = 0; f < trial.frames; f++)
-    for (let k = 0; k < trial.angles_measured[f].length; k++) {
-      sum += Math.abs(trial.angles_measured[f][k] - trial[key][f][k]); count++;
-    }
-  return sum / count;
+    for (let k = 0; k < PRIMARY_COLS.length; k++)
+      sum += Math.abs(trial.angles_measured[f][PRIMARY_COLS[k]] - predRows[f][cols ? cols[k] : k]);
+  return sum / (trial.frames * PRIMARY_COLS.length);
+}
+function gruRows(trial) {
+  const rows = gru.byId && gru.byId[trial.id];
+  return rows && rows.length === trial.frames ? rows : null;
 }
 function setTrial(trial) {
   state.trial = trial;
   state.pos = 0;
-  state.mae3 = trialMAE(trial, "angles_pred3");
-  state.mae7 = trialMAE(trial, "angles_pred7");
-  $("mae3").textContent = state.mae3.toFixed(1) + "°";
-  $("mae7").textContent = state.mae7.toFixed(1) + "°";
-  state.emgScale = Array.from({ length: 7 }, (_, c) => {
-    const vals = trial.emg.map((r) => Math.abs(r[c])).sort((a, b) => a - b);
-    return Math.max(1e-6, vals[Math.floor(vals.length * 0.98)] || 1);
-  });
+  state.endHoldUntil = 0;
+  state.maeRidge3 = trialPrimaryMAE(trial, trial.angles_pred3, PRIMARY_COLS);
+  state.maeRidge7 = trialPrimaryMAE(trial, trial.angles_pred7, PRIMARY_COLS);
+  const rows = gruRows(trial);
+  state.maeGru7 = rows ? trialPrimaryMAE(trial, rows, null) : null;
+  $("maeRidge3").textContent = state.maeRidge3.toFixed(1) + "°";
+  $("maeRidge7").textContent = state.maeRidge7.toFixed(1) + "°";
+  $("maeGru7").textContent = state.maeGru7 === null ? "—" : state.maeGru7.toFixed(1) + "°";
+  const idx = state.data.trials.indexOf(trial);
+  $("trialLabel").textContent = `Trial ${idx + 1} of ${state.data.trials.length}`;
+  // EMG display scaling: each channel's own 5th-95th percentile range of
+  // log signal magnitude, so the envelope variation is actually visible.
+  for (let c = 0; c < 7; c++) {
+    const vals = trial.emg.map((r) => Math.log10(Math.abs(r[c]) + 1e-5)).sort((a, b) => a - b);
+    state.emgLo[c] = vals[Math.floor(vals.length * 0.05)] || 0;
+    state.emgHi[c] = Math.max(state.emgLo[c] + 1e-6,
+      vals[Math.floor(vals.length * 0.95)] || 1);
+  }
   $("footerData").textContent =
-    `${trial.participant} · ${trial.activity} · ${trial.fps} fps · ${trial.frames} frames`;
+    `${trial.participant} · ${trial.activity} · ${(trial.frames / trial.fps).toFixed(1)} s · ${trial.fps} fps`;
 }
-function currentPredKey() { return state.channels === 3 ? "angles_pred3" : "angles_pred7"; }
+/* Predicted angle row for the active model. GRU mode composites the
+   GRU's 8 primary joints (DIP derived) over the ridge-7 row, which
+   supplies thumb, wrist and palm — labelled in the model note. */
+function predictedRow(trial, pos) {
+  if (state.model === "gru7") {
+    const rows = gruRows(trial);
+    if (rows) {
+      const row = interpRow(trial.angles_pred7, pos);
+      const primary = interpRow(rows, pos);
+      PRIMARY_COLS.forEach((col, k) => { row[col] = primary[k]; });
+      row[5] = 0.67 * row[4]; row[8] = 0.67 * row[7];
+      row[11] = 0.67 * row[10]; row[14] = 0.67 * row[13];
+      return row;
+    }
+  }
+  return interpRow(trial[state.model === "ridge3" ? "angles_pred3" : "angles_pred7"], pos);
+}
 
 function renderFrame() {
   const t = state.trial;
   if (!t) return;
   const measured = interpRow(t.angles_measured, state.pos);
-  const predicted = interpRow(t[currentPredKey()], state.pos);
+  const predicted = predictedRow(t, state.pos);
   const mF = angleRowToFingers(measured, t.joint_names);
   const pF = angleRowToFingers(predicted, t.joint_names);
   poseHand(handMeasured, mF, measured.length > 15 ? measured[15] : 0);
   poseHand(handPredicted, pF, predicted.length > 15 ? predicted[15] : 0);
-  // Amber markers where the predicted joint is wrong.
+  // Amber rings where the predicted joint is wrong: fade in from 8° of
+  // error, full size and opacity by 30°.
   for (const m of handPredicted.markers) {
     const err = Math.abs(mF[m.finger][m.joint] - pF[m.finger][m.joint]);
-    const k = clamp((err - 7) / 26, 0, 1);
-    m.core.material.opacity = k * 0.92;
-    m.halo.material.opacity = k * 0.22;
-    const sc = 0.75 + k * 0.55;
-    m.core.scale.setScalar(sc); m.halo.scale.setScalar(sc);
+    const k = clamp((err - 8) / 22, 0, 1);
+    m.core.material.opacity = k * 0.55;
+    m.ring.material.opacity = k * 0.95;
+    const d = m.baseR * (2.3 + k * 1.6);
+    m.ring.scale.set(d, d, 1);
   }
-  // Metrics.
-  let sum = 0, worst = 0, worstName = "";
-  for (let k = 0; k < measured.length; k++) {
-    const e = Math.abs(measured[k] - predicted[k]);
+  // Headline metric: mean error over the 8 primary joints, this frame.
+  let sum = 0, worst = -1, worstName = "";
+  const fingerErr = [0, 0, 0, 0]; // index..pinky, MCP+PIP mean
+  for (let k = 0; k < PRIMARY_COLS.length; k++) {
+    const e = Math.abs(measured[PRIMARY_COLS[k]] - predicted[PRIMARY_COLS[k]]);
     sum += e;
-    if (e > worst) { worst = e; worstName = t.joint_names[k] || ""; }
+    fingerErr[k >> 1] += e / 2;
+    if (e > worst) { worst = e; worstName = PRIMARY_NAMES[k]; }
   }
-  $("maeValue").textContent = (sum / measured.length).toFixed(1);
-  $("maeCaption").textContent =
-    `mean error over ${measured.length} rendered joints (incl. derived DIP), this frame · worst ${worstName.replace(/_/g, " ")} ${worst.toFixed(0)}°`;
-  $("clock").textContent = (state.pos / t.fps).toFixed(2) + " s";
+  $("maeValue").textContent = (sum / PRIMARY_COLS.length).toFixed(1);
+  $("maeCaption").innerHTML =
+    `mean error, 8 primary joints, this frame · worst <strong>${worstName} ${worst.toFixed(0)}°</strong>`;
+  updateFingerErrors(fingerErr);
+  $("clock").textContent =
+    `${(state.pos / t.fps).toFixed(2)} / ${((t.frames - 1) / t.fps).toFixed(2)} s`;
   if (!state.scrubbing)
     $("scrub").value = Math.round((state.pos / Math.max(1, t.frames - 1)) * 1000);
   renderer.render(scene, camera);
   drawEMG();
+}
+
+/* ---------------- error by finger ---------------- */
+const fingerErrorEls = [];
+function buildFingerErrors() {
+  const host = $("fingerErrors");
+  ["Index", "Middle", "Ring", "Pinky"].forEach((name) => {
+    const el = document.createElement("span");
+    el.className = "finger-error";
+    el.innerHTML = `${name}<strong>—</strong>`;
+    host.appendChild(el);
+    fingerErrorEls.push(el);
+  });
+}
+let lastFingerText = "";
+function updateFingerErrors(errs) {
+  if (!fingerErrorEls.length) return;
+  const text = errs.map((e) => e.toFixed(0)).join(",");
+  if (text === lastFingerText) return;
+  lastFingerText = text;
+  const worst = Math.max(...errs);
+  errs.forEach((e, i) => {
+    fingerErrorEls[i].querySelector("strong").textContent = e.toFixed(0) + "°";
+    fingerErrorEls[i].classList.toggle("is-worst", e === worst && e >= 10);
+  });
 }
 
 /* ---------------- EMG traces ---------------- */
@@ -419,11 +531,12 @@ function drawEMG() {
   if (!t) return;
   const dpr = Math.min(window.devicePixelRatio, 2);
   const w = canvas.clientWidth, h = canvas.clientHeight;
-  if (canvas.width !== w * dpr) { canvas.width = w * dpr; canvas.height = h * dpr; }
+  if (!w || !h) return;
+  if (canvas.width !== Math.round(w * dpr)) { canvas.width = w * dpr; canvas.height = h * dpr; }
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const labelW = 38, plotW = w - labelW - 6;
+  const labelW = 40, plotW = w - labelW - 6;
   const rowH = h / 7;
   const duration = t.frames / t.fps;
   const win = Math.min(duration, 6);
@@ -431,25 +544,45 @@ function drawEMG() {
   const start = clamp(now - win * 0.35, 0, Math.max(0, duration - win));
   const used = state.channels === 7
     ? [0, 1, 2, 3, 4, 5, 6] : (t.selected_channels_3 || [0, 2, 4]);
-  ctx.font = "10px ui-monospace, Menlo, monospace";
+  ctx.font = "11px -apple-system, Helvetica, Arial, sans-serif";
+  const f0 = Math.floor(start * t.fps);
+  const f1 = Math.min(t.frames - 1, Math.ceil((start + win) * t.fps));
+  const step = Math.max(1, Math.floor((f1 - f0) / plotW));
   for (let c = 0; c < 7; c++) {
-    const midY = rowH * c + rowH / 2;
+    const baseY = rowH * (c + 1) - 3;
+    const topY = rowH * c + 3;
     const isUsed = used.includes(c);
-    ctx.fillStyle = isUsed ? "#4fc8dc" : "#4a4842";
-    ctx.fillText("CH" + (c + 1), 0, midY + 3);
+    ctx.fillStyle = isUsed ? "#4fc8dc" : "#55534c";
+    ctx.fillText("CH" + (c + 1), 0, baseY - 2);
     ctx.strokeStyle = "#1d1d1f"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(labelW, midY); ctx.lineTo(labelW + plotW, midY); ctx.stroke();
-    ctx.strokeStyle = isUsed ? "rgba(79,200,220,0.92)" : "rgba(155,151,141,0.16)";
-    ctx.lineWidth = isUsed ? 1.3 : 1;
-    ctx.beginPath();
-    const f0 = Math.floor(start * t.fps), f1 = Math.min(t.frames - 1, Math.ceil((start + win) * t.fps));
-    const step = Math.max(1, Math.floor((f1 - f0) / plotW));
+    ctx.beginPath(); ctx.moveTo(labelW, baseY); ctx.lineTo(labelW + plotW, baseY); ctx.stroke();
+    // Signal-magnitude envelope (3-frame mean), scaled to the channel's
+    // own 5th-95th percentile range for this trial.
+    const lo = state.emgLo[c], span = state.emgHi[c] - lo;
+    const points = [];
     for (let f = f0; f <= f1; f += step) {
-      const x = labelW + ((f / t.fps - start) / win) * plotW;
-      const y = midY - clamp(t.emg[f][c] / state.emgScale[c], -1, 1) * (rowH / 2 - 3);
-      if (f === f0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      let v = 0, n = 0;
+      for (let g = Math.max(0, f - 1); g <= Math.min(t.frames - 1, f + 1); g++) {
+        v += Math.abs(t.emg[g][c]); n++;
+      }
+      const k = clamp((Math.log10(v / n + 1e-5) - lo) / span, 0, 1);
+      points.push([labelW + ((f / t.fps - start) / win) * plotW,
+                   baseY - k * (baseY - topY)]);
     }
-    ctx.stroke();
+    if (points.length > 1) {
+      ctx.beginPath();
+      ctx.moveTo(points[0][0], baseY);
+      for (const [x, y] of points) ctx.lineTo(x, y);
+      ctx.lineTo(points[points.length - 1][0], baseY);
+      ctx.closePath();
+      ctx.fillStyle = isUsed ? "rgba(79,200,220,0.10)" : "rgba(155,151,141,0.05)";
+      ctx.fill();
+      ctx.beginPath();
+      points.forEach(([x, y], i) => { if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+      ctx.strokeStyle = isUsed ? "rgba(79,200,220,0.95)" : "rgba(155,151,141,0.28)";
+      ctx.lineWidth = isUsed ? 1.4 : 1;
+      ctx.stroke();
+    }
   }
   // Playhead.
   const px = labelW + ((now - start) / win) * plotW;
@@ -467,17 +600,80 @@ function setPlaying(playing) {
   $("iconBarR").style.display = playing ? "" : "none";
   $("iconTri").style.display = playing ? "none" : "";
 }
-function setChannels(n) {
-  state.channels = n;
-  $("btn3").classList.toggle("is-active", n === 3);
-  $("btn7").classList.toggle("is-active", n === 7);
-  $("btn3").setAttribute("aria-pressed", n === 3);
-  $("btn7").setAttribute("aria-pressed", n === 7);
-  $("predLabel").textContent = `Predicted · ${n} channel${n === 1 ? "" : "s"}`;
-  const used = state.trial ? (state.trial.selected_channels_3 || [0, 2, 4]) : [0, 2, 4];
-  $("emgNote").textContent = n === 3
-    ? `using CH${used.map((c) => c + 1).join(", CH")} of 7 recorded · bright = used`
-    : "all 7 recorded channels in use";
+const MODELS = {
+  ridge3: { channels: 3, label: "Predicted · Ridge, 3 channels", sub: "from EMG only" },
+  ridge7: { channels: 7, label: "Predicted · Ridge, 7 channels", sub: "from EMG only" },
+  gru7: { channels: 7, label: "Predicted · GRU v2, 7 channels", sub: "primary joints from EMG" },
+};
+function modelNote(model) {
+  const used = state.trial ? (state.trial.selected_channels_3 || [0, 2, 4]) : [2, 3, 6];
+  const ch = used.map((c) => "CH" + (c + 1)).join(", ");
+  if (model === "ridge3")
+    return `Ridge regression on ${ch} only — the best 3 of 35 triplets on development LOSO ` +
+      `(16.86° macro primary MAE vs 16.67° for all 7). Bright traces are the channels in use.`;
+  if (model === "ridge7")
+    return "Ridge regression on all 7 channels. Development LOSO macro primary MAE 16.67°; " +
+      "the held-out test result was 17.08° (3 ch: 17.34°).";
+  return "V2 GRU, 7 channels, development LOSO only (15.49° macro primary MAE vs ridge " +
+    "16.67°; no held-out test claim). It predicts the 8 primary joints only: thumb, wrist " +
+    "and palm here come from ridge-7, DIP derived. On these six median-ridge-error trials " +
+    "it is not always the better model — see the trial errors. The clean V2 3-channel " +
+    "result (15.72° dev LOSO, 3 seeds) is in the README; this demo shows GRU 7-channel only.";
+}
+function refreshModelUI() {
+  const m = MODELS[state.model];
+  state.channels = m.channels;
+  for (const [id, key] of [["btnRidge3", "ridge3"], ["btnRidge7", "ridge7"], ["btnGru7", "gru7"]]) {
+    $(id).classList.toggle("is-active", state.model === key);
+    $(id).setAttribute("aria-pressed", state.model === key);
+  }
+  $("predLabel").textContent = m.label;
+  $("predSub").textContent = m.sub;
+  const used = state.trial ? (state.trial.selected_channels_3 || [0, 2, 4]) : [2, 3, 6];
+  $("emgNote").textContent = m.channels === 3
+    ? `using CH${used.map((c) => c + 1).join(", CH")} of 7 recorded · bright = used · each trace scaled to its own range`
+    : "all 7 recorded channels in use · each trace scaled to its own range";
+  $("modelNote").textContent = modelNote(state.model);
+  $("maeRidge3").parentElement.classList.toggle("is-current", state.model === "ridge3");
+  $("maeRidge7").parentElement.classList.toggle("is-current", state.model === "ridge7");
+  $("maeGru7").parentElement.classList.toggle("is-current", state.model === "gru7");
+}
+async function setModel(model) {
+  if (!MODELS[model]) return;
+  if (model === "gru7" && !gru.byId) {
+    const btn = $("btnGru7");
+    btn.classList.add("is-loading-model");
+    btn.textContent = "GRU v2 · loading…";
+    try {
+      await loadGru();
+      if (state.trial) setTrialKeepPos(state.trial);
+    } catch (e) {
+      btn.textContent = "GRU v2 · unavailable";
+      $("modelNote").textContent =
+        "The v2 GRU predictions (data/v2-gru7.json) could not be loaded, so ridge stays selected.";
+      return;
+    } finally {
+      btn.classList.remove("is-loading-model");
+      if (btn.textContent.includes("loading")) btn.textContent = "GRU v2 · 7";
+    }
+  }
+  state.model = model;
+  refreshModelUI();
+  renderFrame();
+}
+/* Refresh trial readouts (e.g. GRU MAE once loaded) without rewinding. */
+function setTrialKeepPos(trial) {
+  const pos = state.pos;
+  setTrial(trial);
+  state.pos = pos;
+}
+function setChannels(n) { return setModel(n === 7 ? "ridge7" : "ridge3"); }
+function stepTrial(delta) {
+  const trials = state.data.trials;
+  const idx = (trials.indexOf(state.trial) + delta + trials.length) % trials.length;
+  $("trialSelect").value = idx;
+  setTrial(trials[idx]);
+  refreshModelUI();
   renderFrame();
 }
 function wireControls() {
@@ -488,13 +684,18 @@ function wireControls() {
   scrub.addEventListener("input", () => {
     if (!state.trial) return;
     state.pos = (scrub.value / 1000) * (state.trial.frames - 1);
+    state.endHoldUntil = 0;
     renderFrame();
   });
-  $("btn3").addEventListener("click", () => setChannels(3));
-  $("btn7").addEventListener("click", () => setChannels(7));
+  $("btnRidge3").addEventListener("click", () => setModel("ridge3"));
+  $("btnRidge7").addEventListener("click", () => setModel("ridge7"));
+  $("btnGru7").addEventListener("click", () => setModel("gru7"));
+  $("trialPrev").addEventListener("click", () => stepTrial(-1));
+  $("trialNext").addEventListener("click", () => stepTrial(1));
   $("trialSelect").addEventListener("change", (e) => {
     setTrial(state.data.trials[+e.target.value]);
-    setChannels(state.channels);
+    refreshModelUI();
+    renderFrame();
   });
   window.addEventListener("keydown", (e) => {
     if (/SELECT|INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
@@ -511,21 +712,26 @@ function wireControls() {
 
 /* ---------------- boot ---------------- */
 let bootReady = false;
-function showFallback(reason) {
-  if (bootReady) return;
+function showFallback(reason, force) {
+  if (bootReady && !force) return;
+  bootReady = false;
+  document.body.classList.remove("is-loading");
+  document.body.classList.add("is-fallback");
+  const loading = $("loading");
+  if (loading) loading.hidden = true;
   const fb = $("fallback");
   if (fb) fb.hidden = false;
   const gl = $("gl");
   if (gl) gl.style.display = "none";
   const label = $("sourceLabel");
   if (label) {
-    label.textContent = "Interactive demo unavailable — showing fallback video";
+    label.textContent = "Interactive demo unavailable — fallback video";
     label.classList.add("is-synthetic");
   }
   if (window.console) console.warn("MyoGenesis fallback:", reason);
 }
-// Never sit on "Loading data…" forever (audit 2026-12-20).
-setTimeout(() => { if (!bootReady) showFallback("boot timeout"); }, 10000);
+// Never sit on the loading state forever (audit 2026-12-20).
+setTimeout(() => { if (!bootReady) showFallback("boot timeout"); }, 12000);
 window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message || "script error"); });
 
 (async function boot() {
@@ -536,7 +742,13 @@ window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message
   if (!(probe.getContext("webgl2") || probe.getContext("webgl")))
     throw new Error("WebGL unavailable");
   initGL();
+  renderer.domElement.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    showFallback("WebGL context lost", true);
+  });
   wireControls();
+  buildFingerErrors();
+  $("loadingText").textContent = "Loading recorded trials";
   const { data, source } = await loadData();
   if (!data || !data.trials || !data.trials.length)
     throw new Error("recorded data failed to load");
@@ -545,50 +757,83 @@ window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message
   const label = $("sourceLabel");
   label.textContent = synthetic
     ? "Synthetic placeholder — no recorded data loaded"
-    : "Recorded data · " + source;
+    : "Recorded dev trials · LOSO predictions";
+  label.title = synthetic ? "" :
+    "KIN-MUS UJI development participants, leave-one-subject-out predictions; " +
+    "median-error trial selection; not the held-out test set (" + source + ")";
   label.classList.toggle("is-synthetic", synthetic);
   $("footerHonest").textContent = synthetic
     ? "Synthetic placeholder. Not recorded data. Not mind-reading. No clinical claim."
-    : "Recorded dev-participant EMG playback (LOSO predictions, not the held-out test set). DIP joints derived. Not mind-reading. No clinical claim.";
-  if (synthetic)
+    : "Recorded dev-participant EMG playback (LOSO, not the held-out test set). DIP joints derived. Not mind-reading. No clinical claim.";
+  if (synthetic) {
     $("footerData").textContent = "placeholder motion · drop recorded trials at demo/data/demo.json";
+    $("btnGru7").disabled = true;
+    $("btnGru7").textContent = "GRU v2 · n/a";
+  }
   const select = $("trialSelect");
   data.trials.forEach((t, i) => {
     const opt = document.createElement("option");
     opt.value = i;
-    opt.textContent = `${String(i + 1).padStart(2, "0")} · ${t.activity}` +
-      (t.synthetic ? " (synthetic)" : ` — ${t.participant}`);
+    opt.textContent = t.synthetic
+      ? `${String(i + 1).padStart(2, "0")} · ${t.activity} (synthetic)`
+      : `${String(i + 1).padStart(2, "0")} · ${t.participant.replace(" (dev, LOSO)", "")} · ${t.activity} · ${(t.frames / t.fps).toFixed(1)} s`;
     select.appendChild(opt);
   });
-  // Optional URL params for QA / deep links: ?trial=1&channels=7&frame=90
+  // Optional URL params for QA / deep links:
+  // ?trial=1&model=gru7&frame=90   (legacy: &channels=7)
   const q = new URLSearchParams(location.search);
   const trialIdx = clamp(parseInt(q.get("trial") || "0", 10) || 0, 0, data.trials.length - 1);
   select.value = trialIdx;
   setTrial(data.trials[trialIdx]);
-  setChannels(q.get("channels") === "7" ? 7 : 3);
+  const wanted = q.get("model") ||
+    (q.get("channels") === "7" ? "ridge7" : "ridge3");
+  await setModel(synthetic && wanted === "gru7" ? "ridge3" : wanted);
   if (q.has("frame")) {
     state.pos = clamp(parseFloat(q.get("frame")) || 0, 0, state.trial.frames - 1);
     state.playing = false;
     renderFrame();
   }
   setPlaying(state.playing);
-  // QA / integration hook: deterministic frame + channel control.
+  renderFrame();
+  document.body.classList.remove("is-loading");
+  $("loading").hidden = true;
+  bootReady = true;
+  // Warm the GRU predictions in idle time so its trial error readout
+  // fills in and switching models is instant; never blocks first paint.
+  if (!synthetic) {
+    const warm = () => loadGru()
+      .then(() => { if (state.trial) { setTrialKeepPos(state.trial); refreshModelUI(); renderFrame(); } })
+      .catch(() => { /* GRU button reports unavailability on click */ });
+    if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 4000 });
+    else setTimeout(warm, 1200);
+  }
+  // QA / integration hook: deterministic frame, model and channel control.
   window.__myogenesis = {
     setFrame(f) { setPlaying(false); state.pos = f; renderFrame(); },
-    setChannels, setPlaying,
-    get state() { return { pos: state.pos, channels: state.channels, mae3: state.mae3, mae7: state.mae7, synthetic }; },
+    setModel, setChannels, setPlaying,
+    get state() {
+      return { pos: state.pos, model: state.model, channels: state.channels,
+        maeRidge3: state.maeRidge3, maeRidge7: state.maeRidge7,
+        maeGru7: state.maeGru7, synthetic };
+    },
   };
   let last = performance.now();
   (function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (state.playing && state.trial && !state.scrubbing) {
-      state.pos += dt * state.trial.fps;
-      if (state.pos >= state.trial.frames - 1) state.pos = 0;
-      renderFrame();
+    if (state.playing && state.trial && !state.scrubbing && bootReady) {
+      if (state.endHoldUntil) {
+        if (now >= state.endHoldUntil) { state.endHoldUntil = 0; state.pos = 0; renderFrame(); }
+      } else {
+        state.pos += dt * state.trial.fps;
+        if (state.pos >= state.trial.frames - 1) {
+          state.pos = state.trial.frames - 1;
+          state.endHoldUntil = now + 700; // brief hold on the final pose
+        }
+        renderFrame();
+      }
     }
   })(last);
-  bootReady = true;
   } catch (err) {
     showFallback(err && err.message ? err.message : String(err));
   }

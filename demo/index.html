@@ -3,14 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MyoGenesis — Can 3 muscle sensors reconstruct your hand?</title>
+<meta name="theme-color" content="#0a0a0b">
+<meta name="description" content="MyoGenesis: recorded forearm EMG playback beside the hand pose decoded from it. Ridge 3 vs 7 channels and the v2 GRU, development LOSO trials.">
+<title>MyoGenesis — Can three sensors rebuild a hand?</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='8' r='3.4' fill='%23ece7dd'/%3E%3Ccircle cx='11.5' cy='8' r='3.4' fill='%234fc8dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script defer src="vendor/three.min.js"></script>
+<script defer src="app.js"></script>
 </head>
-<body>
+<body class="is-loading">
 <header class="topbar">
-  <div class="wordmark">MYOGENESIS</div>
+  <div class="wordmark">MyoGenesis</div>
   <div class="top-meta">
-    <span id="sourceLabel" class="source-label">Loading data…</span>
+    <span id="sourceLabel" class="source-label">Loading recorded trials…</span>
     <span class="top-sep" aria-hidden="true"></span>
     <span>Forearm EMG → hand pose</span>
   </div>
@@ -18,14 +23,14 @@
 
 <main>
   <section class="intro">
-    <h1>Can 3 muscle sensors<br>reconstruct your hand?</h1>
+    <h1>Can <em>three</em> sensors<br>rebuild a hand?</h1>
     <div class="intro-side">
-      <p class="lede">Left: the hand as recorded. Right: the same moment,
-      rebuilt from forearm muscle signals alone. Amber marks the joints
-      the model gets most wrong.</p>
-      <div class="big-metric" aria-live="off">
-        <span id="maeValue">—</span><span class="mae-unit">°</span>
-        <span id="maeCaption" class="mae-caption">mean joint error, this frame</span>
+      <p class="lede">Left, the hand as recorded. Right, the same moment
+      rebuilt from forearm muscle signals alone. Amber rings mark the
+      joints the model gets wrong, larger where the error is larger.</p>
+      <div class="big-metric">
+        <span class="metric-number"><span id="maeValue">—</span><span class="mae-unit">°</span></span>
+        <span id="maeCaption" class="mae-caption">primary-joint error, this frame</span>
       </div>
     </div>
   </section>
@@ -38,10 +43,14 @@
     </div>
     <div class="hand-label label-predicted">
       <span class="swatch swatch-cyan" aria-hidden="true"></span>
-      <span class="hand-label-name" id="predLabel">Predicted · 3 channels</span>
+      <span class="hand-label-name" id="predLabel">Predicted · Ridge, 3 channels</span>
       <span class="hand-label-sub" id="predSub">from EMG only</span>
     </div>
-    <div id="gl" role="img" aria-label="Two articulated 3D hands: measured in ivory on the left, predicted in cyan on the right"></div>
+    <div id="gl" role="img" aria-label="Two articulated 3D hands: measured in ivory on the left, predicted in cyan on the right, amber rings on the worst-predicted joints"></div>
+    <div id="loading" class="loading" role="status">
+      <span id="loadingText">Loading recorded trials</span>
+      <span class="loading-line" aria-hidden="true"><span></span></span>
+    </div>
     <div id="fallback" class="fallback" hidden>
       <p class="fallback-title">The interactive demo could not start in this browser.</p>
       <p class="fallback-body">WebGL or the recorded data failed to load, so here is the
@@ -63,45 +72,58 @@
     <div class="stage-divider" aria-hidden="true"></div>
   </section>
 
+  <section class="finger-errors" aria-label="Error by finger, this frame">
+    <span class="finger-errors-title">Error by finger</span>
+    <div id="fingerErrors" class="finger-errors-list"></div>
+    <span class="finger-errors-note">mean of the two primary joints · DIP derived, not scored</span>
+  </section>
+
   <section class="emg" aria-label="Seven EMG channels, synced to playback">
     <div class="emg-head">
       <span class="emg-title">Forearm EMG</span>
       <span id="emgNote" class="emg-note">7 recorded channels · bright = used by the model</span>
-      <span id="clock" class="clock">0.00 s</span>
+      <span id="clock" class="clock">0.00 / 0.00 s</span>
     </div>
     <canvas id="emgCanvas"></canvas>
   </section>
 
-  <section class="controls" aria-label="Playback controls">
-    <button id="playBtn" class="play" type="button" aria-label="Pause">
-      <svg id="playIcon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-        <rect id="iconBarL" x="2" y="1.5" width="3.4" height="11" fill="currentColor"/>
-        <rect id="iconBarR" x="8.6" y="1.5" width="3.4" height="11" fill="currentColor"/>
-        <path id="iconTri" d="M3 1.5 L12 7 L3 12.5 Z" fill="currentColor" style="display:none"/>
-      </svg>
-    </button>
+  <section class="controls" aria-label="Playback and model controls">
+    <div class="transport">
+      <button id="playBtn" class="play" type="button" aria-label="Pause">
+        <svg id="playIcon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+          <rect id="iconBarL" x="2" y="1.5" width="3.4" height="11" fill="currentColor"/>
+          <rect id="iconBarR" x="8.6" y="1.5" width="3.4" height="11" fill="currentColor"/>
+          <path id="iconTri" d="M3 1.5 L12 7 L3 12.5 Z" fill="currentColor" style="display:none"/>
+        </svg>
+      </button>
+      <input id="scrub" type="range" min="0" max="1000" value="0" step="1"
+             aria-label="Scrub through the trial">
+    </div>
 
-    <input id="scrub" type="range" min="0" max="1000" value="0" step="1"
-           aria-label="Scrub through the trial">
+    <div class="control-row">
+      <div class="control-group">
+        <span class="control-label" id="modelLabel">Model</span>
+        <div class="segmented" role="group" aria-labelledby="modelLabel">
+          <button id="btnRidge3" type="button" class="seg is-active" aria-pressed="true">Ridge · 3</button>
+          <button id="btnRidge7" type="button" class="seg" aria-pressed="false">Ridge · 7</button>
+          <button id="btnGru7" type="button" class="seg" aria-pressed="false">GRU v2 · 7</button>
+        </div>
+      </div>
 
-    <div class="control-group">
-      <span class="control-label" id="chanLabel">Sensors</span>
-      <div class="segmented" role="group" aria-labelledby="chanLabel">
-        <button id="btn3" type="button" class="seg is-active" aria-pressed="true">3</button>
-        <button id="btn7" type="button" class="seg" aria-pressed="false">7</button>
+      <div class="control-group trial-group">
+        <label class="control-label" for="trialSelect" id="trialLabel">Trial</label>
+        <button id="trialPrev" class="trial-step" type="button" aria-label="Previous trial">←</button>
+        <select id="trialSelect" aria-label="Choose a trial"></select>
+        <button id="trialNext" class="trial-step" type="button" aria-label="Next trial">→</button>
+      </div>
+
+      <div class="trial-mae" title="Whole-trial mean absolute error over the 8 primary joints (index to pinky MCP/PIP flexion) — the headline metric in the README">
+        <span>Ridge 3 <strong id="maeRidge3">—</strong></span>
+        <span>Ridge 7 <strong id="maeRidge7">—</strong></span>
+        <span>GRU 7 <strong id="maeGru7">—</strong></span>
       </div>
     </div>
-
-    <div class="control-group">
-      <label class="control-label" for="trialSelect">Trial</label>
-      <select id="trialSelect" aria-label="Choose a trial"></select>
-    </div>
-
-    <div class="trial-mae" title="Whole-trial mean absolute error over the 18 rendered joints (incl. derived DIP); not the primary 8-joint metric in the README">
-      <span>3 ch <strong id="mae3">—</strong></span>
-      <span class="trial-mae-sep">/</span>
-      <span>7 ch <strong id="mae7">—</strong></span>
-    </div>
+    <p id="modelNote" class="model-note" aria-live="polite"></p>
   </section>
 </main>
 
@@ -109,8 +131,5 @@
   <span id="footerHonest">Recorded EMG playback. Not mind-reading. No clinical claim.</span>
   <span id="footerData" class="footer-data"></span>
 </footer>
-
-<script src="vendor/three.min.js"></script>
-<script src="app.js"></script>
 </body>
 </html>

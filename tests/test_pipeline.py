@@ -61,3 +61,20 @@ def test_v2_3ch_result_flagged_withdrawn():
     assert d["configs"]["gru_riem_3ch"]["valid"] is False
     assert d["paired_3minus7"]["valid"] is False
     assert d["configs"]["gru_riem_7ch"]["macro_primary_mae_deg"] > 15
+
+
+def test_demo_v2_gru_export_aligned_and_honest():
+    import json
+    root = Path(__file__).resolve().parent.parent
+    demo = json.loads((root / "demo" / "data" / "demo.json").read_text())
+    v2 = json.loads((root / "demo" / "data" / "v2-gru7.json").read_text())
+    assert "NOT the held-out test set" in v2["source"]
+    assert "primary 8 joints only" in v2["protocol"]
+    cols = [3, 4, 6, 7, 9, 10, 12, 13]  # primary joints in demo rows
+    assert [t["id"] for t in v2["trials"]] == [t["id"] for t in demo["trials"]]
+    for dt, vt in zip(demo["trials"], v2["trials"]):
+        measured = np.array(dt["angles_measured"])[:, cols]
+        pred = np.array(vt["angles_primary8"])
+        assert pred.shape == measured.shape
+        mae = float(np.abs(pred - measured).mean())
+        assert abs(mae - vt["primary_mae_deg"]) < 0.01
