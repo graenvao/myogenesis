@@ -5,6 +5,11 @@ Per prediction window (trailing 200 ms, lag 100 ms, stride 50 ms, matching v1):
 causal Butterworth sosfilt): channel covariance -> trace-normalised upper
 triangle + log trace (Riemannian-inspired; not full tangent-space mapping).
 Plus per-subwindow log RMS/MAV/WL. Test participants never loaded.
+
+WARNING: covariance normalisation uses the full 7-channel trace, so these
+features are valid for the 7ch model only. Subsetting columns for a 3ch
+model leaks the other channels (withdrawn 2026-12-19/20); a 3ch rerun needs
+features recomputed from the 3-channel submatrix only.
 """
 import sys
 from pathlib import Path

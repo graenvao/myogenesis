@@ -55,8 +55,8 @@
     "PIP5_F"
   ],
   "angle_names_inferred_order": [
-    "CMC1_F",
-    "CMC1_A",
+    "CMC1_col0_unverified",
+    "CMC1_col1_unverified",
     "MCP1_F",
     "IP1_F",
     "MCP2-3_A",

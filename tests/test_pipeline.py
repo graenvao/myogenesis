@@ -45,3 +45,19 @@ def test_metrics_negative_r2_retained():
     y = np.zeros((10, 2)); p = np.ones((10, 2)) * 5
     mae, rmse, r2 = joint_metrics(y, p)
     assert mae[0] == 5 and r2[0] < 0
+
+
+def test_thumb_cmc_labels_neutral_unverified():
+    from config import ANGLE_NAMES
+    assert ANGLE_NAMES[0] == "CMC1_col0_unverified"
+    assert ANGLE_NAMES[1] == "CMC1_col1_unverified"
+
+
+def test_v2_3ch_result_flagged_withdrawn():
+    import json
+    root = Path(__file__).resolve().parent.parent
+    d = json.loads((root / "results" / "v2_dev_results.json").read_text())
+    assert d["configs"]["gru_riem_3ch"]["status"] == "withdrawn_invalid"
+    assert d["configs"]["gru_riem_3ch"]["valid"] is False
+    assert d["paired_3minus7"]["valid"] is False
+    assert d["configs"]["gru_riem_7ch"]["macro_primary_mae_deg"] > 15

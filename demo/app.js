@@ -510,10 +510,36 @@ function wireControls() {
 }
 
 /* ---------------- boot ---------------- */
+let bootReady = false;
+function showFallback(reason) {
+  if (bootReady) return;
+  const fb = $("fallback");
+  if (fb) fb.hidden = false;
+  const gl = $("gl");
+  if (gl) gl.style.display = "none";
+  const label = $("sourceLabel");
+  if (label) {
+    label.textContent = "Interactive demo unavailable — showing fallback video";
+    label.classList.add("is-synthetic");
+  }
+  if (window.console) console.warn("MyoGenesis fallback:", reason);
+}
+// Never sit on "Loading data…" forever (audit 2026-12-20).
+setTimeout(() => { if (!bootReady) showFallback("boot timeout"); }, 10000);
+window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message || "script error"); });
+
 (async function boot() {
+  try {
+  if (typeof THREE === "undefined") throw new Error("Three.js failed to load");
+  // Probe WebGL before building the scene.
+  const probe = document.createElement("canvas");
+  if (!(probe.getContext("webgl2") || probe.getContext("webgl")))
+    throw new Error("WebGL unavailable");
   initGL();
   wireControls();
   const { data, source } = await loadData();
+  if (!data || !data.trials || !data.trials.length)
+    throw new Error("recorded data failed to load");
   state.data = data;
   const synthetic = !source;
   const label = $("sourceLabel");
@@ -562,4 +588,8 @@ function wireControls() {
       renderFrame();
     }
   })(last);
+  bootReady = true;
+  } catch (err) {
+    showFallback(err && err.message ? err.message : String(err));
+  }
 })();

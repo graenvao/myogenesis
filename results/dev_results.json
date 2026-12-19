@@ -209,7 +209,7 @@
       "per_joint": [
         {
           "col": 0,
-          "joint": "CMC1_F",
+          "joint": "CMC1_col0_unverified",
           "primary": false,
           "mae_deg_macro": 3.7972327734084774,
           "rmse_deg_macro": 4.664651388747707,
@@ -218,7 +218,7 @@
         },
         {
           "col": 1,
-          "joint": "CMC1_A",
+          "joint": "CMC1_col1_unverified",
           "primary": false,
           "mae_deg_macro": 14.64429052067609,
           "rmse_deg_macro": 17.086943424845114,
@@ -481,7 +481,7 @@
       "per_joint": [
         {
           "col": 0,
-          "joint": "CMC1_F",
+          "joint": "CMC1_col0_unverified",
           "primary": false,
           "mae_deg_macro": 4.19096527567074,
           "rmse_deg_macro": 5.337143014932852,
@@ -490,7 +490,7 @@
         },
         {
           "col": 1,
-          "joint": "CMC1_A",
+          "joint": "CMC1_col1_unverified",
           "primary": false,
           "mae_deg_macro": 14.541154857202956,
           "rmse_deg_macro": 16.793513088493373,
@@ -753,7 +753,7 @@
       "per_joint": [
         {
           "col": 0,
-          "joint": "CMC1_F",
+          "joint": "CMC1_col0_unverified",
           "primary": false,
           "mae_deg_macro": 4.1695572143203625,
           "rmse_deg_macro": 5.3141521367520435,
@@ -762,7 +762,7 @@
         },
         {
           "col": 1,
-          "joint": "CMC1_A",
+          "joint": "CMC1_col1_unverified",
           "primary": false,
           "mae_deg_macro": 14.72364857632887,
           "rmse_deg_macro": 16.974355109769,
@@ -1025,7 +1025,7 @@
       "per_joint": [
         {
           "col": 0,
-          "joint": "CMC1_F",
+          "joint": "CMC1_col0_unverified",
           "primary": false,
           "mae_deg_macro": 0.9572851712082892,
           "rmse_deg_macro": 1.783181361661986,
@@ -1034,7 +1034,7 @@
         },
         {
           "col": 1,
-          "joint": "CMC1_A",
+          "joint": "CMC1_col1_unverified",
           "primary": false,
           "mae_deg_macro": 2.830375660139925,
           "rmse_deg_macro": 4.505634392183693,
@@ -1297,7 +1297,7 @@
       "per_joint": [
         {
           "col": 0,
-          "joint": "CMC1_F",
+          "joint": "CMC1_col0_unverified",
           "primary": false,
           "mae_deg_macro": 4.168300615346363,
           "rmse_deg_macro": 5.314542804438792,
@@ -1306,7 +1306,7 @@
         },
         {
           "col": 1,
-          "joint": "CMC1_A",
+          "joint": "CMC1_col1_unverified",
           "primary": false,
           "mae_deg_macro": 14.736215407415092,
           "rmse_deg_macro": 16.985402865964687,
@@ -1569,7 +1569,7 @@
       "per_joint": [
         {
           "col": 0,
-          "joint": "CMC1_F",
+          "joint": "CMC1_col0_unverified",
           "primary": false,
           "mae_deg_macro": 3.8306125410218526,
           "rmse_deg_macro": 4.734942242762063,
@@ -1578,7 +1578,7 @@
         },
         {
           "col": 1,
-          "joint": "CMC1_A",
+          "joint": "CMC1_col1_unverified",
           "primary": false,
           "mae_deg_macro": 14.792378862887505,
           "rmse_deg_macro": 17.086915637457324,

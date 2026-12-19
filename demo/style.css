@@ -144,3 +144,12 @@ footer{
   .hand-label-name{font-size:13px}
   .emg-note{display:none}
 }
+
+/* ---------- fallback (WebGL / data failure) ---------- */
+.fallback{padding:28px 2px 36px;max-width:720px}
+.fallback[hidden]{display:none}
+.fallback-title{font-size:20px;font-weight:300;margin-bottom:10px}
+.fallback-body{font-size:14px;font-weight:300;line-height:1.55;color:var(--ink-dim);margin-bottom:16px}
+.fallback-video{display:block;width:min(100%,420px);aspect-ratio:9/16;background:#000;border:1px solid var(--line)}
+.fallback-links{margin-top:14px;font-size:13px;color:var(--ink-dim)}
+.fallback-links a,.fallback-body a{color:var(--cyan)}

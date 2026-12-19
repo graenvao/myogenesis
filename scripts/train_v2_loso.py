@@ -1,5 +1,12 @@
 """V2 GRU + multi-band covariance, dev LOSO only. Test participants excluded
-(asserted). 7ch vs frozen 3ch [2,3,6], retrained, same budget/seed.
+(asserted). 7ch only.
+
+The 3ch path is DISABLED (2026-12-20 audit): features from
+extract_v2_features.py are trace-normalised by the 7-channel trace and carry
+the 7-channel log-trace, so subsetting them to 3 channels leaks the other
+4 channels. The earlier 3ch result (15.79 deg, +0.30 deg cost) is withdrawn
+in results/v2_dev_results.json. A valid 3ch rerun must recompute covariance
+features from the 3-channel submatrix only, in a new extraction script.
 Early stop on one held-out dev participant inside each fold (next in list).
 Huber loss, dropout 0.25, AdamW. Saves results/v2_dev_results.json + preds.
 Run on laptop GPU: python train_v2_loso.py data/v2_dev_features.npz
@@ -15,7 +22,12 @@ CH3 = [2,3,6]
 # feature layout per subwindow: 3 bands x (28 cov upper-tri + logtrace) + 21 td
 IU = [(i,j) for i in range(7) for j in range(i,7)]
 def idx_3ch():
-    keep = []
+    raise RuntimeError(
+        "3ch GRU path disabled: v2 features are normalised by the 7-channel "
+        "trace and include the 7-channel log-trace, so a 3-channel subset "
+        "leaks the other 4 channels (withdrawn 15.79 deg result). Recompute "
+        "features from the 3-channel submatrix only before any 3ch rerun.")
+    keep = []  # unreachable; kept as audit trail of the leaked selection
     for b in range(3):
         base = b*29
         for k,(i,j) in enumerate(IU):
@@ -84,7 +96,8 @@ def main():
     assert not set(subj) & set(TEST), "TEST LEAK"
     print("device", torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU",
           "X", X.shape, flush=True)
-    configs = {"gru_riem_7ch": list(range(X.shape[-1])), "gru_riem_3ch": idx_3ch()}
+    # 3ch intentionally absent: see idx_3ch() guard / module docstring.
+    configs = {"gru_riem_7ch": list(range(X.shape[-1]))}
     out = {"protocol":"v2 dev LOSO only; test [5,14,15,18,20] never loaded/evaluated",
            "gpu": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
            "configs":{}}

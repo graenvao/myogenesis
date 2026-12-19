@@ -88,6 +88,9 @@
       }
     },
     "gru_riem_3ch": {
+      "status": "withdrawn_invalid",
+      "valid": false,
+      "withdrawal_reason": "WITHDRAWN/INVALID: covariance entries were trace-normalised by the 7-channel trace and the log-trace feature was the 7-channel trace, so this is not a valid 3-sensor result. Kept only as an audit trail; do not quote 15.79 deg or the +0.30 deg cost. Valid rerun requires features recomputed from the 3-channel submatrix only.",
       "macro_primary_mae_deg": 15.785114568822523,
       "per_participant_mae_deg": {
         "1": 16.209989547729492,
@@ -174,6 +177,9 @@
     }
   },
   "paired_3minus7": {
+    "status": "withdrawn_invalid",
+    "valid": false,
+    "withdrawal_reason": "WITHDRAWN/INVALID: covariance entries were trace-normalised by the 7-channel trace and the log-trace feature was the 7-channel trace, so this is not a valid 3-sensor result. Kept only as an audit trail; do not quote 15.79 deg or the +0.30 deg cost. Valid rerun requires features recomputed from the 3-channel submatrix only.",
     "mean_deg": 0.30007121142219095,
     "bootstrap95": [
       0.11743404304280002,
@@ -203,8 +209,8 @@
   "limits": [
     "dev LOSO only, test spent, no test claim",
     "single seed",
-    "log-trace feature uses 7ch trace in 3ch config (disclosed)",
     "covariance trace-normalised upper-tri, not full Riemannian tangent mapping",
-    "early-stop val participant excluded from fold training (15 train vs ridge 16)"
+    "early-stop val participant excluded from fold training (15 train vs ridge 16)",
+    "WITHDRAWN/INVALID: covariance entries were trace-normalised by the 7-channel trace and the log-trace feature was the 7-channel trace, so this is not a valid 3-sensor result. Kept only as an audit trail; do not quote 15.79 deg or the +0.30 deg cost. Valid rerun requires features recomputed from the 3-channel submatrix only."
   ]
 }

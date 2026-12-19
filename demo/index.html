@@ -42,6 +42,24 @@
       <span class="hand-label-sub" id="predSub">from EMG only</span>
     </div>
     <div id="gl" role="img" aria-label="Two articulated 3D hands: measured in ivory on the left, predicted in cyan on the right"></div>
+    <div id="fallback" class="fallback" hidden>
+      <p class="fallback-title">The interactive demo could not start in this browser.</p>
+      <p class="fallback-body">WebGL or the recorded data failed to load, so here is the
+      corrected launch video instead (recorded dev-participant EMG playback,
+      not the held-out test set).</p>
+      <video class="fallback-video" controls preload="none"
+             poster="fallback-poster.png" src="fallback.mp4"></video>
+      <p class="fallback-links">
+        <a href="fallback.mp4">Open the video file</a> ·
+        <a href="fallback-poster.png">Poster frame</a> ·
+        <a href="https://github.com/graenvao/myogenesis">Repository and results</a>
+      </p>
+    </div>
+    <noscript>
+      <p class="fallback-body">JavaScript is off, so the interactive demo cannot run.
+      <a href="fallback.mp4">Watch the corrected launch video</a> or see the
+      <a href="https://github.com/graenvao/myogenesis">repository</a>.</p>
+    </noscript>
     <div class="stage-divider" aria-hidden="true"></div>
   </section>
 

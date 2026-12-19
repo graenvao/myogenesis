@@ -22,8 +22,14 @@ assert len(DEV_SUBJECTS) == 17 and not set(DEV_SUBJECTS) & set(TEST_SUBJECTS)
 # Verify against descriptor Table 2 / Fig. 5 before any public per-joint
 # claim. Primary targets are the 8 non-thumb MCP/PIP flexion columns,
 # whose pairing is unambiguous in the data.
+# Thumb CMC columns 0-1 are labelled NEUTRALLY (2026-12-20 audit): the
+# earlier CMC1_F/CMC1_A assignment appears reversed -- column 0 is
+# abduction-like (small SD ~5 deg, like the MCP abduction columns) and
+# column 1 is flexion-like (SD ~23 deg) -- but descriptor Table 2 is not
+# machine-readable, so the flexion/abduction assignment is unverified and
+# must not be asserted. Do not rename these back without Table 2.
 ANGLE_NAMES = [
-    "CMC1_F", "CMC1_A", "MCP1_F", "IP1_F",      # thumb (inferred order)
+    "CMC1_col0_unverified", "CMC1_col1_unverified", "MCP1_F", "IP1_F",  # thumb
     "MCP2-3_A", "MCP2_F", "PIP2_F",              # index
     "MCP3_F", "PIP3_F", "MCP3-4_A",              # middle
     "MCP4_F", "PIP4_F", "CMC5_F",                # ring + palmar arch

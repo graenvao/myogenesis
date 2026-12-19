@@ -105,7 +105,11 @@ sources, not from memory; anything not confirmed there is marked
   is the confirmed *set*, in a logical grouping — **not** a confirmed
   column order. The data-loading code must verify order against Table 2 /
   Fig. 5 of the descriptor or the `.mat` structure before any per-joint
-  claim is published. Do not assume the order above.
+  claim is published. Do not assume the order above. In particular the two
+  thumb CMC columns are labelled neutrally in code/results
+  (`CMC1_col0_unverified`, `CMC1_col1_unverified`): column statistics suggest
+  column 0 is abduction-like and column 1 flexion-like, the reverse of the
+  original assignment, but without Table 2 neither assignment is asserted.
 - No DIP (distal interphalangeal) angles: finger pose in any 3D rendering
   must either omit DIP motion or derive it (e.g. coupled to PIP) and label
   it as derived/estimated, never measured. Same for any joint not in the

@@ -70,14 +70,15 @@ between 3 and 7 channels — it is a small, consistently non-negative cost in
 
 Per-joint test results (macro over the 5 participants; \* = primary joint).
 Several non-primary joints are at or below the median-pose baseline with
-negative R² — notably thumb CMC abduction (CMC1_A), thumb MCP (MCP1_F), and
+negative R² — notably thumb CMC column 1 (CMC1_col1_unverified; flexion/
+abduction assignment unverified, see caveat below), thumb MCP (MCP1_F), and
 wrist flexion (WRIST_F, which also carries the known cable artefact). The
 decoder's real signal is mostly in MCP flexion of digits 3–5.
 
 | Joint | Median MAE | 7 ch MAE | 3 ch MAE | 7 ch RMSE | 3 ch RMSE | 7 ch R² | 3 ch R² |
 |---|---|---|---|---|---|---|---|
-| CMC1_F | 3.92 | 3.51 | 3.59 | 4.34 | 4.42 | -0.065 | -0.133 |
-| CMC1_A | 15.26 | 16.36 | 16.54 | 19.70 | 19.82 | -1.325 | -1.315 |
+| CMC1_col0_unverified | 3.92 | 3.51 | 3.59 | 4.34 | 4.42 | -0.065 | -0.133 |
+| CMC1_col1_unverified | 15.26 | 16.36 | 16.54 | 19.70 | 19.82 | -1.325 | -1.315 |
 | MCP1_F | 7.18 | 7.35 | 7.28 | 9.16 | 9.08 | -0.290 | -0.266 |
 | IP1_F | 13.17 | 13.16 | 12.97 | 17.97 | 17.85 | -0.141 | -0.101 |
 | MCP2-3_A | 6.20 | 6.14 | 6.09 | 8.11 | 8.10 | 0.010 | 0.011 |
@@ -98,7 +99,11 @@ decoder's real signal is mostly in MCP flexion of digits 3–5.
 Caveats that bound every number above: angle column order is **inferred**
 from column statistics/correlation (the descriptor's Table 2 was not
 machine-readable; MCP/PIP pairing is unambiguous, but thumb/abduction/palmar
-labels must be verified against Table 2 before public per-joint claims);
+labels must be verified against Table 2 before public per-joint claims.
+The two thumb CMC columns are therefore labelled neutrally
+(CMC1_col0/col1_unverified): column 0 is abduction-like and column 1
+flexion-like by column statistics, the reverse of the original assignment,
+but that assignment remains unverified and is not asserted);
 ground-truth angles were two-way (zero-phase) filtered upstream, so targets
 contain future information and offline error is an upper bound on real-time
 performance; the same 26 ADLs appear in train and test, so this is
