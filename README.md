@@ -219,13 +219,18 @@ not loaded, tuned on, or evaluated for v2. No test claim is made for v2.**
 | Ridge 7 ch (v1) | 16.67 | — |
 | GRU-Riemannian 7 ch (v2) | **15.49** | -1.19 deg, better in 17/17 participants |
 | Ridge 3 ch spots 3+4+7 (v1) | 16.86 | — |
-| GRU-Riemannian 3 ch (v2) | **15.79** | -1.07 deg, better in 16/17 participants |
-| Cost 7 -> 3 channels (v2) | +0.30 deg | participant-bootstrap CI in `results/v2_dev_results.json` |
+| GRU-Riemannian 3 ch (v2) | withdrawn | see correction below |
+
+Correction (2026-12-19 audit): the v2 3-channel run divided covariance
+entries by the 7-channel trace and reused the 7-channel log-trace feature,
+so its 15.79 deg result and the +0.30 deg 7-to-3 channel cost are not valid
+3-sensor results and are withdrawn until features are recomputed from the
+3-channel submatrix only and the model is rerun. The honest 3-vs-7 comparison
+remains v1: +0.19 deg on development LOSO and +0.26 deg on the held-out test.
 
 Limits: single seed; early-stop participant excluded from each fold's
 training (15 train participants vs ridge's 16, so v2 wins despite less
-training data); the 3-channel config reuses the 7-channel log-trace feature
-(disclosed); per-joint R2 remains near zero for index MCP/PIP. Demo data not
+training data); per-joint R2 remains near zero for index MCP/PIP. Demo data not
 regenerated (v2 predicts the 8 primary joints only; demo renders 18).
 Reproduce: `scripts/extract_v2_features.py`, then
 `scripts/train_v2_loso.py` on a CUDA machine.
