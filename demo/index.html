@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0a0a0b">
-<meta name="description" content="MyoGenesis: recorded forearm EMG playback beside the hand pose decoded from it. Ridge 3 vs 7 channels and the v2 GRU, development LOSO trials.">
+<meta name="description" content="MyoGenesis: recorded forearm EMG playback beside the hand pose decoded from it. Ridge 3 vs 7 channels and the v2 GRU, development LOSO trials, with a per-joint error ledger.">
 <title>MyoGenesis — Can three sensors rebuild a hand?</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='8' r='3.4' fill='%23ece7dd'/%3E%3Ccircle cx='11.5' cy='8' r='3.4' fill='%234fc8dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
@@ -12,22 +12,24 @@
 <script defer src="app.js"></script>
 </head>
 <body class="is-loading">
+<a class="skip-link" href="#controls">Skip to playback controls</a>
 <header class="topbar">
   <div class="wordmark">MyoGenesis</div>
   <div class="top-meta">
-    <span id="sourceLabel" class="source-label">Loading recorded trials…</span>
+    <span id="sourceLabel" class="source-label" role="status">Loading recorded trials…</span>
     <span class="top-sep" aria-hidden="true"></span>
     <span>Forearm EMG → hand pose</span>
   </div>
 </header>
 
 <main>
-  <section class="intro">
-    <h1>Can <em>three</em> sensors<br>rebuild a hand?</h1>
+  <section class="intro" aria-labelledby="pageTitle">
+    <h1 id="pageTitle">Can <em>three</em> sensors<br>rebuild a hand?</h1>
     <div class="intro-side">
       <p class="lede">Left, the hand as recorded. Right, the same moment
       rebuilt from forearm muscle signals alone. Amber rings mark the
-      joints the model gets wrong, larger where the error is larger.</p>
+      joints the model gets wrong, larger where the error is larger.
+      Every number beside the hands is shown, including the bad ones.</p>
       <div class="big-metric">
         <span class="metric-number"><span id="maeValue">—</span><span class="mae-unit">°</span></span>
         <span id="maeCaption" class="mae-caption">primary-joint error, this frame</span>
@@ -35,61 +37,100 @@
     </div>
   </section>
 
-  <section class="stage" aria-label="Measured hand beside predicted hand">
-    <div class="hand-label label-measured">
-      <span class="swatch swatch-ivory" aria-hidden="true"></span>
-      <span class="hand-label-name">Measured</span>
-      <span class="hand-label-sub">recorded ground truth</span>
-    </div>
-    <div class="hand-label label-predicted">
-      <span class="swatch swatch-cyan" aria-hidden="true"></span>
-      <span class="hand-label-name" id="predLabel">Predicted · Ridge, 3 channels</span>
-      <span class="hand-label-sub" id="predSub">from EMG only</span>
-    </div>
-    <div id="gl" role="img" aria-label="Two articulated 3D hands: measured in ivory on the left, predicted in cyan on the right, amber rings on the worst-predicted joints"></div>
-    <div id="loading" class="loading" role="status">
-      <span id="loadingText">Loading recorded trials</span>
-      <span class="loading-line" aria-hidden="true"><span></span></span>
-    </div>
-    <div id="fallback" class="fallback" hidden>
-      <p class="fallback-title">The interactive demo could not start in this browser.</p>
-      <p class="fallback-body">WebGL or the recorded data failed to load, so here is the
-      corrected launch video instead (recorded dev-participant EMG playback,
-      not the held-out test set).</p>
-      <video class="fallback-video" controls preload="none"
-             poster="fallback-poster.png" src="fallback.mp4"></video>
-      <p class="fallback-links">
-        <a href="fallback.mp4">Open the video file</a> ·
-        <a href="fallback-poster.png">Poster frame</a> ·
-        <a href="https://github.com/graenvao/myogenesis">Repository and results</a>
+  <div class="workspace">
+    <section class="stage" aria-label="Measured hand beside predicted hand">
+      <div class="hand-label label-measured">
+        <span class="swatch swatch-ivory" aria-hidden="true"></span>
+        <span class="hand-label-name">Measured</span>
+        <span class="hand-label-sub">recorded ground truth</span>
+      </div>
+      <div class="hand-label label-predicted">
+        <span class="swatch swatch-cyan" aria-hidden="true"></span>
+        <span class="hand-label-name" id="predLabel">Predicted · Ridge, 3 channels</span>
+        <span class="hand-label-sub" id="predSub">from EMG only</span>
+      </div>
+      <div id="gl" role="img" aria-label="Two articulated 3D hands: measured in ivory on the left, predicted in cyan on the right, amber rings on the worst-predicted joints"></div>
+      <div id="loading" class="loading" role="status" aria-live="polite">
+        <span id="loadingText">Loading recorded trials</span>
+        <span class="loading-line" aria-hidden="true"><span></span></span>
+        <span class="loading-sub">Recorded EMG and joint angles, decoded in your browser. Nothing is uploaded.</span>
+      </div>
+      <div id="fallback" class="fallback" hidden>
+        <p class="fallback-title">The interactive demo could not start in this browser.</p>
+        <p class="fallback-body" id="fallbackReason">WebGL or the recorded data failed to load, so here is the
+        corrected launch video instead (recorded dev-participant EMG playback,
+        not the held-out test set).</p>
+        <video class="fallback-video" controls preload="none"
+               poster="fallback-poster.png" src="fallback.mp4"
+               aria-label="MyoGenesis launch video: recorded EMG playback beside the decoded hand"></video>
+        <p class="fallback-links">
+          <button id="fallbackRetry" class="text-button" type="button">Try the interactive demo again</button> ·
+          <a href="fallback.mp4">Open the video file</a> ·
+          <a href="fallback-poster.png">Poster frame</a> ·
+          <a href="https://github.com/graenvao/myogenesis">Repository and results</a>
+        </p>
+      </div>
+      <noscript>
+        <p class="fallback-body">JavaScript is off, so the interactive demo cannot run.
+        <a href="fallback.mp4">Watch the corrected launch video</a> or see the
+        <a href="https://github.com/graenvao/myogenesis">repository</a>.</p>
+      </noscript>
+      <div class="stage-divider" aria-hidden="true"></div>
+      <p class="stage-foot">
+        <span id="frameReadout">Frame — / —</span>
+        <span id="reducedMotionNote" class="reduced-note" hidden>Reduced motion is on, so playback starts paused. Press play when ready.</span>
       </p>
-    </div>
-    <noscript>
-      <p class="fallback-body">JavaScript is off, so the interactive demo cannot run.
-      <a href="fallback.mp4">Watch the corrected launch video</a> or see the
-      <a href="https://github.com/graenvao/myogenesis">repository</a>.</p>
-    </noscript>
-    <div class="stage-divider" aria-hidden="true"></div>
-  </section>
+    </section>
 
-  <section class="finger-errors" aria-label="Error by finger, this frame">
-    <span class="finger-errors-title">Error by finger</span>
-    <div id="fingerErrors" class="finger-errors-list"></div>
-    <span class="finger-errors-note">mean of the two primary joints · DIP derived, not scored</span>
-  </section>
+    <aside class="ledger" aria-labelledby="ledgerTitle">
+      <div class="ledger-head">
+        <h2 id="ledgerTitle">Joint ledger</h2>
+        <span class="ledger-sub">8 primary joints · degrees of flexion</span>
+      </div>
+      <table class="ledger-table">
+        <caption class="visually-hidden">Per-joint measured angle, predicted angle, error this frame, and whole-trial mean absolute error for the selected model</caption>
+        <thead>
+          <tr>
+            <th scope="col">Joint</th>
+            <th scope="col">Meas.</th>
+            <th scope="col">Pred.</th>
+            <th scope="col">Err now</th>
+            <th scope="col">Trial MAE</th>
+          </tr>
+        </thead>
+        <tbody id="jointLedgerBody"></tbody>
+      </table>
+      <p class="ledger-note" id="ledgerNote">DIP joints are derived (0.67 × PIP), not predicted and not scored.
+      The headline error is the mean over these 8 joints only.</p>
+      <dl class="provenance" aria-label="What the selected model actually predicts">
+        <div><dt>Decoded from EMG</dt><dd id="provDecoded">8 primary joints</dd></div>
+        <div><dt>Borrowed / derived</dt><dd id="provBorrowed">—</dd></div>
+        <div><dt>Evaluation</dt><dd id="provEval">Development LOSO, not held-out test</dd></div>
+      </dl>
+    </aside>
+  </div>
 
   <section class="emg" aria-label="Seven EMG channels, synced to playback">
     <div class="emg-head">
       <span class="emg-title">Forearm EMG</span>
       <span id="emgNote" class="emg-note">7 recorded channels · bright = used by the model</span>
-      <span id="clock" class="clock">0.00 / 0.00 s</span>
+      <span id="clock" class="clock" aria-hidden="true">0.00 / 0.00 s</span>
     </div>
-    <canvas id="emgCanvas"></canvas>
+    <canvas id="emgCanvas" role="img" aria-label="Scrolling envelope traces for seven forearm EMG channels; channels used by the selected model are drawn bright"></canvas>
   </section>
 
-  <section class="controls" aria-label="Playback and model controls">
+  <section class="error-timeline" aria-label="Primary-joint error across the whole trial">
+    <div class="emg-head">
+      <span class="emg-title">Error over trial</span>
+      <span class="emg-note">mean of 8 primary joints, every frame · click to seek · amber = worst moment</span>
+      <span id="timelineWorst" class="clock"></span>
+    </div>
+    <canvas id="errorCanvas" role="img" aria-label="Line chart of mean primary-joint error in degrees across the trial, with a playhead at the current frame"></canvas>
+  </section>
+
+  <section class="controls" id="controls" aria-label="Playback and model controls">
     <div class="transport">
-      <button id="playBtn" class="play" type="button" aria-label="Pause">
+      <button id="playBtn" class="play" type="button" aria-label="Pause" aria-keyshortcuts="Space">
         <svg id="playIcon" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
           <rect id="iconBarL" x="2" y="1.5" width="3.4" height="11" fill="currentColor"/>
           <rect id="iconBarR" x="8.6" y="1.5" width="3.4" height="11" fill="currentColor"/>
@@ -97,24 +138,28 @@
         </svg>
       </button>
       <input id="scrub" type="range" min="0" max="1000" value="0" step="1"
-             aria-label="Scrub through the trial">
+             aria-label="Scrub through the trial" aria-valuetext="0.0 seconds">
+      <div class="segmented speed-group" role="group" aria-label="Playback speed">
+        <button type="button" class="seg speed-seg" data-speed="0.5" aria-pressed="false">½×</button>
+        <button type="button" class="seg speed-seg is-active" data-speed="1" aria-pressed="true">1×</button>
+        <button type="button" class="seg speed-seg" data-speed="2" aria-pressed="false">2×</button>
+      </div>
     </div>
 
     <div class="control-row">
       <div class="control-group">
         <span class="control-label" id="modelLabel">Model</span>
         <div class="segmented" role="group" aria-labelledby="modelLabel">
-          <button id="btnRidge3" type="button" class="seg is-active" aria-pressed="true">Ridge · 3</button>
-          <button id="btnRidge7" type="button" class="seg" aria-pressed="false">Ridge · 7</button>
-          <button id="btnGru7" type="button" class="seg" aria-pressed="false">GRU v2 · 7</button>
+          <button id="btnRidge3" type="button" class="seg is-active" aria-pressed="true" aria-keyshortcuts="1">Ridge · 3</button>
+          <button id="btnRidge7" type="button" class="seg" aria-pressed="false" aria-keyshortcuts="2">Ridge · 7</button>
+          <button id="btnGru7" type="button" class="seg" aria-pressed="false" aria-keyshortcuts="3">GRU v2 · 7</button>
         </div>
       </div>
 
-      <div class="control-group trial-group">
-        <label class="control-label" for="trialSelect" id="trialLabel">Trial</label>
-        <button id="trialPrev" class="trial-step" type="button" aria-label="Previous trial">←</button>
-        <select id="trialSelect" aria-label="Choose a trial"></select>
-        <button id="trialNext" class="trial-step" type="button" aria-label="Next trial">→</button>
+      <div class="control-group">
+        <span class="control-label" id="ghostLabel">Overlay</span>
+        <button id="ghostBtn" type="button" class="seg ghost-btn" aria-pressed="false" aria-keyshortcuts="g"
+                title="Draw the measured hand as a wireframe over the predicted hand, so the miss is visible in place">Measured ghost</button>
       </div>
 
       <div class="trial-mae" title="Whole-trial mean absolute error over the 8 primary joints (index to pinky MCP/PIP flexion) — the headline metric in the README">
@@ -123,7 +168,36 @@
         <span>GRU 7 <strong id="maeGru7">—</strong></span>
       </div>
     </div>
+
+    <div class="control-row participant-row">
+      <div class="control-group participant-group">
+        <span class="control-label" id="participantLabel">Participant</span>
+        <div id="participantList" class="participant-list" role="group" aria-labelledby="participantLabel"></div>
+      </div>
+      <div class="control-group trial-group">
+        <label class="control-label" for="trialSelect" id="trialLabel">Trial</label>
+        <button id="trialPrev" class="trial-step" type="button" aria-label="Previous trial" aria-keyshortcuts="[">←</button>
+        <select id="trialSelect" aria-label="Choose a trial"></select>
+        <button id="trialNext" class="trial-step" type="button" aria-label="Next trial" aria-keyshortcuts="]">→</button>
+      </div>
+    </div>
+
     <p id="modelNote" class="model-note" aria-live="polite"></p>
+    <p id="announcer" class="visually-hidden" role="status" aria-live="polite"></p>
+
+    <details class="keys" id="keysDetails">
+      <summary>Keyboard</summary>
+      <ul>
+        <li><kbd>Space</kbd> play / pause</li>
+        <li><kbd>←</kbd><kbd>→</kbd> ±1 second</li>
+        <li><kbd>,</kbd><kbd>.</kbd> one frame</li>
+        <li><kbd>J</kbd><kbd>L</kbd> ±5 seconds</li>
+        <li><kbd>Home</kbd><kbd>End</kbd> start / end</li>
+        <li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> model</li>
+        <li><kbd>G</kbd> measured ghost</li>
+        <li><kbd>[</kbd><kbd>]</kbd> trial</li>
+      </ul>
+    </details>
   </section>
 </main>
 

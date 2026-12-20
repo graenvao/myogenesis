@@ -313,6 +313,8 @@ const state = {
   pos: 0, playing: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   scrubbing: false, emgLo: new Array(7).fill(0), emgHi: new Array(7).fill(1),
   maeRidge3: 0, maeRidge7: 0, maeGru7: null, endHoldUntil: 0,
+  speed: 1, ghost: false, stageVisible: true, jointTrialMAE: null,
+  errorSeries: null, emgEnv: null, lastDomText: {},
 };
 /* v2 GRU predictions, lazy-loaded (data/v2-gru7.json): trial id -> rows
    of 8 primary-joint angles, frame-aligned with demo.json. */
@@ -330,12 +332,12 @@ function loadGru() {
     .catch((err) => { gru.failed = true; gru.promise = null; throw err; });
   return gru.promise;
 }
-let renderer, scene, camera, handMeasured, handPredicted;
+let renderer, scene, camera, handMeasured, handPredicted, handGhost;
 
 function initGL() {
   const el = $("gl");
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.5 : 2));
   el.appendChild(renderer.domElement);
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(34, 2, 0.1, 60);
@@ -364,7 +366,17 @@ function initGL() {
   handMeasured.group.scale.setScalar(1.16); handPredicted.group.scale.setScalar(1.16);
   handMeasured.group.rotation.y = 0.16;
   handPredicted.group.rotation.y = -0.16;
-  scene.add(handMeasured.group, handPredicted.group);
+  // Measured ghost: ivory wireframe posed from ground truth, drawn over
+  // the predicted hand on demand so the miss is visible in place.
+  const ghostMat = new THREE.MeshBasicMaterial({
+    color: 0xece7dd, wireframe: true, transparent: true, opacity: 0.32,
+    depthWrite: false });
+  handGhost = buildHand(ghostMat, ghostMat, false);
+  handGhost.group.position.copy(handPredicted.group.position);
+  handGhost.group.rotation.y = -0.16;
+  handGhost.group.visible = false;
+  handGhost.group.traverse((o) => { o.renderOrder = 5; });
+  scene.add(handMeasured.group, handPredicted.group, handGhost.group);
   // Faint floor rings under each hand.
   for (const x of [-2.3, 2.3]) {
     const pts = [];
@@ -395,6 +407,10 @@ function resizeGL() {
   const handScale = narrow ? 1.05 : 1.16;
   handMeasured.group.scale.setScalar(handScale);
   handPredicted.group.scale.setScalar(handScale);
+  if (handGhost) {
+    handGhost.group.position.x = spread;
+    handGhost.group.scale.setScalar(handScale);
+  }
   camera.updateProjectionMatrix();
 }
 
@@ -441,6 +457,18 @@ function setTrial(trial) {
   }
   $("footerData").textContent =
     `${trial.participant} · ${trial.activity} · ${(trial.frames / trial.fps).toFixed(1)} s · ${trial.fps} fps`;
+  // Cache the log-magnitude envelope once per trial; drawEMG then does
+  // no per-frame allocation-heavy smoothing.
+  state.emgEnv = trial.emg.map((row, f) => row.map((_, c) => {
+    let v = 0, n = 0;
+    for (let g = Math.max(0, f - 1); g <= Math.min(trial.frames - 1, f + 1); g++) {
+      v += Math.abs(trial.emg[g][c]); n++;
+    }
+    return Math.log10(v / n + 1e-5);
+  }));
+  state.jointTrialMAE = null; state.errorSeries = null;
+  refreshJointStats();
+  syncParticipantUI();
 }
 /* Predicted angle row for the active model. GRU mode composites the
    GRU's 8 primary joints (DIP derived) over the ridge-7 row, which
@@ -469,6 +497,8 @@ function renderFrame() {
   const pF = angleRowToFingers(predicted, t.joint_names);
   poseHand(handMeasured, mF, measured.length > 15 ? measured[15] : 0);
   poseHand(handPredicted, pF, predicted.length > 15 ? predicted[15] : 0);
+  if (handGhost && handGhost.group.visible)
+    poseHand(handGhost, mF, measured.length > 15 ? measured[15] : 0);
   // Amber rings where the predicted joint is wrong: fade in from 8° of
   // error, full size and opacity by 30°.
   for (const m of handPredicted.markers) {
@@ -488,42 +518,166 @@ function renderFrame() {
     fingerErr[k >> 1] += e / 2;
     if (e > worst) { worst = e; worstName = PRIMARY_NAMES[k]; }
   }
-  $("maeValue").textContent = (sum / PRIMARY_COLS.length).toFixed(1);
-  $("maeCaption").innerHTML =
-    `mean error, 8 primary joints, this frame · worst <strong>${worstName} ${worst.toFixed(0)}°</strong>`;
-  updateFingerErrors(fingerErr);
-  $("clock").textContent =
-    `${(state.pos / t.fps).toFixed(2)} / ${((t.frames - 1) / t.fps).toFixed(2)} s`;
+  setText("maeValue", (sum / PRIMARY_COLS.length).toFixed(1));
+  const caption = `mean error, 8 primary joints, this frame · worst <strong>${worstName} ${worst.toFixed(0)}°</strong>`;
+  if (state.lastDomText.caption !== caption) {
+    state.lastDomText.caption = caption;
+    $("maeCaption").innerHTML = caption;
+  }
+  updateJointLedger(measured, predicted);
+  setText("clock",
+    `${(state.pos / t.fps).toFixed(2)} / ${((t.frames - 1) / t.fps).toFixed(2)} s`);
+  setText("frameReadout",
+    `Frame ${Math.round(state.pos) + 1} / ${t.frames} · ${t.participant.replace(" (dev, LOSO)", "")} · ${t.activity}`);
   if (!state.scrubbing)
     $("scrub").value = Math.round((state.pos / Math.max(1, t.frames - 1)) * 1000);
+  const scrubText = `${(state.pos / t.fps).toFixed(1)} of ${((t.frames - 1) / t.fps).toFixed(1)} seconds`;
+  if (state.lastDomText.scrub !== scrubText) {
+    state.lastDomText.scrub = scrubText;
+    $("scrub").setAttribute("aria-valuetext", scrubText);
+  }
   renderer.render(scene, camera);
   drawEMG();
+  drawErrorTimeline();
 }
 
-/* ---------------- error by finger ---------------- */
-const fingerErrorEls = [];
-function buildFingerErrors() {
-  const host = $("fingerErrors");
-  ["Index", "Middle", "Ring", "Pinky"].forEach((name) => {
-    const el = document.createElement("span");
-    el.className = "finger-error";
-    el.innerHTML = `${name}<strong>—</strong>`;
-    host.appendChild(el);
-    fingerErrorEls.push(el);
+/* ---------------- joint ledger (honesty panel) ---------------- */
+function setText(id, text) {
+  if (state.lastDomText[id] === text) return;
+  state.lastDomText[id] = text;
+  const el = $(id); if (el) el.textContent = text;
+}
+const ledgerRows = [];
+function buildJointLedger() {
+  const body = $("jointLedgerBody");
+  if (!body) return;
+  PRIMARY_NAMES.forEach((name) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td class="joint-name">${name}</td><td class="m">—</td>` +
+      `<td class="p">—</td><td><span class="err-now">—</span>` +
+      `<span class="err-bar" aria-hidden="true"><i></i></span></td><td class="trial">—</td>`;
+    body.appendChild(tr);
+    ledgerRows.push({ tr, m: tr.querySelector(".m"), p: tr.querySelector(".p"),
+      err: tr.querySelector(".err-now"), bar: tr.querySelector(".err-bar i"),
+      trial: tr.querySelector(".trial"), last: "" });
   });
 }
-let lastFingerText = "";
-function updateFingerErrors(errs) {
-  if (!fingerErrorEls.length) return;
-  const text = errs.map((e) => e.toFixed(0)).join(",");
-  if (text === lastFingerText) return;
-  lastFingerText = text;
+/* Per-joint whole-trial MAE + per-frame mean error series for the
+   active model. GRU rows are 8-wide; ridge rows are 18-wide. */
+function refreshJointStats() {
+  const t = state.trial;
+  if (!t) return;
+  const gruRowsForTrial = state.model === "gru7" ? gruRows(t) : null;
+  const predAt = (f, k) => gruRowsForTrial
+    ? gruRowsForTrial[f][k]
+    : t[state.model === "ridge3" ? "angles_pred3" : "angles_pred7"][f][PRIMARY_COLS[k]];
+  const sums = new Array(8).fill(0);
+  const series = new Array(t.frames);
+  let worstFrame = 0, worstMean = -1;
+  for (let f = 0; f < t.frames; f++) {
+    let frameSum = 0;
+    for (let k = 0; k < 8; k++) {
+      const e = Math.abs(t.angles_measured[f][PRIMARY_COLS[k]] - predAt(f, k));
+      sums[k] += e; frameSum += e;
+    }
+    series[f] = frameSum / 8;
+    if (series[f] > worstMean) { worstMean = series[f]; worstFrame = f; }
+  }
+  state.jointTrialMAE = sums.map((v) => v / t.frames);
+  state.errorSeries = series;
+  state.errorWorst = { frame: worstFrame, mean: worstMean };
+  ledgerRows.forEach((row, k) => {
+    row.trial.textContent = state.jointTrialMAE[k].toFixed(1) + "°";
+  });
+  setText("timelineWorst",
+    `worst ${worstMean.toFixed(1)}° at ${(worstFrame / t.fps).toFixed(1)} s`);
+}
+let lastLedgerKey = "";
+function updateJointLedger(measured, predicted) {
+  if (!ledgerRows.length) return;
+  const errs = PRIMARY_COLS.map((col) => Math.abs(measured[col] - predicted[col]));
+  const key = errs.map((e) => e.toFixed(0)).join(",") +
+    PRIMARY_COLS.map((c) => Math.round(measured[c])).join(",");
+  if (key === lastLedgerKey) return;
+  lastLedgerKey = key;
   const worst = Math.max(...errs);
-  errs.forEach((e, i) => {
-    fingerErrorEls[i].querySelector("strong").textContent = e.toFixed(0) + "°";
-    fingerErrorEls[i].classList.toggle("is-worst", e === worst && e >= 10);
+  errs.forEach((e, k) => {
+    const row = ledgerRows[k], col = PRIMARY_COLS[k];
+    row.m.textContent = measured[col].toFixed(0) + "°";
+    row.p.textContent = predicted[col].toFixed(0) + "°";
+    row.err.textContent = e.toFixed(1) + "°";
+    row.bar.style.width = clamp((e / 45) * 100, 0, 100).toFixed(1) + "%";
+    row.tr.classList.toggle("is-worst", e === worst && e >= 10);
   });
 }
+
+/* ---------------- error timeline ---------------- */
+function drawErrorTimeline() {
+  const canvas = $("errorCanvas"), t = state.trial, series = state.errorSeries;
+  if (!canvas || !t || !series) return;
+  const dpr = Math.min(window.devicePixelRatio, 2);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  if (canvas.width !== Math.round(w * dpr)) { canvas.width = w * dpr; canvas.height = h * dpr; }
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  const maxY = Math.max(20, Math.ceil(state.errorWorst.mean / 10) * 10);
+  const x = (f) => (f / Math.max(1, t.frames - 1)) * (w - 8) + 4;
+  const y = (v) => h - 6 - (clamp(v, 0, maxY) / maxY) * (h - 16);
+  ctx.strokeStyle = "#242426"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(4, y(0)); ctx.lineTo(w - 4, y(0)); ctx.stroke();
+  ctx.fillStyle = "#8a867b"; ctx.font = "11px -apple-system, Helvetica, Arial, sans-serif";
+  ctx.fillText(maxY + "°", 4, 11);
+  ctx.beginPath();
+  series.forEach((v, f) => { if (f === 0) ctx.moveTo(x(f), y(v)); else ctx.lineTo(x(f), y(v)); });
+  ctx.strokeStyle = "rgba(79,200,220,0.9)"; ctx.lineWidth = 1.4; ctx.stroke();
+  ctx.lineTo(x(t.frames - 1), y(0)); ctx.lineTo(x(0), y(0)); ctx.closePath();
+  ctx.fillStyle = "rgba(79,200,220,0.08)"; ctx.fill();
+  // Worst moment + playhead.
+  ctx.fillStyle = "#e8a33d";
+  ctx.beginPath(); ctx.arc(x(state.errorWorst.frame), y(state.errorWorst.mean), 3, 0, Math.PI * 2); ctx.fill();
+  const px = x(state.pos);
+  ctx.strokeStyle = "rgba(236,231,221,0.6)"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(px, 2); ctx.lineTo(px, h - 4); ctx.stroke();
+}
+
+/* ---------------- participant selector ---------------- */
+function participantName(trial) {
+  return trial.participant.replace(" (dev, LOSO)", "");
+}
+function buildParticipantList() {
+  const host = $("participantList");
+  if (!host || !state.data) return;
+  host.innerHTML = "";
+  state.data.trials.forEach((t, i) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "participant-btn";
+    btn.textContent = participantName(t);
+    btn.setAttribute("aria-label",
+      `Participant ${participantName(t)}, ${t.activity}, ${(t.frames / t.fps).toFixed(1)} seconds`);
+    btn.addEventListener("click", () => {
+      $("trialSelect").value = i;
+      setTrial(state.data.trials[i]);
+      refreshModelUI();
+      announce(`${participantName(t)}, ${t.activity} loaded.`);
+      renderFrame();
+    });
+    host.appendChild(btn);
+  });
+  syncParticipantUI();
+}
+function syncParticipantUI() {
+  const host = $("participantList");
+  if (!host || !state.data || !state.trial) return;
+  const idx = state.data.trials.indexOf(state.trial);
+  [...host.children].forEach((btn, i) => {
+    btn.classList.toggle("is-active", i === idx);
+    btn.setAttribute("aria-pressed", i === idx);
+  });
+}
+function announce(text) { setText("announcer", text); }
 
 /* ---------------- EMG traces ---------------- */
 function drawEMG() {
@@ -561,11 +715,9 @@ function drawEMG() {
     const lo = state.emgLo[c], span = state.emgHi[c] - lo;
     const points = [];
     for (let f = f0; f <= f1; f += step) {
-      let v = 0, n = 0;
-      for (let g = Math.max(0, f - 1); g <= Math.min(t.frames - 1, f + 1); g++) {
-        v += Math.abs(t.emg[g][c]); n++;
-      }
-      const k = clamp((Math.log10(v / n + 1e-5) - lo) / span, 0, 1);
+      const env = state.emgEnv ? state.emgEnv[f][c]
+        : Math.log10(Math.abs(t.emg[f][c]) + 1e-5);
+      const k = clamp((env - lo) / span, 0, 1);
       points.push([labelW + ((f / t.fps - start) / win) * plotW,
                    baseY - k * (baseY - topY)]);
     }
@@ -634,6 +786,13 @@ function refreshModelUI() {
     ? `using CH${used.map((c) => c + 1).join(", CH")} of 7 recorded · bright = used · each trace scaled to its own range`
     : "all 7 recorded channels in use · each trace scaled to its own range";
   $("modelNote").textContent = modelNote(state.model);
+  const prov = {
+    ridge3: ["8 primary joints + thumb, wrist, palm (3 ch)", "DIP derived (0.67 × PIP)"],
+    ridge7: ["8 primary joints + thumb, wrist, palm (7 ch)", "DIP derived (0.67 × PIP)"],
+    gru7: ["8 primary joints only (7 ch)", "Thumb, wrist, palm from ridge-7 · DIP derived"],
+  }[state.model];
+  setText("provDecoded", prov[0]);
+  setText("provBorrowed", prov[1]);
   $("maeRidge3").parentElement.classList.toggle("is-current", state.model === "ridge3");
   $("maeRidge7").parentElement.classList.toggle("is-current", state.model === "ridge7");
   $("maeGru7").parentElement.classList.toggle("is-current", state.model === "gru7");
@@ -659,6 +818,8 @@ async function setModel(model) {
   }
   state.model = model;
   refreshModelUI();
+  refreshJointStats();
+  announce(MODELS[model].label + " selected.");
   renderFrame();
 }
 /* Refresh trial readouts (e.g. GRU MAE once loaded) without rewinding. */
@@ -674,6 +835,22 @@ function stepTrial(delta) {
   $("trialSelect").value = idx;
   setTrial(trials[idx]);
   refreshModelUI();
+  announce(`${participantName(trials[idx])}, ${trials[idx].activity} loaded.`);
+  renderFrame();
+}
+function setGhost(on) {
+  state.ghost = on;
+  if (handGhost) handGhost.group.visible = on;
+  const btn = $("ghostBtn");
+  btn.classList.toggle("is-active", on);
+  btn.setAttribute("aria-pressed", on);
+  announce(on ? "Measured ghost overlay on." : "Measured ghost overlay off.");
+  renderFrame();
+}
+function seekTo(pos) {
+  if (!state.trial) return;
+  state.pos = clamp(pos, 0, state.trial.frames - 1);
+  state.endHoldUntil = 0;
   renderFrame();
 }
 function wireControls() {
@@ -683,31 +860,83 @@ function wireControls() {
   window.addEventListener("pointerup", () => { state.scrubbing = false; });
   scrub.addEventListener("input", () => {
     if (!state.trial) return;
-    state.pos = (scrub.value / 1000) * (state.trial.frames - 1);
-    state.endHoldUntil = 0;
-    renderFrame();
+    seekTo((scrub.value / 1000) * (state.trial.frames - 1));
   });
   $("btnRidge3").addEventListener("click", () => setModel("ridge3"));
   $("btnRidge7").addEventListener("click", () => setModel("ridge7"));
   $("btnGru7").addEventListener("click", () => setModel("gru7"));
+  $("ghostBtn").addEventListener("click", () => setGhost(!state.ghost));
+  document.querySelectorAll(".speed-seg").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      state.speed = parseFloat(btn.dataset.speed) || 1;
+      document.querySelectorAll(".speed-seg").forEach((b) => {
+        b.classList.toggle("is-active", b === btn);
+        b.setAttribute("aria-pressed", b === btn);
+      });
+      announce(`Playback speed ${state.speed} times.`);
+    });
+  });
   $("trialPrev").addEventListener("click", () => stepTrial(-1));
   $("trialNext").addEventListener("click", () => stepTrial(1));
   $("trialSelect").addEventListener("change", (e) => {
     setTrial(state.data.trials[+e.target.value]);
     refreshModelUI();
+    announce(`${participantName(state.trial)}, ${state.trial.activity} loaded.`);
     renderFrame();
   });
+  const errorCanvas = $("errorCanvas");
+  if (errorCanvas) errorCanvas.addEventListener("pointerdown", (e) => {
+    if (!state.trial) return;
+    const rect = errorCanvas.getBoundingClientRect();
+    seekTo(clamp((e.clientX - rect.left - 4) / Math.max(1, rect.width - 8), 0, 1) *
+      (state.trial.frames - 1));
+  });
+  const retry = $("fallbackRetry");
+  if (retry) retry.addEventListener("click", () => location.reload());
   window.addEventListener("keydown", (e) => {
-    if (/SELECT|INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    if (e.code === "Space") { e.preventDefault(); setPlaying(!state.playing); }
-    if (e.code === "ArrowRight" && state.trial) {
-      state.pos = clamp(state.pos + state.trial.fps, 0, state.trial.frames - 1); renderFrame();
-    }
-    if (e.code === "ArrowLeft" && state.trial) {
-      state.pos = clamp(state.pos - state.trial.fps, 0, state.trial.frames - 1); renderFrame();
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (/SELECT|TEXTAREA/.test(tag)) return;
+    if (tag === "INPUT" && e.code !== "Space") return; // range handles its own arrows
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = state.trial;
+    switch (e.code) {
+      case "Space": e.preventDefault(); setPlaying(!state.playing); break;
+      case "ArrowRight": if (t) seekTo(state.pos + t.fps * (e.shiftKey ? 0.1 : 1)); break;
+      case "ArrowLeft": if (t) seekTo(state.pos - t.fps * (e.shiftKey ? 0.1 : 1)); break;
+      case "Period": seekTo(state.pos + 1); break;
+      case "Comma": seekTo(state.pos - 1); break;
+      case "KeyL": if (t) seekTo(state.pos + t.fps * 5); break;
+      case "KeyJ": if (t) seekTo(state.pos - t.fps * 5); break;
+      case "Home": seekTo(0); break;
+      case "End": if (t) seekTo(t.frames - 1); break;
+      case "Digit1": setModel("ridge3"); break;
+      case "Digit2": setModel("ridge7"); break;
+      case "Digit3": setModel("gru7"); break;
+      case "KeyG": setGhost(!state.ghost); break;
+      case "BracketLeft": stepTrial(-1); break;
+      case "BracketRight": stepTrial(1); break;
+      case "Slash": if (e.shiftKey) { const d = $("keysDetails"); if (d) d.open = !d.open; } break;
     }
   });
-  window.addEventListener("resize", () => { resizeGL(); renderFrame(); });
+  let resizeTimer = 0;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { resizeGL(); renderFrame(); }, 80);
+  });
+  // Stop burning frames when the stage is off-screen or tab hidden.
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver((entries) => {
+      state.stageVisible = entries[0].isIntersecting;
+    }, { threshold: 0.02 }).observe($("gl"));
+  }
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const applyMotion = () => {
+    const note = $("reducedMotionNote");
+    if (note) note.hidden = !motionQuery.matches;
+    if (motionQuery.matches) setPlaying(false);
+  };
+  if (motionQuery.addEventListener) motionQuery.addEventListener("change", applyMotion);
+  applyMotion();
 }
 
 /* ---------------- boot ---------------- */
@@ -723,6 +952,10 @@ function showFallback(reason, force) {
   if (fb) fb.hidden = false;
   const gl = $("gl");
   if (gl) gl.style.display = "none";
+  const reasonEl = $("fallbackReason");
+  if (reasonEl && reason) reasonEl.textContent =
+    `The interactive demo could not start (${reason}). Here is the corrected ` +
+    "launch video instead (recorded dev-participant EMG playback, not the held-out test set).";
   const label = $("sourceLabel");
   if (label) {
     label.textContent = "Interactive demo unavailable — fallback video";
@@ -747,7 +980,7 @@ window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message
     showFallback("WebGL context lost", true);
   });
   wireControls();
-  buildFingerErrors();
+  buildJointLedger();
   $("loadingText").textContent = "Loading recorded trials";
   const { data, source } = await loadData();
   if (!data || !data.trials || !data.trials.length)
@@ -785,9 +1018,11 @@ window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message
   const trialIdx = clamp(parseInt(q.get("trial") || "0", 10) || 0, 0, data.trials.length - 1);
   select.value = trialIdx;
   setTrial(data.trials[trialIdx]);
+  buildParticipantList();
   const wanted = q.get("model") ||
     (q.get("channels") === "7" ? "ridge7" : "ridge3");
   await setModel(synthetic && wanted === "gru7" ? "ridge3" : wanted);
+  if (q.get("ghost") === "1") setGhost(true);
   if (q.has("frame")) {
     state.pos = clamp(parseFloat(q.get("frame")) || 0, 0, state.trial.frames - 1);
     state.playing = false;
@@ -810,6 +1045,7 @@ window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message
   // QA / integration hook: deterministic frame, model and channel control.
   window.__myogenesis = {
     setFrame(f) { setPlaying(false); state.pos = f; renderFrame(); },
+    setGhost, seekTo,
     setModel, setChannels, setPlaying,
     get state() {
       return { pos: state.pos, model: state.model, channels: state.channels,
@@ -821,11 +1057,12 @@ window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message
   (function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    if (state.playing && state.trial && !state.scrubbing && bootReady) {
+    if (state.playing && state.trial && !state.scrubbing && bootReady &&
+        state.stageVisible && !document.hidden) {
       if (state.endHoldUntil) {
         if (now >= state.endHoldUntil) { state.endHoldUntil = 0; state.pos = 0; renderFrame(); }
       } else {
-        state.pos += dt * state.trial.fps;
+        state.pos += dt * state.trial.fps * state.speed;
         if (state.pos >= state.trial.frames - 1) {
           state.pos = state.trial.frames - 1;
           state.endHoldUntil = now + 700; // brief hold on the final pose

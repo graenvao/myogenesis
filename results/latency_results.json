@@ -1,0 +1,248 @@
+{
+  "protocol": "batch=1 streaming timing per 200 ms window (50 ms stride); naive feature recomputation; see module docstring",
+  "algorithmic_latency": {
+    "window_ms": 200,
+    "lag_ms": 100,
+    "stride_ms": 50,
+    "note": "prediction at time t uses EMG from [t-300ms, t-100ms]; compute must fit the 50 ms stride to sustain 20 Hz, and total effective delay is ~100 ms + compute even if compute is instant. Ground truth was zero-phase filtered upstream, so offline MAE bounds real-time MAE."
+  },
+  "hardware": {
+    "platform": "Windows-10-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "cpu_count_logical": 20,
+    "torch_version": "2.5.1+cu121",
+    "torch_cpu_threads": 14,
+    "cuda_available": true,
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+  },
+  "reps": 300,
+  "warmup": 50,
+  "feature_only_cpu": {
+    "ridge7": {
+      "mean_ms": 0.01990000018849969,
+      "p50_ms": 0.019499915651977062,
+      "p95_ms": 0.02059992984868586,
+      "min_ms": 0.01810002140700817,
+      "reps": 300
+    },
+    "ridge3": {
+      "mean_ms": 0.01633033389225602,
+      "p50_ms": 0.016200006939470768,
+      "p95_ms": 0.017205008771270514,
+      "min_ms": 0.015400000847876072,
+      "reps": 300
+    },
+    "gru7": {
+      "mean_ms": 3.8656619955630354,
+      "p50_ms": 3.8415499730035663,
+      "p95_ms": 4.5994500804226846,
+      "min_ms": 2.0873999455943704,
+      "reps": 300
+    },
+    "gru3_clean": {
+      "mean_ms": 3.7340983321579793,
+      "p50_ms": 3.6495999665930867,
+      "p95_ms": 4.612434963928536,
+      "min_ms": 2.000899985432625,
+      "reps": 300
+    }
+  },
+  "model_only": {
+    "ridge7_cpu": {
+      "mean_ms": 0.006295667262747884,
+      "p50_ms": 0.005600042641162872,
+      "p95_ms": 0.007200054824352264,
+      "min_ms": 0.002200016751885414,
+      "reps": 300
+    },
+    "ridge3_cpu": {
+      "mean_ms": 0.00671466540855666,
+      "p50_ms": 0.0074999406933784485,
+      "p95_ms": 0.007699948037043214,
+      "min_ms": 0.0038999132812023163,
+      "reps": 300
+    },
+    "gru7_cpu": {
+      "mean_ms": 2.548817661978925,
+      "p50_ms": 2.529999997932464,
+      "p95_ms": 3.163554985076189,
+      "min_ms": 1.8638999899849296,
+      "reps": 300
+    },
+    "gru3_clean_cpu": {
+      "mean_ms": 2.3419956661139927,
+      "p50_ms": 2.3026499547995627,
+      "p95_ms": 2.820170047925785,
+      "min_ms": 1.4624000759795308,
+      "reps": 300
+    },
+    "gru7_gpu": {
+      "mean_ms": 0.9034709966120621,
+      "p50_ms": 0.8581500151194632,
+      "p95_ms": 1.179540005978197,
+      "min_ms": 0.5959999980404973,
+      "reps": 300
+    },
+    "gru3_clean_gpu": {
+      "mean_ms": 0.9016116607623795,
+      "p50_ms": 0.8847499848343432,
+      "p95_ms": 1.16731992457062,
+      "min_ms": 0.5065000150352716,
+      "reps": 300
+    }
+  },
+  "end_to_end": {
+    "ridge7_cpu": {
+      "mean_ms": 0.11523333300525944,
+      "p50_ms": 0.11264992645010352,
+      "p95_ms": 0.1278199313674122,
+      "min_ms": 0.06510003004223108,
+      "reps": 300
+    },
+    "ridge3_cpu": {
+      "mean_ms": 0.09307700325734913,
+      "p50_ms": 0.10170001769438386,
+      "p95_ms": 0.14230003580451014,
+      "min_ms": 0.057200086303055286,
+      "reps": 300
+    },
+    "gru7_cpu": {
+      "mean_ms": 7.612852999397243,
+      "p50_ms": 7.568700006231666,
+      "p95_ms": 8.579785010078922,
+      "min_ms": 4.131799913011491,
+      "reps": 300
+    },
+    "gru3_clean_cpu": {
+      "mean_ms": 7.189730663473408,
+      "p50_ms": 7.239149999804795,
+      "p95_ms": 8.229860023129731,
+      "min_ms": 3.7445001071318984,
+      "reps": 300
+    },
+    "gru7_gpu": {
+      "mean_ms": 5.4617876664269716,
+      "p50_ms": 5.4980500135570765,
+      "p95_ms": 6.691669957945123,
+      "min_ms": 3.152000019326806,
+      "reps": 300
+    },
+    "gru3_clean_gpu": {
+      "mean_ms": 5.280488999172424,
+      "p50_ms": 5.184900015592575,
+      "p95_ms": 6.386040046345443,
+      "min_ms": 2.7905000606551766,
+      "reps": 300
+    }
+  },
+  "throughput_model_only": {
+    "gru7_cpu_batch32": {
+      "mean_ms": 4.274803991429508,
+      "p50_ms": 4.251200007274747,
+      "p95_ms": 4.725645057624205,
+      "min_ms": 3.1551000429317355,
+      "reps": 100,
+      "ms_per_window": 0.13358762473217212
+    },
+    "gru7_gpu_batch32": {
+      "mean_ms": 0.9766039939131588,
+      "p50_ms": 0.9314499911852181,
+      "p95_ms": 1.257434947183355,
+      "min_ms": 0.5770999705418944,
+      "reps": 100,
+      "ms_per_window": 0.03051887480978621
+    },
+    "gru3_clean_cpu_batch32": {
+      "mean_ms": 4.297240001615137,
+      "p50_ms": 4.279849992599338,
+      "p95_ms": 4.800974967656657,
+      "min_ms": 2.8562999796122313,
+      "reps": 100,
+      "ms_per_window": 0.13428875005047303
+    },
+    "gru3_clean_gpu_batch32": {
+      "mean_ms": 0.9876800014171749,
+      "p50_ms": 0.9512000251561403,
+      "p95_ms": 1.3593999843578786,
+      "min_ms": 0.5787999834865332,
+      "reps": 100,
+      "ms_per_window": 0.030865000044286717
+    },
+    "ridge7_cpu_batch32": {
+      "mean_ms": 0.025707001332193613,
+      "p50_ms": 0.025300076231360435,
+      "p95_ms": 0.026410078862681985,
+      "min_ms": 0.024799956008791924,
+      "reps": 100,
+      "ms_per_window": 0.0008033437916310504
+    },
+    "ridge3_cpu_batch32": {
+      "mean_ms": 0.013189000310376287,
+      "p50_ms": 0.011999974958598614,
+      "p95_ms": 0.020105030853301287,
+      "min_ms": 0.01170008908957243,
+      "reps": 100,
+      "ms_per_window": 0.00041215625969925895
+    },
+    "gru7_cpu_batch256": {
+      "mean_ms": 11.133967997739092,
+      "p50_ms": 11.12979993922636,
+      "p95_ms": 12.128254905110225,
+      "min_ms": 8.009600103832781,
+      "reps": 100,
+      "ms_per_window": 0.043492062491168326
+    },
+    "gru7_gpu_batch256": {
+      "mean_ms": 1.320652001304552,
+      "p50_ms": 1.173349970486015,
+      "p95_ms": 2.148854936240241,
+      "min_ms": 0.8646000642329454,
+      "reps": 100,
+      "ms_per_window": 0.005158796880095906
+    },
+    "gru3_clean_cpu_batch256": {
+      "mean_ms": 10.817399005172774,
+      "p50_ms": 10.822800046298653,
+      "p95_ms": 11.559530062368138,
+      "min_ms": 8.793200016953051,
+      "reps": 100,
+      "ms_per_window": 0.04225546486395615
+    },
+    "gru3_clean_gpu_batch256": {
+      "mean_ms": 1.3910330075304955,
+      "p50_ms": 1.2375499936752021,
+      "p95_ms": 2.0938050409313287,
+      "min_ms": 0.9556000586599112,
+      "reps": 100,
+      "ms_per_window": 0.005433722685665998
+    },
+    "ridge7_cpu_batch256": {
+      "mean_ms": 0.07431500009261072,
+      "p50_ms": 0.07334997644647956,
+      "p95_ms": 0.08759996853768826,
+      "min_ms": 0.03899994771927595,
+      "reps": 100,
+      "ms_per_window": 0.0002902929691117606
+    },
+    "ridge3_cpu_batch256": {
+      "mean_ms": 0.05200099782086909,
+      "p50_ms": 0.05219999002292752,
+      "p95_ms": 0.06328001618385315,
+      "min_ms": 0.02789997961372137,
+      "reps": 100,
+      "ms_per_window": 0.00020312889773776988
+    }
+  },
+  "parameters": {
+    "gru7": 67112,
+    "gru3_clean": 59624,
+    "ridge7": 168,
+    "ridge3": 72
+  },
+  "limits": [
+    "one laptop, one run; absolute ms will differ on other hardware, ratios are the portable part",
+    "naive per-window re-filtering; streaming filter state would cut GRU feature cost",
+    "GRU weights random-init (timing only); ridge uses frozen dev-trained weights, primary-8 output slice",
+    "no sensor/acquisition, OS scheduling, or rendering latency included; not a real-time system demonstration"
+  ]
+}

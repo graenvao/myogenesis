@@ -1,0 +1,4868 @@
+{
+  "protocol": "dev LOSO predictions only (17 participants, 85465 windows, 8 primary joints); no retraining; withdrawn leaked 3ch preds excluded",
+  "sources": {
+    "gru7_seed0": "v2_dev_preds.npz:gru_riem_7ch",
+    "gru3_clean_seed0": "v2_3ch_clean_preds.npz:preds_seed0",
+    "gru3_clean_seed1": "v2_3ch_clean_preds.npz:preds_seed1",
+    "gru3_clean_seed2": "v2_3ch_clean_preds.npz:preds_seed2",
+    "gru3_clean_seed_ensemble": "mean of clean 3ch seed preds"
+  },
+  "models": {
+    "gru7_seed0": {
+      "macro_primary_mae_deg": 15.485043133006377,
+      "macro_primary_rmse_deg": 20.026848175946405,
+      "per_participant": {
+        "1": {
+          "mae_deg": 16.00440788269043,
+          "rmse_deg": 20.29656982421875,
+          "bias_deg": -0.04650156572461128,
+          "n_windows": 4545
+        },
+        "2": {
+          "mae_deg": 14.361468315124512,
+          "rmse_deg": 18.844966888427734,
+          "bias_deg": 4.03373908996582,
+          "n_windows": 5993
+        },
+        "3": {
+          "mae_deg": 15.993035316467285,
+          "rmse_deg": 20.821022033691406,
+          "bias_deg": -0.36159470677375793,
+          "n_windows": 5502
+        },
+        "4": {
+          "mae_deg": 14.910506248474121,
+          "rmse_deg": 20.06460189819336,
+          "bias_deg": -0.15861909091472626,
+          "n_windows": 4782
+        },
+        "6": {
+          "mae_deg": 15.616926193237305,
+          "rmse_deg": 20.483293533325195,
+          "bias_deg": 0.6603040099143982,
+          "n_windows": 4458
+        },
+        "7": {
+          "mae_deg": 14.752463340759277,
+          "rmse_deg": 19.230133056640625,
+          "bias_deg": 0.351322203874588,
+          "n_windows": 5329
+        },
+        "8": {
+          "mae_deg": 14.519246101379395,
+          "rmse_deg": 18.56903839111328,
+          "bias_deg": 3.258906126022339,
+          "n_windows": 4412
+        },
+        "9": {
+          "mae_deg": 15.380623817443848,
+          "rmse_deg": 19.828763961791992,
+          "bias_deg": 2.342087745666504,
+          "n_windows": 4491
+        },
+        "10": {
+          "mae_deg": 14.566983222961426,
+          "rmse_deg": 19.230548858642578,
+          "bias_deg": -3.5917539596557617,
+          "n_windows": 5315
+        },
+        "11": {
+          "mae_deg": 17.139551162719727,
+          "rmse_deg": 21.882640838623047,
+          "bias_deg": -0.6062057018280029,
+          "n_windows": 5174
+        },
+        "12": {
+          "mae_deg": 16.730730056762695,
+          "rmse_deg": 21.92505645751953,
+          "bias_deg": 3.964385986328125,
+          "n_windows": 4970
+        },
+        "13": {
+          "mae_deg": 15.286001205444336,
+          "rmse_deg": 19.477115631103516,
+          "bias_deg": -3.1456422805786133,
+          "n_windows": 4601
+        },
+        "16": {
+          "mae_deg": 15.393061637878418,
+          "rmse_deg": 19.948379516601562,
+          "bias_deg": -1.4664775133132935,
+          "n_windows": 4867
+        },
+        "17": {
+          "mae_deg": 16.927627563476562,
+          "rmse_deg": 21.31861114501953,
+          "bias_deg": -2.247842788696289,
+          "n_windows": 6073
+        },
+        "19": {
+          "mae_deg": 14.934530258178711,
+          "rmse_deg": 19.124975204467773,
+          "bias_deg": -1.5706032514572144,
+          "n_windows": 4457
+        },
+        "21": {
+          "mae_deg": 14.357227325439453,
+          "rmse_deg": 17.910802841186523,
+          "bias_deg": 0.7291749119758606,
+          "n_windows": 4688
+        },
+        "22": {
+          "mae_deg": 16.3713436126709,
+          "rmse_deg": 21.49989891052246,
+          "bias_deg": -0.12064927071332932,
+          "n_windows": 5808
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg_macro": 13.977838460136862,
+          "rmse_deg_pooled": 18.170734405517578,
+          "r2_macro": -0.013591513914220473,
+          "bias_deg_macro": 0.21812604455386891,
+          "calibration_actual_on_pred": {
+            "slope": 0.6243837926372405,
+            "intercept_deg": 8.87971488820429,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6009070551344843,
+          "actual_mean_deg": 23.877421780158315,
+          "actual_sd_deg": 19.045711709666328,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 3.0118500381600053,
+              "actual_mean_deg": 8.86938346058659,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 11.080011040383805,
+              "actual_mean_deg": 15.236725462324015,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 16.39383415346245,
+              "actual_mean_deg": 19.661067570106447,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 19.97702297560649,
+              "actual_mean_deg": 21.651314466093527,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 23.389210628230092,
+              "actual_mean_deg": 24.481193940021317,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 26.552442822468077,
+              "actual_mean_deg": 26.86028267279395,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.461740678572525,
+              "actual_mean_deg": 28.55592461153105,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 32.3457176971257,
+              "actual_mean_deg": 29.980099200577996,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 35.70883320925137,
+              "actual_mean_deg": 30.887102615525226,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.27941143106854,
+              "actual_mean_deg": 32.59129054499658,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP2_F": {
+          "mae_deg_macro": 16.420145259183997,
+          "rmse_deg_pooled": 21.29522132873535,
+          "r2_macro": -0.036581765202914965,
+          "bias_deg_macro": 0.223897446604336,
+          "calibration_actual_on_pred": {
+            "slope": 0.5646244917418312,
+            "intercept_deg": 17.01016885723579,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.5941891875424775,
+          "actual_mean_deg": 39.56402956973674,
+          "actual_sd_deg": 21.79490074345517,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 14.19446899643471,
+              "actual_mean_deg": 22.097704215117595,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 27.176836178951678,
+              "actual_mean_deg": 33.20327200178521,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 32.952726439117505,
+              "actual_mean_deg": 37.05370537925865,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 36.539719104655255,
+              "actual_mean_deg": 38.930135512562686,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.5826850130495,
+              "actual_mean_deg": 40.477816971567535,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.35376414580974,
+              "actual_mean_deg": 41.8991973716597,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 45.081091983240775,
+              "actual_mean_deg": 43.19775277051363,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 48.01478968573772,
+              "actual_mean_deg": 43.91697053914121,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 51.87193201432428,
+              "actual_mean_deg": 44.766262714811916,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 61.680903893012506,
+              "actual_mean_deg": 50.097800567049944,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP3_F": {
+          "mae_deg_macro": 16.303694388445685,
+          "rmse_deg_pooled": 21.130817413330078,
+          "r2_macro": 0.10243830961339614,
+          "bias_deg_macro": 0.18761123629177318,
+          "calibration_actual_on_pred": {
+            "slope": 0.7041127476413592,
+            "intercept_deg": 10.241507881224324,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6537851655289206,
+          "actual_mean_deg": 34.526617741376896,
+          "actual_sd_deg": 23.25704251237477,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 5.58389833141687,
+              "actual_mean_deg": 11.624557138377002,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 16.786918452660373,
+              "actual_mean_deg": 23.719980176013074,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.16822389866213,
+              "actual_mean_deg": 28.313403625468766,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.563562312841473,
+              "actual_mean_deg": 31.19164680485963,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 34.44552410633704,
+              "actual_mean_deg": 34.97461979874983,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 38.70883479530635,
+              "actual_mean_deg": 38.297344248692724,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 42.37822084629979,
+              "actual_mean_deg": 40.8457813604281,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.88939630596125,
+              "actual_mean_deg": 42.48023477957263,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 49.91170393061978,
+              "actual_mean_deg": 44.61403885974746,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 57.46750075470931,
+              "actual_mean_deg": 49.2048880406374,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP3_F": {
+          "mae_deg_macro": 13.419614343082204,
+          "rmse_deg_pooled": 17.276844024658203,
+          "r2_macro": 0.134071104666766,
+          "bias_deg_macro": 0.38844889577697306,
+          "calibration_actual_on_pred": {
+            "slope": 0.7346367707360035,
+            "intercept_deg": 11.585489229372078,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.7122626562586531,
+          "actual_mean_deg": 45.31673534257597,
+          "actual_sd_deg": 19.780903919098044,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 13.967414960842238,
+              "actual_mean_deg": 19.83359051467856,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 34.05260769924179,
+              "actual_mean_deg": 38.614999054116716,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 40.43837466451373,
+              "actual_mean_deg": 42.686851361435,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.0165251234837,
+              "actual_mean_deg": 44.26032073491792,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.70291365702259,
+              "actual_mean_deg": 46.15624539187606,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 49.05534386269402,
+              "actual_mean_deg": 47.710139025676554,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 51.488323072848154,
+              "actual_mean_deg": 49.91316608993501,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.32012444528848,
+              "actual_mean_deg": 51.34948237159332,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 58.228349907962325,
+              "actual_mean_deg": 53.84460928641031,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 66.8860255212718,
+              "actual_mean_deg": 58.798675658516046,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP4_F": {
+          "mae_deg_macro": 15.298879791708554,
+          "rmse_deg_pooled": 20.039709091186523,
+          "r2_macro": 0.2004720218041364,
+          "bias_deg_macro": 0.21425861821455114,
+          "calibration_actual_on_pred": {
+            "slope": 0.7243625671614012,
+            "intercept_deg": 6.7293350102575715,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.7090157000897505,
+          "actual_mean_deg": 25.079289842074555,
+          "actual_sd_deg": 22.77021745531258,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": -0.9272778976224411,
+              "actual_mean_deg": 5.218182762223306,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 6.1275513787585405,
+              "actual_mean_deg": 11.095063524753632,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 12.334782827914465,
+              "actual_mean_deg": 16.380507199362675,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 17.693128947153767,
+              "actual_mean_deg": 19.589983699601362,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 23.26018262662738,
+              "actual_mean_deg": 24.040358122184628,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 28.405614555209816,
+              "actual_mean_deg": 27.893736313037152,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 33.024923524113355,
+              "actual_mean_deg": 30.77022173882772,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 37.75425328078069,
+              "actual_mean_deg": 33.79097726402253,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 43.447225905904276,
+              "actual_mean_deg": 37.14287777064491,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 52.20480458750646,
+              "actual_mean_deg": 44.87066734627554,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP4_F": {
+          "mae_deg_macro": 15.501751507029814,
+          "rmse_deg_pooled": 19.926326751708984,
+          "r2_macro": 0.19167114706600413,
+          "bias_deg_macro": 0.4102863213595222,
+          "calibration_actual_on_pred": {
+            "slope": 0.7437437526011309,
+            "intercept_deg": 12.82546713436348,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.7399479755385826,
+          "actual_mean_deg": 51.01748526066717,
+          "actual_sd_deg": 23.2695462439569,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 13.927853467018965,
+              "actual_mean_deg": 21.420351941610477,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 36.134176506026414,
+              "actual_mean_deg": 41.34674393054967,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 43.191266703580546,
+              "actual_mean_deg": 45.57117884519387,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 47.641242010990126,
+              "actual_mean_deg": 48.313944566702844,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 51.441520232047296,
+              "actual_mean_deg": 52.10164910939141,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.995729190446596,
+              "actual_mean_deg": 54.75088876487568,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 58.48757326968403,
+              "actual_mean_deg": 56.48064590546961,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 62.41552767759738,
+              "actual_mean_deg": 59.38253383700912,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 67.68745562702718,
+              "actual_mean_deg": 61.92163510608388,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 77.58863730144401,
+              "actual_mean_deg": 68.88587463187993,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP5_F": {
+          "mae_deg_macro": 16.56655451830696,
+          "rmse_deg_pooled": 21.55221176147461,
+          "r2_macro": 0.22111469857832966,
+          "bias_deg_macro": -0.5240520089864731,
+          "calibration_actual_on_pred": {
+            "slope": 0.7218361371687824,
+            "intercept_deg": 7.837609282464109,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.7406711978328478,
+          "actual_mean_deg": 26.38245833192376,
+          "actual_sd_deg": 24.764752404049876,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": -1.7892856669311594,
+              "actual_mean_deg": 4.955246885907219,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 4.8935910797833335,
+              "actual_mean_deg": 11.22180284912974,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 11.045237708234,
+              "actual_mean_deg": 16.35229589514311,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 16.305294892114468,
+              "actual_mean_deg": 20.27821601036827,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 21.678049884298883,
+              "actual_mean_deg": 25.156454687479428,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 27.10449638491669,
+              "actual_mean_deg": 28.386663340206745,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.59739908691092,
+              "actual_mean_deg": 31.040765552774587,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 38.84162852710292,
+              "actual_mean_deg": 34.875705290557995,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 47.077265238834435,
+              "actual_mean_deg": 40.31264343342098,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 59.15780496245813,
+              "actual_mean_deg": 51.24433279192517,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP5_F": {
+          "mae_deg_macro": 16.39186881570255,
+          "rmse_deg_pooled": 20.991071701049805,
+          "r2_macro": 0.15780702058006735,
+          "bias_deg_macro": -0.16609143904026816,
+          "calibration_actual_on_pred": {
+            "slope": 0.7290783598546126,
+            "intercept_deg": 11.762100120333647,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6778514583226158,
+          "actual_mean_deg": 43.00529339912081,
+          "actual_sd_deg": 23.6238802343074,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 10.976715738625224,
+              "actual_mean_deg": 17.44783163442932,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 26.80504403671168,
+              "actual_mean_deg": 32.85156331823577,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 33.33911542511968,
+              "actual_mean_deg": 36.70189111432152,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 37.925026743857835,
+              "actual_mean_deg": 40.230520959370594,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 41.948344596453914,
+              "actual_mean_deg": 43.57276734433976,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.86135008706954,
+              "actual_mean_deg": 46.145239528765664,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 49.838625443893996,
+              "actual_mean_deg": 47.74074382557608,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.19809695050021,
+              "actual_mean_deg": 50.85958179884707,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 59.49682786407221,
+              "actual_mean_deg": 54.41398120926344,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 68.14103474410024,
+              "actual_mean_deg": 60.08925588233186,
+              "n": 8547
+            }
+          ]
+        }
+      },
+      "per_adl": {
+        "1": {
+          "mae_deg_macro_over_participants": 11.970129293553969,
+          "n_participants": 17,
+          "n_windows": 1619
+        },
+        "2": {
+          "mae_deg_macro_over_participants": 12.103760214412913,
+          "n_participants": 17,
+          "n_windows": 1863
+        },
+        "3": {
+          "mae_deg_macro_over_participants": 15.385463826796588,
+          "n_participants": 17,
+          "n_windows": 2091
+        },
+        "4": {
+          "mae_deg_macro_over_participants": 18.600119590759277,
+          "n_participants": 17,
+          "n_windows": 2174
+        },
+        "5": {
+          "mae_deg_macro_over_participants": 15.273791200974408,
+          "n_participants": 17,
+          "n_windows": 1676
+        },
+        "6": {
+          "mae_deg_macro_over_participants": 14.838558926301843,
+          "n_participants": 17,
+          "n_windows": 3761
+        },
+        "7": {
+          "mae_deg_macro_over_participants": 13.365681536057416,
+          "n_participants": 17,
+          "n_windows": 3558
+        },
+        "8": {
+          "mae_deg_macro_over_participants": 13.479996176326976,
+          "n_participants": 17,
+          "n_windows": 2104
+        },
+        "9": {
+          "mae_deg_macro_over_participants": 16.452649733599493,
+          "n_participants": 17,
+          "n_windows": 1406
+        },
+        "10": {
+          "mae_deg_macro_over_participants": 15.454550967496985,
+          "n_participants": 17,
+          "n_windows": 3908
+        },
+        "11": {
+          "mae_deg_macro_over_participants": 18.18647648306454,
+          "n_participants": 17,
+          "n_windows": 3264
+        },
+        "12": {
+          "mae_deg_macro_over_participants": 12.653698640711168,
+          "n_participants": 17,
+          "n_windows": 3488
+        },
+        "13": {
+          "mae_deg_macro_over_participants": 14.03791472491096,
+          "n_participants": 17,
+          "n_windows": 2782
+        },
+        "14": {
+          "mae_deg_macro_over_participants": 15.887173877042883,
+          "n_participants": 17,
+          "n_windows": 4977
+        },
+        "15": {
+          "mae_deg_macro_over_participants": 15.856483347275677,
+          "n_participants": 17,
+          "n_windows": 5191
+        },
+        "16": {
+          "mae_deg_macro_over_participants": 17.201430657330683,
+          "n_participants": 17,
+          "n_windows": 2906
+        },
+        "17": {
+          "mae_deg_macro_over_participants": 16.398102535920984,
+          "n_participants": 17,
+          "n_windows": 7220
+        },
+        "18": {
+          "mae_deg_macro_over_participants": 13.877119793611413,
+          "n_participants": 17,
+          "n_windows": 2061
+        },
+        "19": {
+          "mae_deg_macro_over_participants": 14.782593614914838,
+          "n_participants": 17,
+          "n_windows": 5918
+        },
+        "20": {
+          "mae_deg_macro_over_participants": 17.645700510810403,
+          "n_participants": 17,
+          "n_windows": 1997
+        },
+        "21": {
+          "mae_deg_macro_over_participants": 15.24714054780848,
+          "n_participants": 17,
+          "n_windows": 6948
+        },
+        "22": {
+          "mae_deg_macro_over_participants": 16.998092034283808,
+          "n_participants": 17,
+          "n_windows": 3110
+        },
+        "23": {
+          "mae_deg_macro_over_participants": 15.404007350697237,
+          "n_participants": 17,
+          "n_windows": 2902
+        },
+        "24": {
+          "mae_deg_macro_over_participants": 15.154860496520996,
+          "n_participants": 17,
+          "n_windows": 3115
+        },
+        "25": {
+          "mae_deg_macro_over_participants": 15.875767946243286,
+          "n_participants": 16,
+          "n_windows": 2229
+        },
+        "26": {
+          "mae_deg_macro_over_participants": 17.733006645651425,
+          "n_participants": 17,
+          "n_windows": 3197
+        }
+      },
+      "per_phase": {
+        "reaching": {
+          "mae_deg_macro_over_participants": 16.895296433392694,
+          "n_windows": 6833
+        },
+        "manipulation": {
+          "mae_deg_macro_over_participants": 16.378413536969354,
+          "n_windows": 64175
+        },
+        "releasing": {
+          "mae_deg_macro_over_participants": 10.900976124931784,
+          "n_windows": 14457
+        }
+      },
+      "worst_recordings_top10": [
+        {
+          "participant": 4,
+          "adl": 26,
+          "mae_deg": 31.424222946166992,
+          "bias_deg": -13.729413986206055,
+          "n_windows": 174
+        },
+        {
+          "participant": 9,
+          "adl": 26,
+          "mae_deg": 30.316076278686523,
+          "bias_deg": 30.28119659423828,
+          "n_windows": 204
+        },
+        {
+          "participant": 19,
+          "adl": 26,
+          "mae_deg": 27.565441131591797,
+          "bias_deg": 27.38884735107422,
+          "n_windows": 186
+        },
+        {
+          "participant": 22,
+          "adl": 16,
+          "mae_deg": 25.496498107910156,
+          "bias_deg": -20.355812072753906,
+          "n_windows": 176
+        },
+        {
+          "participant": 22,
+          "adl": 11,
+          "mae_deg": 23.63290023803711,
+          "bias_deg": 12.045951843261719,
+          "n_windows": 212
+        },
+        {
+          "participant": 2,
+          "adl": 11,
+          "mae_deg": 23.478883743286133,
+          "bias_deg": 15.298349380493164,
+          "n_windows": 265
+        },
+        {
+          "participant": 17,
+          "adl": 13,
+          "mae_deg": 23.44474983215332,
+          "bias_deg": -17.20782470703125,
+          "n_windows": 186
+        },
+        {
+          "participant": 13,
+          "adl": 22,
+          "mae_deg": 23.326515197753906,
+          "bias_deg": -20.72662353515625,
+          "n_windows": 191
+        },
+        {
+          "participant": 12,
+          "adl": 11,
+          "mae_deg": 23.28778648376465,
+          "bias_deg": 14.494206428527832,
+          "n_windows": 174
+        },
+        {
+          "participant": 22,
+          "adl": 21,
+          "mae_deg": 23.11626625061035,
+          "bias_deg": 14.527456283569336,
+          "n_windows": 479
+        }
+      ],
+      "best_recordings_top5": [
+        {
+          "participant": 4,
+          "adl": 22,
+          "mae_deg": 7.816619873046875,
+          "bias_deg": -3.6989214420318604,
+          "n_windows": 163
+        },
+        {
+          "participant": 9,
+          "adl": 1,
+          "mae_deg": 8.472936630249023,
+          "bias_deg": 4.783200740814209,
+          "n_windows": 83
+        },
+        {
+          "participant": 7,
+          "adl": 1,
+          "mae_deg": 9.06394100189209,
+          "bias_deg": 2.4767727851867676,
+          "n_windows": 109
+        },
+        {
+          "participant": 13,
+          "adl": 1,
+          "mae_deg": 9.283550262451172,
+          "bias_deg": 1.1142436265945435,
+          "n_windows": 110
+        },
+        {
+          "participant": 19,
+          "adl": 1,
+          "mae_deg": 9.5171537399292,
+          "bias_deg": 1.54358971118927,
+          "n_windows": 74
+        }
+      ],
+      "per_window_mae_quantiles_deg": {
+        "p10": 6.68461046218872,
+        "p25": 9.761763572692871,
+        "p50": 14.251456260681152,
+        "p75": 19.847030639648438,
+        "p90": 25.95610275268556,
+        "p95": 30.131069946289067,
+        "p99": 39.509933471679695
+      },
+      "coverage_pct_windows_mae_under": {
+        "5deg": 4.09173345814076,
+        "10deg": 26.28210378517522,
+        "15deg": 53.94605979055754,
+        "20deg": 75.55022523840168,
+        "30deg": 94.90902708711168
+      },
+      "error_vs_actual_flexion": [
+        {
+          "actual_deg_range": [
+            null,
+            0
+          ],
+          "mae_deg": 24.329273223876953,
+          "bias_deg": 24.183849334716797,
+          "n_joint_windows": 49049
+        },
+        {
+          "actual_deg_range": [
+            0,
+            20
+          ],
+          "mae_deg": 15.579630851745605,
+          "bias_deg": 13.155942916870117,
+          "n_joint_windows": 139961
+        },
+        {
+          "actual_deg_range": [
+            20,
+            40
+          ],
+          "mae_deg": 12.253180503845215,
+          "bias_deg": 4.775993824005127,
+          "n_joint_windows": 182378
+        },
+        {
+          "actual_deg_range": [
+            40,
+            60
+          ],
+          "mae_deg": 12.702265739440918,
+          "bias_deg": -7.190537452697754,
+          "n_joint_windows": 193130
+        },
+        {
+          "actual_deg_range": [
+            60,
+            null
+          ],
+          "mae_deg": 21.34280014038086,
+          "bias_deg": -20.46076774597168,
+          "n_joint_windows": 119202
+        }
+      ]
+    },
+    "gru3_clean_seed0": {
+      "macro_primary_mae_deg": 15.771741923163919,
+      "macro_primary_rmse_deg": 20.193971072926242,
+      "per_participant": {
+        "1": {
+          "mae_deg": 15.976099967956543,
+          "rmse_deg": 20.065536499023438,
+          "bias_deg": 0.5046532154083252,
+          "n_windows": 4545
+        },
+        "2": {
+          "mae_deg": 14.451534271240234,
+          "rmse_deg": 18.921247482299805,
+          "bias_deg": 0.5718438029289246,
+          "n_windows": 5993
+        },
+        "3": {
+          "mae_deg": 16.072010040283203,
+          "rmse_deg": 20.200220108032227,
+          "bias_deg": 3.990635395050049,
+          "n_windows": 5502
+        },
+        "4": {
+          "mae_deg": 15.604241371154785,
+          "rmse_deg": 20.904451370239258,
+          "bias_deg": -1.2188653945922852,
+          "n_windows": 4782
+        },
+        "6": {
+          "mae_deg": 15.94666862487793,
+          "rmse_deg": 20.312511444091797,
+          "bias_deg": 2.5866096019744873,
+          "n_windows": 4458
+        },
+        "7": {
+          "mae_deg": 15.054783821105957,
+          "rmse_deg": 19.217269897460938,
+          "bias_deg": -1.9823437929153442,
+          "n_windows": 5329
+        },
+        "8": {
+          "mae_deg": 14.378813743591309,
+          "rmse_deg": 18.54436492919922,
+          "bias_deg": 1.1195361614227295,
+          "n_windows": 4412
+        },
+        "9": {
+          "mae_deg": 15.427572250366211,
+          "rmse_deg": 19.793933868408203,
+          "bias_deg": 0.3336513638496399,
+          "n_windows": 4491
+        },
+        "10": {
+          "mae_deg": 14.69473648071289,
+          "rmse_deg": 19.25379180908203,
+          "bias_deg": -5.14863395690918,
+          "n_windows": 5315
+        },
+        "11": {
+          "mae_deg": 17.113306045532227,
+          "rmse_deg": 21.90713882446289,
+          "bias_deg": 1.0218641757965088,
+          "n_windows": 5174
+        },
+        "12": {
+          "mae_deg": 17.336057662963867,
+          "rmse_deg": 22.74602699279785,
+          "bias_deg": 8.033069610595703,
+          "n_windows": 4970
+        },
+        "13": {
+          "mae_deg": 15.822216033935547,
+          "rmse_deg": 19.853315353393555,
+          "bias_deg": -1.1241509914398193,
+          "n_windows": 4601
+        },
+        "16": {
+          "mae_deg": 16.548603057861328,
+          "rmse_deg": 20.971078872680664,
+          "bias_deg": 1.4508682489395142,
+          "n_windows": 4867
+        },
+        "17": {
+          "mae_deg": 17.341318130493164,
+          "rmse_deg": 21.336984634399414,
+          "bias_deg": -0.3743709623813629,
+          "n_windows": 6073
+        },
+        "19": {
+          "mae_deg": 14.805235862731934,
+          "rmse_deg": 18.94763946533203,
+          "bias_deg": -0.039761126041412354,
+          "n_windows": 4457
+        },
+        "21": {
+          "mae_deg": 14.772998809814453,
+          "rmse_deg": 18.570098876953125,
+          "bias_deg": -3.7871086597442627,
+          "n_windows": 4688
+        },
+        "22": {
+          "mae_deg": 16.77341651916504,
+          "rmse_deg": 21.75189781188965,
+          "bias_deg": -0.4376544654369354,
+          "n_windows": 5808
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg_macro": 14.262567520141602,
+          "rmse_deg_pooled": 18.51890754699707,
+          "r2_macro": -0.049791658625883216,
+          "bias_deg_macro": 1.1459733168868458,
+          "calibration_actual_on_pred": {
+            "slope": 0.6216589961430591,
+            "intercept_deg": 8.397645928370501,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.4858776310725285,
+          "actual_mean_deg": 23.877421780158315,
+          "actual_sd_deg": 19.045711709666328,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 6.7818950150073505,
+              "actual_mean_deg": 11.151615816902689,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 15.000906668974816,
+              "actual_mean_deg": 17.38037398402861,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 19.085319815622626,
+              "actual_mean_deg": 19.801126811361762,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 22.172570603975725,
+              "actual_mean_deg": 22.420153646992794,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.821331215217246,
+              "actual_mean_deg": 24.608791160785326,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 27.090902427127936,
+              "actual_mean_deg": 26.839025286514346,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.226897225401146,
+              "actual_mean_deg": 28.141515278193303,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 31.38842837462108,
+              "actual_mean_deg": 28.878310962810676,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 33.985545224226136,
+              "actual_mean_deg": 29.60262848057806,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.45379544810773,
+              "actual_mean_deg": 29.9510000371163,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP2_F": {
+          "mae_deg_macro": 16.209706530851477,
+          "rmse_deg_pooled": 20.82144546508789,
+          "r2_macro": 0.008022494175854851,
+          "bias_deg_macro": -0.07967593740014468,
+          "calibration_actual_on_pred": {
+            "slope": 0.669173619585566,
+            "intercept_deg": 13.06758050780859,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.5080605424173487,
+          "actual_mean_deg": 39.56402956973674,
+          "actual_sd_deg": 21.79490074345517,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 15.553257171070282,
+              "actual_mean_deg": 20.830669414514027,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.069968956515016,
+              "actual_mean_deg": 34.0024354454409,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 34.26920173326347,
+              "actual_mean_deg": 36.53491498607197,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 37.469493386116625,
+              "actual_mean_deg": 39.194373850896504,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 40.15331848282014,
+              "actual_mean_deg": 41.50469055109575,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.52222439234921,
+              "actual_mean_deg": 41.88482192321905,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.70115178021396,
+              "actual_mean_deg": 43.74597668366239,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.94337863237018,
+              "actual_mean_deg": 44.51439537460076,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 49.628006075629855,
+              "actual_mean_deg": 45.99407342383555,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 55.64812014548419,
+              "actual_mean_deg": 47.43471874885162,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP3_F": {
+          "mae_deg_macro": 16.733422559850357,
+          "rmse_deg_pooled": 21.55821990966797,
+          "r2_macro": 0.05399951514075784,
+          "bias_deg_macro": 1.4526761665063745,
+          "calibration_actual_on_pred": {
+            "slope": 0.7238327442256332,
+            "intercept_deg": 8.660251430285967,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.5660868275527272,
+          "actual_mean_deg": 34.526617741376896,
+          "actual_sd_deg": 23.25704251237477,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 8.460050260196363,
+              "actual_mean_deg": 13.838094086451832,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 21.756314549489627,
+              "actual_mean_deg": 26.201461478094203,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 28.163358915085066,
+              "actual_mean_deg": 27.896510434564888,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.5870164861842,
+              "actual_mean_deg": 31.658835862320622,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.37269136092715,
+              "actual_mean_deg": 35.22410219128734,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.492116088349455,
+              "actual_mean_deg": 38.206449150755354,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 42.23760363995931,
+              "actual_mean_deg": 40.33228638480167,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 44.96847558593393,
+              "actual_mean_deg": 41.48998044337091,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.2787131950723,
+              "actual_mean_deg": 43.0758657508305,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 55.036766189266345,
+              "actual_mean_deg": 47.34304318890954,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP3_F": {
+          "mae_deg_macro": 13.438508875229779,
+          "rmse_deg_pooled": 17.27140235900879,
+          "r2_macro": 0.12726374233470245,
+          "bias_deg_macro": -0.1536035748089061,
+          "calibration_actual_on_pred": {
+            "slope": 0.7811614176581287,
+            "intercept_deg": 9.867714160971266,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6500873522342072,
+          "actual_mean_deg": 45.31673534257597,
+          "actual_sd_deg": 19.780903919098044,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 14.899483192785729,
+              "actual_mean_deg": 20.889683522439068,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 34.76191362094857,
+              "actual_mean_deg": 37.64758047091458,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 41.176447654001976,
+              "actual_mean_deg": 42.558489460746856,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.56865551531413,
+              "actual_mean_deg": 44.905225173303265,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.9374481172604,
+              "actual_mean_deg": 47.04076324060835,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 48.87843285441552,
+              "actual_mean_deg": 47.77097707909118,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 50.833152807598616,
+              "actual_mean_deg": 49.51735959135618,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 53.04231268991096,
+              "actual_mean_deg": 50.92492265368367,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 56.169527885870885,
+              "actual_mean_deg": 53.78283111726625,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 62.53229639328501,
+              "actual_mean_deg": 58.13025939678554,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP4_F": {
+          "mae_deg_macro": 15.58741002924302,
+          "rmse_deg_pooled": 20.195606231689453,
+          "r2_macro": 0.18311576282276826,
+          "bias_deg_macro": 0.7483973012251013,
+          "calibration_actual_on_pred": {
+            "slope": 0.7639263026728951,
+            "intercept_deg": 5.345520842722974,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6373872497479306,
+          "actual_mean_deg": 25.079289842074555,
+          "actual_sd_deg": 22.77021745531258,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 1.1620103934919457,
+              "actual_mean_deg": 5.7941031601098025,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 9.686111898687832,
+              "actual_mean_deg": 13.934050606061213,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 14.963081057927784,
+              "actual_mean_deg": 16.267454705088984,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 19.50319683749866,
+              "actual_mean_deg": 20.553344238491086,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.066307248205483,
+              "actual_mean_deg": 24.17812976089204,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 28.180762247326808,
+              "actual_mean_deg": 26.547910988954666,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.099734535324416,
+              "actual_mean_deg": 29.419355744058198,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.26909425315263,
+              "actual_mean_deg": 32.59152328674979,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 41.38286886744161,
+              "actual_mean_deg": 36.55273577159113,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 51.00687326056589,
+              "actual_mean_deg": 44.95420137518845,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP4_F": {
+          "mae_deg_macro": 16.07905892764821,
+          "rmse_deg_pooled": 20.354724884033203,
+          "r2_macro": 0.14868574282702277,
+          "bias_deg_macro": 0.16910339103025548,
+          "calibration_actual_on_pred": {
+            "slope": 0.7554342257481125,
+            "intercept_deg": 12.34530914529764,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6780779191747897,
+          "actual_mean_deg": 51.01748526066717,
+          "actual_sd_deg": 23.2695462439569,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 15.069916007587668,
+              "actual_mean_deg": 22.807118496323483,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 38.27154986919186,
+              "actual_mean_deg": 42.40287402657831,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.40043352394198,
+              "actual_mean_deg": 47.70350140774614,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 49.210510045450405,
+              "actual_mean_deg": 49.97259882598132,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 52.087413124979,
+              "actual_mean_deg": 52.08768879933025,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.636207040072854,
+              "actual_mean_deg": 53.29530131579844,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 57.202646360837015,
+              "actual_mean_deg": 55.14878490167216,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 60.41646892190105,
+              "actual_mean_deg": 57.451148480710415,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 65.37742099052231,
+              "actual_mean_deg": 61.78976273622818,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 74.24798927204475,
+              "actual_mean_deg": 67.51681238815112,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP5_F": {
+          "mae_deg_macro": 16.719532012939453,
+          "rmse_deg_pooled": 21.346710205078125,
+          "r2_macro": 0.23328959941864014,
+          "bias_deg_macro": -0.4337978994145113,
+          "calibration_actual_on_pred": {
+            "slope": 0.7884984535127613,
+            "intercept_deg": 6.066426849597389,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6681843024539923,
+          "actual_mean_deg": 26.38245833192376,
+          "actual_sd_deg": 24.764752404049876,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 0.267130860560426,
+              "actual_mean_deg": 4.856137470898203,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 8.638500309816267,
+              "actual_mean_deg": 13.845411378108638,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 13.441127869711014,
+              "actual_mean_deg": 16.737714443209413,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 17.52962156227035,
+              "actual_mean_deg": 20.81824569126806,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 21.905006237061276,
+              "actual_mean_deg": 24.12685100265178,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 26.251189545747117,
+              "actual_mean_deg": 26.969330452751198,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 31.05701961289684,
+              "actual_mean_deg": 30.269644129742144,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.66562274287036,
+              "actual_mean_deg": 34.30014219483522,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.36095151760638,
+              "actual_mean_deg": 40.01844312057031,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 57.537882994891355,
+              "actual_mean_deg": 51.882331892399655,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP5_F": {
+          "mae_deg_macro": 17.143731061150046,
+          "rmse_deg_pooled": 21.643218994140625,
+          "r2_macro": 0.10342458416433896,
+          "bias_deg_macro": -0.26091169609743003,
+          "calibration_actual_on_pred": {
+            "slope": 0.7050154083826198,
+            "intercept_deg": 12.813289569759732,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.626060021613375,
+          "actual_mean_deg": 43.00529339912081,
+          "actual_sd_deg": 23.6238802343074,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 11.83145065749474,
+              "actual_mean_deg": 18.9068860342755,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.377351753499116,
+              "actual_mean_deg": 34.53888910070482,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 35.58328055509757,
+              "actual_mean_deg": 38.96496282533623,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 39.19097471560802,
+              "actual_mean_deg": 41.18905951884174,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.307029453619506,
+              "actual_mean_deg": 43.89753540652837,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.31150726063064,
+              "actual_mean_deg": 45.506659174363264,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.37930444574122,
+              "actual_mean_deg": 47.064640193076,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 52.127342626701754,
+              "actual_mean_deg": 49.143161918768456,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 57.62699948299023,
+              "actual_mean_deg": 53.376393550223064,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 66.51109559173067,
+              "actual_mean_deg": 57.46533595562087,
+              "n": 8547
+            }
+          ]
+        }
+      },
+      "per_adl": {
+        "1": {
+          "mae_deg_macro_over_participants": 11.671672119813806,
+          "n_participants": 17,
+          "n_windows": 1619
+        },
+        "2": {
+          "mae_deg_macro_over_participants": 12.599806841681986,
+          "n_participants": 17,
+          "n_windows": 1863
+        },
+        "3": {
+          "mae_deg_macro_over_participants": 15.102895904989804,
+          "n_participants": 17,
+          "n_windows": 2091
+        },
+        "4": {
+          "mae_deg_macro_over_participants": 19.623269698199103,
+          "n_participants": 17,
+          "n_windows": 2174
+        },
+        "5": {
+          "mae_deg_macro_over_participants": 14.410345245810117,
+          "n_participants": 17,
+          "n_windows": 1676
+        },
+        "6": {
+          "mae_deg_macro_over_participants": 14.492737994474524,
+          "n_participants": 17,
+          "n_windows": 3761
+        },
+        "7": {
+          "mae_deg_macro_over_participants": 12.274563901564655,
+          "n_participants": 17,
+          "n_windows": 3558
+        },
+        "8": {
+          "mae_deg_macro_over_participants": 14.425997173084932,
+          "n_participants": 17,
+          "n_windows": 2104
+        },
+        "9": {
+          "mae_deg_macro_over_participants": 15.62225841073429,
+          "n_participants": 17,
+          "n_windows": 1406
+        },
+        "10": {
+          "mae_deg_macro_over_participants": 15.572360375348259,
+          "n_participants": 17,
+          "n_windows": 3908
+        },
+        "11": {
+          "mae_deg_macro_over_participants": 21.321998091305005,
+          "n_participants": 17,
+          "n_windows": 3264
+        },
+        "12": {
+          "mae_deg_macro_over_participants": 12.377468894509708,
+          "n_participants": 17,
+          "n_windows": 3488
+        },
+        "13": {
+          "mae_deg_macro_over_participants": 13.76149839513442,
+          "n_participants": 17,
+          "n_windows": 2782
+        },
+        "14": {
+          "mae_deg_macro_over_participants": 16.319701867945053,
+          "n_participants": 17,
+          "n_windows": 4977
+        },
+        "15": {
+          "mae_deg_macro_over_participants": 16.180254206937903,
+          "n_participants": 17,
+          "n_windows": 5191
+        },
+        "16": {
+          "mae_deg_macro_over_participants": 17.161768969367532,
+          "n_participants": 17,
+          "n_windows": 2906
+        },
+        "17": {
+          "mae_deg_macro_over_participants": 16.098166521857767,
+          "n_participants": 17,
+          "n_windows": 7220
+        },
+        "18": {
+          "mae_deg_macro_over_participants": 13.809041191549863,
+          "n_participants": 17,
+          "n_windows": 2061
+        },
+        "19": {
+          "mae_deg_macro_over_participants": 16.698893883649042,
+          "n_participants": 17,
+          "n_windows": 5918
+        },
+        "20": {
+          "mae_deg_macro_over_participants": 18.102748590357162,
+          "n_participants": 17,
+          "n_windows": 1997
+        },
+        "21": {
+          "mae_deg_macro_over_participants": 15.056728980120491,
+          "n_participants": 17,
+          "n_windows": 6948
+        },
+        "22": {
+          "mae_deg_macro_over_participants": 18.860782847684973,
+          "n_participants": 17,
+          "n_windows": 3110
+        },
+        "23": {
+          "mae_deg_macro_over_participants": 14.897474849925322,
+          "n_participants": 17,
+          "n_windows": 2902
+        },
+        "24": {
+          "mae_deg_macro_over_participants": 15.233896199394675,
+          "n_participants": 17,
+          "n_windows": 3115
+        },
+        "25": {
+          "mae_deg_macro_over_participants": 15.085107386112213,
+          "n_participants": 16,
+          "n_windows": 2229
+        },
+        "26": {
+          "mae_deg_macro_over_participants": 18.818091673009537,
+          "n_participants": 17,
+          "n_windows": 3197
+        }
+      },
+      "per_phase": {
+        "reaching": {
+          "mae_deg_macro_over_participants": 16.606075342963724,
+          "n_windows": 6833
+        },
+        "manipulation": {
+          "mae_deg_macro_over_participants": 16.683605530682733,
+          "n_windows": 64175
+        },
+        "releasing": {
+          "mae_deg_macro_over_participants": 11.292620939366957,
+          "n_windows": 14457
+        }
+      },
+      "worst_recordings_top10": [
+        {
+          "participant": 4,
+          "adl": 26,
+          "mae_deg": 31.484756469726562,
+          "bias_deg": -14.781274795532227,
+          "n_windows": 174
+        },
+        {
+          "participant": 19,
+          "adl": 26,
+          "mae_deg": 28.923187255859375,
+          "bias_deg": 28.917722702026367,
+          "n_windows": 186
+        },
+        {
+          "participant": 1,
+          "adl": 11,
+          "mae_deg": 27.500778198242188,
+          "bias_deg": 19.345630645751953,
+          "n_windows": 157
+        },
+        {
+          "participant": 22,
+          "adl": 16,
+          "mae_deg": 26.54986572265625,
+          "bias_deg": -22.052270889282227,
+          "n_windows": 176
+        },
+        {
+          "participant": 2,
+          "adl": 11,
+          "mae_deg": 26.472742080688477,
+          "bias_deg": 19.472900390625,
+          "n_windows": 265
+        },
+        {
+          "participant": 22,
+          "adl": 11,
+          "mae_deg": 26.423086166381836,
+          "bias_deg": 17.038856506347656,
+          "n_windows": 212
+        },
+        {
+          "participant": 12,
+          "adl": 26,
+          "mae_deg": 25.82321548461914,
+          "bias_deg": 25.7005615234375,
+          "n_windows": 199
+        },
+        {
+          "participant": 12,
+          "adl": 11,
+          "mae_deg": 25.76654624938965,
+          "bias_deg": 20.166433334350586,
+          "n_windows": 174
+        },
+        {
+          "participant": 3,
+          "adl": 11,
+          "mae_deg": 25.22380256652832,
+          "bias_deg": 22.617259979248047,
+          "n_windows": 259
+        },
+        {
+          "participant": 12,
+          "adl": 4,
+          "mae_deg": 25.202430725097656,
+          "bias_deg": 21.51398277282715,
+          "n_windows": 138
+        }
+      ],
+      "best_recordings_top5": [
+        {
+          "participant": 9,
+          "adl": 1,
+          "mae_deg": 7.524322986602783,
+          "bias_deg": 1.433032512664795,
+          "n_windows": 83
+        },
+        {
+          "participant": 2,
+          "adl": 21,
+          "mae_deg": 8.36750602722168,
+          "bias_deg": -0.18619686365127563,
+          "n_windows": 525
+        },
+        {
+          "participant": 19,
+          "adl": 7,
+          "mae_deg": 8.423110008239746,
+          "bias_deg": -4.946442604064941,
+          "n_windows": 153
+        },
+        {
+          "participant": 2,
+          "adl": 7,
+          "mae_deg": 8.656838417053223,
+          "bias_deg": -0.9065701365470886,
+          "n_windows": 214
+        },
+        {
+          "participant": 2,
+          "adl": 13,
+          "mae_deg": 8.875819206237793,
+          "bias_deg": -0.09225321561098099,
+          "n_windows": 225
+        }
+      ],
+      "per_window_mae_quantiles_deg": {
+        "p10": 6.956430053710937,
+        "p25": 10.208367347717285,
+        "p50": 14.60250186920166,
+        "p75": 20.018531799316406,
+        "p90": 26.144519042968756,
+        "p95": 30.304811477661147,
+        "p99": 39.33130249023438
+      },
+      "coverage_pct_windows_mae_under": {
+        "5deg": 3.746562920493769,
+        "10deg": 23.893991692505704,
+        "15deg": 52.152343064412335,
+        "20deg": 74.93476861873282,
+        "30deg": 94.73585678347862
+      },
+      "error_vs_actual_flexion": [
+        {
+          "actual_deg_range": [
+            null,
+            0
+          ],
+          "mae_deg": 28.16144371032715,
+          "bias_deg": 28.106353759765625,
+          "n_joint_windows": 49049
+        },
+        {
+          "actual_deg_range": [
+            0,
+            20
+          ],
+          "mae_deg": 16.06666374206543,
+          "bias_deg": 14.0670747756958,
+          "n_joint_windows": 139961
+        },
+        {
+          "actual_deg_range": [
+            20,
+            40
+          ],
+          "mae_deg": 11.875842094421387,
+          "bias_deg": 5.17628812789917,
+          "n_joint_windows": 182378
+        },
+        {
+          "actual_deg_range": [
+            40,
+            60
+          ],
+          "mae_deg": 12.138663291931152,
+          "bias_deg": -7.652659893035889,
+          "n_joint_windows": 193130
+        },
+        {
+          "actual_deg_range": [
+            60,
+            null
+          ],
+          "mae_deg": 22.3421688079834,
+          "bias_deg": -21.841684341430664,
+          "n_joint_windows": 119202
+        }
+      ]
+    },
+    "gru3_clean_seed1": {
+      "macro_primary_mae_deg": 15.679668987498564,
+      "macro_primary_rmse_deg": 20.079435797298657,
+      "per_participant": {
+        "1": {
+          "mae_deg": 15.760372161865234,
+          "rmse_deg": 19.896350860595703,
+          "bias_deg": -0.9525309801101685,
+          "n_windows": 4545
+        },
+        "2": {
+          "mae_deg": 14.586177825927734,
+          "rmse_deg": 18.834213256835938,
+          "bias_deg": -0.026354843750596046,
+          "n_windows": 5993
+        },
+        "3": {
+          "mae_deg": 16.23866081237793,
+          "rmse_deg": 20.49232292175293,
+          "bias_deg": 4.616365432739258,
+          "n_windows": 5502
+        },
+        "4": {
+          "mae_deg": 15.857292175292969,
+          "rmse_deg": 21.096731185913086,
+          "bias_deg": -1.2936800718307495,
+          "n_windows": 4782
+        },
+        "6": {
+          "mae_deg": 15.600378036499023,
+          "rmse_deg": 19.907299041748047,
+          "bias_deg": 2.7695417404174805,
+          "n_windows": 4458
+        },
+        "7": {
+          "mae_deg": 15.047920227050781,
+          "rmse_deg": 19.1607723236084,
+          "bias_deg": -1.6698485612869263,
+          "n_windows": 5329
+        },
+        "8": {
+          "mae_deg": 14.489819526672363,
+          "rmse_deg": 18.6475772857666,
+          "bias_deg": 0.44760045409202576,
+          "n_windows": 4412
+        },
+        "9": {
+          "mae_deg": 15.214028358459473,
+          "rmse_deg": 19.582313537597656,
+          "bias_deg": -1.231199026107788,
+          "n_windows": 4491
+        },
+        "10": {
+          "mae_deg": 14.779756546020508,
+          "rmse_deg": 19.386268615722656,
+          "bias_deg": -4.607922554016113,
+          "n_windows": 5315
+        },
+        "11": {
+          "mae_deg": 17.24213409423828,
+          "rmse_deg": 21.923931121826172,
+          "bias_deg": 1.917996883392334,
+          "n_windows": 5174
+        },
+        "12": {
+          "mae_deg": 16.86228370666504,
+          "rmse_deg": 22.0467586517334,
+          "bias_deg": 7.740989685058594,
+          "n_windows": 4970
+        },
+        "13": {
+          "mae_deg": 15.642584800720215,
+          "rmse_deg": 19.81733512878418,
+          "bias_deg": -2.512314558029175,
+          "n_windows": 4601
+        },
+        "16": {
+          "mae_deg": 16.020915985107422,
+          "rmse_deg": 20.332733154296875,
+          "bias_deg": 0.7077026963233948,
+          "n_windows": 4867
+        },
+        "17": {
+          "mae_deg": 17.08970832824707,
+          "rmse_deg": 21.184572219848633,
+          "bias_deg": -1.4223235845565796,
+          "n_windows": 6073
+        },
+        "19": {
+          "mae_deg": 14.760987281799316,
+          "rmse_deg": 18.728336334228516,
+          "bias_deg": -0.5196410417556763,
+          "n_windows": 4457
+        },
+        "21": {
+          "mae_deg": 14.504947662353516,
+          "rmse_deg": 18.29018783569336,
+          "bias_deg": -2.182091474533081,
+          "n_windows": 4688
+        },
+        "22": {
+          "mae_deg": 16.85640525817871,
+          "rmse_deg": 22.022705078125,
+          "bias_deg": -0.08312996476888657,
+          "n_windows": 5808
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg_macro": 14.275108561796301,
+          "rmse_deg_pooled": 18.557693481445312,
+          "r2_macro": -0.05548744692521937,
+          "bias_deg_macro": 1.0241941012003843,
+          "calibration_actual_on_pred": {
+            "slope": 0.6097121848743523,
+            "intercept_deg": 8.762101154483316,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.4909625756216437,
+          "actual_mean_deg": 23.877421780158315,
+          "actual_sd_deg": 19.045711709666328,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 6.673052911746149,
+              "actual_mean_deg": 10.849446144866622,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 14.52831863257803,
+              "actual_mean_deg": 17.638135122057342,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 18.838738067785844,
+              "actual_mean_deg": 19.990507897987694,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 21.889514344150893,
+              "actual_mean_deg": 22.740257867480278,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.686936698751094,
+              "actual_mean_deg": 25.14408864069674,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 27.081503081352402,
+              "actual_mean_deg": 26.82683043091503,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.263227501826126,
+              "actual_mean_deg": 27.537800715939046,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 31.47963912051589,
+              "actual_mean_deg": 28.8210107833902,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 34.11458561310521,
+              "actual_mean_deg": 29.363663525812672,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.353657690896,
+              "actual_mean_deg": 29.862831982718486,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP2_F": {
+          "mae_deg_macro": 16.104123564327466,
+          "rmse_deg_pooled": 20.67642593383789,
+          "r2_macro": 0.022486721768098718,
+          "bias_deg_macro": -0.3852926558431457,
+          "calibration_actual_on_pred": {
+            "slope": 0.7007234103063519,
+            "intercept_deg": 12.014309249179005,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.49942774733006223,
+          "actual_mean_deg": 39.56402956973674,
+          "actual_sd_deg": 21.79490074345517,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 16.258949748644344,
+              "actual_mean_deg": 20.120390507538644,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 28.888491181503714,
+              "actual_mean_deg": 33.4823074963664,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 33.83770127640672,
+              "actual_mean_deg": 36.84703254041701,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 36.97707203258655,
+              "actual_mean_deg": 39.301063582238314,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.57861114848338,
+              "actual_mean_deg": 40.939550088865744,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 41.888905319565566,
+              "actual_mean_deg": 42.35062122092036,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.05779971714855,
+              "actual_mean_deg": 43.974357397968774,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.359449298002154,
+              "actual_mean_deg": 45.03099389754338,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 49.31331086465634,
+              "actual_mean_deg": 45.473233000063,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 56.001094299937684,
+              "actual_mean_deg": 48.12137195862663,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP3_F": {
+          "mae_deg_macro": 16.52476204142851,
+          "rmse_deg_pooled": 21.364789962768555,
+          "r2_macro": 0.07525843732497271,
+          "bias_deg_macro": 1.3328895481193768,
+          "calibration_actual_on_pred": {
+            "slope": 0.7506411081226482,
+            "intercept_deg": 7.773956133173581,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.5621226481003451,
+          "actual_mean_deg": 34.526617741376896,
+          "actual_sd_deg": 23.25704251237477,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 8.733158780159664,
+              "actual_mean_deg": 14.041585574455684,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 21.62470776477352,
+              "actual_mean_deg": 25.406177557918568,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 27.883410250609195,
+              "actual_mean_deg": 27.557315535340855,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.34508820459431,
+              "actual_mean_deg": 31.66059417669996,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.28816883909376,
+              "actual_mean_deg": 35.256630713097955,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.472043160264136,
+              "actual_mean_deg": 37.95464418615315,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 42.23906531580544,
+              "actual_mean_deg": 39.88836820058128,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 44.92071479644722,
+              "actual_mean_deg": 41.953996399319884,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.15860032265286,
+              "actual_mean_deg": 43.52213659483322,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.73283235195772,
+              "actual_mean_deg": 48.02509127149991,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP3_F": {
+          "mae_deg_macro": 13.38605785369873,
+          "rmse_deg_pooled": 17.14082145690918,
+          "r2_macro": 0.14371549381929286,
+          "bias_deg_macro": -0.5710492484709796,
+          "calibration_actual_on_pred": {
+            "slope": 0.805375017140443,
+            "intercept_deg": 9.099119975061548,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6390572627736953,
+          "actual_mean_deg": 45.31673534257597,
+          "actual_sd_deg": 19.780903919098044,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 15.289098416265164,
+              "actual_mean_deg": 20.776471884212835,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 34.45701499691675,
+              "actual_mean_deg": 37.61222793530979,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 40.54954257892338,
+              "actual_mean_deg": 42.16259034732412,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 43.89904557863499,
+              "actual_mean_deg": 44.85740341985414,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.33116870570345,
+              "actual_mean_deg": 46.80209431354555,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 48.34944073119274,
+              "actual_mean_deg": 47.956754269849625,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 50.289212576153965,
+              "actual_mean_deg": 49.993976944316024,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 52.542042599793305,
+              "actual_mean_deg": 50.66965458986075,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 55.78166170118008,
+              "actual_mean_deg": 54.02909827818791,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 62.21123229169952,
+              "actual_mean_deg": 58.30786664561296,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP4_F": {
+          "mae_deg_macro": 15.4632890364703,
+          "rmse_deg_pooled": 20.10741424560547,
+          "r2_macro": 0.19304986911661484,
+          "bias_deg_macro": 0.633122644661104,
+          "calibration_actual_on_pred": {
+            "slope": 0.7737300499362062,
+            "intercept_deg": 5.158355982741505,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6354580029099745,
+          "actual_mean_deg": 25.079289842074555,
+          "actual_sd_deg": 22.77021745531258,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 1.2350287932296293,
+              "actual_mean_deg": 6.2283642573004485,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 9.495592999564327,
+              "actual_mean_deg": 13.150823363810536,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 14.831318598316889,
+              "actual_mean_deg": 16.263616444160046,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 19.355677383721027,
+              "actual_mean_deg": 20.058593546743708,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.068612886317688,
+              "actual_mean_deg": 23.76989225339558,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 28.222953238040365,
+              "actual_mean_deg": 26.93700984085855,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.07768190501307,
+              "actual_mean_deg": 29.61394334190681,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.16879787067928,
+              "actual_mean_deg": 33.19018817234427,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 41.25398312155101,
+              "actual_mean_deg": 36.566545114194,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 50.75626649384584,
+              "actual_mean_deg": 45.013660397533876,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP4_F": {
+          "mae_deg_macro": 16.05112143123851,
+          "rmse_deg_pooled": 20.260440826416016,
+          "r2_macro": 0.15835602844462676,
+          "bias_deg_macro": -0.22221691117567174,
+          "calibration_actual_on_pred": {
+            "slope": 0.7711996832014951,
+            "intercept_deg": 11.837767321581673,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6679458868605664,
+          "actual_mean_deg": 51.01748526066717,
+          "actual_sd_deg": 23.2695462439569,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 15.51800808873639,
+              "actual_mean_deg": 22.598596084992334,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 37.91464359387005,
+              "actual_mean_deg": 42.66310778391266,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 44.62970785058645,
+              "actual_mean_deg": 47.42721915630007,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.55032354524926,
+              "actual_mean_deg": 50.532810935269794,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 51.618654990291084,
+              "actual_mean_deg": 52.164063323584706,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.25336343201334,
+              "actual_mean_deg": 53.09704928514001,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 56.89874071576069,
+              "actual_mean_deg": 54.6085855217052,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 60.109929164780695,
+              "actual_mean_deg": 57.60620150327677,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 64.94085827092502,
+              "actual_mean_deg": 61.61171146430269,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 73.60243161363157,
+              "actual_mean_deg": 67.86626721271593,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP5_F": {
+          "mae_deg_macro": 16.639468641842114,
+          "rmse_deg_pooled": 21.332839965820312,
+          "r2_macro": 0.23828747342614567,
+          "bias_deg_macro": -0.4496122664936325,
+          "calibration_actual_on_pred": {
+            "slope": 0.7885360412514689,
+            "intercept_deg": 6.045300298837346,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6693261809312632,
+          "actual_mean_deg": 26.38245833192376,
+          "actual_sd_deg": 24.764752404049876,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 0.09408759289740735,
+              "actual_mean_deg": 5.094008230166273,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 8.451634220683042,
+              "actual_mean_deg": 13.754926998811039,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 13.406423724268116,
+              "actual_mean_deg": 16.688732764658752,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 17.626457346370064,
+              "actual_mean_deg": 19.991288512733853,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 22.167792523574025,
+              "actual_mean_deg": 23.870281474227635,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 26.51822483892453,
+              "actual_mean_deg": 27.25684476789954,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 31.15820938447809,
+              "actual_mean_deg": 30.94314561504973,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.63618129633373,
+              "actual_mean_deg": 34.504373188282834,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.38601297208472,
+              "actual_mean_deg": 40.167122953476884,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 57.46468874528643,
+              "actual_mean_deg": 51.553486107004055,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP5_F": {
+          "mae_deg_macro": 16.993419983807733,
+          "rmse_deg_pooled": 21.435684204101562,
+          "r2_macro": 0.12399385957156911,
+          "bias_deg_macro": -0.562430170529029,
+          "calibration_actual_on_pred": {
+            "slope": 0.731263934454057,
+            "intercept_deg": 11.904735860954132,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6187477343466583,
+          "actual_mean_deg": 43.00529339912081,
+          "actual_sd_deg": 23.6238802343074,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 12.070330162445565,
+              "actual_mean_deg": 18.952549618653123,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.140032018567315,
+              "actual_mean_deg": 34.254445516521855,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 35.15696977584337,
+              "actual_mean_deg": 39.16838536855239,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 38.886686900447074,
+              "actual_mean_deg": 41.259255923166364,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.02816571147052,
+              "actual_mean_deg": 42.9069867662628,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.001349092882755,
+              "actual_mean_deg": 44.83469790998433,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.060401170615876,
+              "actual_mean_deg": 46.830251242107224,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 51.790587235434344,
+              "actual_mean_deg": 49.425262478799965,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 57.20664980527028,
+              "actual_mean_deg": 53.73574755431801,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 65.95780622625792,
+              "actual_mean_deg": 58.685814959046176,
+              "n": 8547
+            }
+          ]
+        }
+      },
+      "per_adl": {
+        "1": {
+          "mae_deg_macro_over_participants": 11.623841229607077,
+          "n_participants": 17,
+          "n_windows": 1619
+        },
+        "2": {
+          "mae_deg_macro_over_participants": 12.440501830157112,
+          "n_participants": 17,
+          "n_windows": 1863
+        },
+        "3": {
+          "mae_deg_macro_over_participants": 14.90414956036736,
+          "n_participants": 17,
+          "n_windows": 2091
+        },
+        "4": {
+          "mae_deg_macro_over_participants": 19.40151865342084,
+          "n_participants": 17,
+          "n_windows": 2174
+        },
+        "5": {
+          "mae_deg_macro_over_participants": 14.383859746596393,
+          "n_participants": 17,
+          "n_windows": 1676
+        },
+        "6": {
+          "mae_deg_macro_over_participants": 14.484746876884909,
+          "n_participants": 17,
+          "n_windows": 3761
+        },
+        "7": {
+          "mae_deg_macro_over_participants": 12.361543318804573,
+          "n_participants": 17,
+          "n_windows": 3558
+        },
+        "8": {
+          "mae_deg_macro_over_participants": 14.649800412795123,
+          "n_participants": 17,
+          "n_windows": 2104
+        },
+        "9": {
+          "mae_deg_macro_over_participants": 15.634887078229118,
+          "n_participants": 17,
+          "n_windows": 1406
+        },
+        "10": {
+          "mae_deg_macro_over_participants": 15.442247278550091,
+          "n_participants": 17,
+          "n_windows": 3908
+        },
+        "11": {
+          "mae_deg_macro_over_participants": 21.27143394245821,
+          "n_participants": 17,
+          "n_windows": 3264
+        },
+        "12": {
+          "mae_deg_macro_over_participants": 12.365894654217888,
+          "n_participants": 17,
+          "n_windows": 3488
+        },
+        "13": {
+          "mae_deg_macro_over_participants": 13.915357253130745,
+          "n_participants": 17,
+          "n_windows": 2782
+        },
+        "14": {
+          "mae_deg_macro_over_participants": 16.44983415042653,
+          "n_participants": 17,
+          "n_windows": 4977
+        },
+        "15": {
+          "mae_deg_macro_over_participants": 16.10742047253777,
+          "n_participants": 17,
+          "n_windows": 5191
+        },
+        "16": {
+          "mae_deg_macro_over_participants": 17.332828690023984,
+          "n_participants": 17,
+          "n_windows": 2906
+        },
+        "17": {
+          "mae_deg_macro_over_participants": 15.898431497461656,
+          "n_participants": 17,
+          "n_windows": 7220
+        },
+        "18": {
+          "mae_deg_macro_over_participants": 13.702561154085046,
+          "n_participants": 17,
+          "n_windows": 2061
+        },
+        "19": {
+          "mae_deg_macro_over_participants": 16.56320145550896,
+          "n_participants": 17,
+          "n_windows": 5918
+        },
+        "20": {
+          "mae_deg_macro_over_participants": 18.08160383561078,
+          "n_participants": 17,
+          "n_windows": 1997
+        },
+        "21": {
+          "mae_deg_macro_over_participants": 14.624037237728343,
+          "n_participants": 17,
+          "n_windows": 6948
+        },
+        "22": {
+          "mae_deg_macro_over_participants": 18.863315470078412,
+          "n_participants": 17,
+          "n_windows": 3110
+        },
+        "23": {
+          "mae_deg_macro_over_participants": 14.78547337475945,
+          "n_participants": 17,
+          "n_windows": 2902
+        },
+        "24": {
+          "mae_deg_macro_over_participants": 15.085214390474206,
+          "n_participants": 17,
+          "n_windows": 3115
+        },
+        "25": {
+          "mae_deg_macro_over_participants": 15.075366079807281,
+          "n_participants": 16,
+          "n_windows": 2229
+        },
+        "26": {
+          "mae_deg_macro_over_participants": 18.449002995210535,
+          "n_participants": 17,
+          "n_windows": 3197
+        }
+      },
+      "per_phase": {
+        "reaching": {
+          "mae_deg_macro_over_participants": 16.499692355885227,
+          "n_windows": 6833
+        },
+        "manipulation": {
+          "mae_deg_macro_over_participants": 16.61052490683163,
+          "n_windows": 64175
+        },
+        "releasing": {
+          "mae_deg_macro_over_participants": 11.13102009717156,
+          "n_windows": 14457
+        }
+      },
+      "worst_recordings_top10": [
+        {
+          "participant": 4,
+          "adl": 26,
+          "mae_deg": 32.19791793823242,
+          "bias_deg": -13.522895812988281,
+          "n_windows": 174
+        },
+        {
+          "participant": 12,
+          "adl": 26,
+          "mae_deg": 28.221355438232422,
+          "bias_deg": 28.1612548828125,
+          "n_windows": 199
+        },
+        {
+          "participant": 19,
+          "adl": 26,
+          "mae_deg": 27.604246139526367,
+          "bias_deg": 27.597497940063477,
+          "n_windows": 186
+        },
+        {
+          "participant": 22,
+          "adl": 16,
+          "mae_deg": 27.410890579223633,
+          "bias_deg": -22.910844802856445,
+          "n_windows": 176
+        },
+        {
+          "participant": 1,
+          "adl": 11,
+          "mae_deg": 26.744911193847656,
+          "bias_deg": 18.877777099609375,
+          "n_windows": 157
+        },
+        {
+          "participant": 3,
+          "adl": 11,
+          "mae_deg": 26.72419548034668,
+          "bias_deg": 24.394474029541016,
+          "n_windows": 259
+        },
+        {
+          "participant": 12,
+          "adl": 11,
+          "mae_deg": 26.651010513305664,
+          "bias_deg": 21.731563568115234,
+          "n_windows": 174
+        },
+        {
+          "participant": 22,
+          "adl": 11,
+          "mae_deg": 26.52503776550293,
+          "bias_deg": 16.815902709960938,
+          "n_windows": 212
+        },
+        {
+          "participant": 12,
+          "adl": 4,
+          "mae_deg": 26.201488494873047,
+          "bias_deg": 23.50170135498047,
+          "n_windows": 138
+        },
+        {
+          "participant": 2,
+          "adl": 11,
+          "mae_deg": 25.594402313232422,
+          "bias_deg": 17.974393844604492,
+          "n_windows": 265
+        }
+      ],
+      "best_recordings_top5": [
+        {
+          "participant": 9,
+          "adl": 1,
+          "mae_deg": 8.198534965515137,
+          "bias_deg": 0.5512493252754211,
+          "n_windows": 83
+        },
+        {
+          "participant": 2,
+          "adl": 13,
+          "mae_deg": 8.278512001037598,
+          "bias_deg": -0.8002696633338928,
+          "n_windows": 225
+        },
+        {
+          "participant": 2,
+          "adl": 7,
+          "mae_deg": 8.526616096496582,
+          "bias_deg": -0.9058771133422852,
+          "n_windows": 214
+        },
+        {
+          "participant": 13,
+          "adl": 1,
+          "mae_deg": 8.621946334838867,
+          "bias_deg": -1.7113081216812134,
+          "n_windows": 110
+        },
+        {
+          "participant": 19,
+          "adl": 7,
+          "mae_deg": 8.674115180969238,
+          "bias_deg": -5.863950729370117,
+          "n_windows": 153
+        }
+      ],
+      "per_window_mae_quantiles_deg": {
+        "p10": 6.9598747253417965,
+        "p25": 10.149712562561035,
+        "p50": 14.500513076782227,
+        "p75": 19.86444854736328,
+        "p90": 26.09080390930176,
+        "p95": 30.238480377197277,
+        "p99": 39.255781250000005
+      },
+      "coverage_pct_windows_mae_under": {
+        "5deg": 3.750073129351197,
+        "10deg": 24.204060141578424,
+        "15deg": 52.77716024103434,
+        "20deg": 75.45778973848944,
+        "30deg": 94.77797928976774
+      },
+      "error_vs_actual_flexion": [
+        {
+          "actual_deg_range": [
+            null,
+            0
+          ],
+          "mae_deg": 27.97725486755371,
+          "bias_deg": 27.929981231689453,
+          "n_joint_windows": 49049
+        },
+        {
+          "actual_deg_range": [
+            0,
+            20
+          ],
+          "mae_deg": 15.857848167419434,
+          "bias_deg": 13.922673225402832,
+          "n_joint_windows": 139961
+        },
+        {
+          "actual_deg_range": [
+            20,
+            40
+          ],
+          "mae_deg": 11.620596885681152,
+          "bias_deg": 4.936506271362305,
+          "n_joint_windows": 182378
+        },
+        {
+          "actual_deg_range": [
+            40,
+            60
+          ],
+          "mae_deg": 12.179248809814453,
+          "bias_deg": -7.883999824523926,
+          "n_joint_windows": 193130
+        },
+        {
+          "actual_deg_range": [
+            60,
+            null
+          ],
+          "mae_deg": 22.50287628173828,
+          "bias_deg": -22.032302856445312,
+          "n_joint_windows": 119202
+        }
+      ]
+    },
+    "gru3_clean_seed2": {
+      "macro_primary_mae_deg": 15.703850129071403,
+      "macro_primary_rmse_deg": 20.107152714448816,
+      "per_participant": {
+        "1": {
+          "mae_deg": 15.899127006530762,
+          "rmse_deg": 20.12348747253418,
+          "bias_deg": -0.04338381439447403,
+          "n_windows": 4545
+        },
+        "2": {
+          "mae_deg": 14.608372688293457,
+          "rmse_deg": 18.895198822021484,
+          "bias_deg": -0.4106961190700531,
+          "n_windows": 5993
+        },
+        "3": {
+          "mae_deg": 16.346973419189453,
+          "rmse_deg": 20.422271728515625,
+          "bias_deg": 4.645022392272949,
+          "n_windows": 5502
+        },
+        "4": {
+          "mae_deg": 15.706277847290039,
+          "rmse_deg": 21.01616668701172,
+          "bias_deg": -1.2801222801208496,
+          "n_windows": 4782
+        },
+        "6": {
+          "mae_deg": 15.973691940307617,
+          "rmse_deg": 20.192256927490234,
+          "bias_deg": 1.939347505569458,
+          "n_windows": 4458
+        },
+        "7": {
+          "mae_deg": 15.298654556274414,
+          "rmse_deg": 19.32451820373535,
+          "bias_deg": -2.1782760620117188,
+          "n_windows": 5329
+        },
+        "8": {
+          "mae_deg": 14.355677604675293,
+          "rmse_deg": 18.62632942199707,
+          "bias_deg": 2.119882106781006,
+          "n_windows": 4412
+        },
+        "9": {
+          "mae_deg": 15.30334758758545,
+          "rmse_deg": 19.699981689453125,
+          "bias_deg": -0.6242637038230896,
+          "n_windows": 4491
+        },
+        "10": {
+          "mae_deg": 14.454021453857422,
+          "rmse_deg": 19.125829696655273,
+          "bias_deg": -4.448064804077148,
+          "n_windows": 5315
+        },
+        "11": {
+          "mae_deg": 17.481616973876953,
+          "rmse_deg": 22.140134811401367,
+          "bias_deg": 2.457688331604004,
+          "n_windows": 5174
+        },
+        "12": {
+          "mae_deg": 17.231435775756836,
+          "rmse_deg": 22.594343185424805,
+          "bias_deg": 8.582012176513672,
+          "n_windows": 4970
+        },
+        "13": {
+          "mae_deg": 15.48066520690918,
+          "rmse_deg": 19.602489471435547,
+          "bias_deg": -0.9614835977554321,
+          "n_windows": 4601
+        },
+        "16": {
+          "mae_deg": 16.172700881958008,
+          "rmse_deg": 20.52079963684082,
+          "bias_deg": -0.09221287071704865,
+          "n_windows": 4867
+        },
+        "17": {
+          "mae_deg": 17.17018699645996,
+          "rmse_deg": 21.058826446533203,
+          "bias_deg": -1.2904185056686401,
+          "n_windows": 6073
+        },
+        "19": {
+          "mae_deg": 14.578158378601074,
+          "rmse_deg": 18.726665496826172,
+          "bias_deg": -0.02421577088534832,
+          "n_windows": 4457
+        },
+        "21": {
+          "mae_deg": 14.25791072845459,
+          "rmse_deg": 18.01799201965332,
+          "bias_deg": -1.33233642578125,
+          "n_windows": 4688
+        },
+        "22": {
+          "mae_deg": 16.64663314819336,
+          "rmse_deg": 21.734304428100586,
+          "bias_deg": 0.14862611889839172,
+          "n_windows": 5808
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg_macro": 14.290145369137035,
+          "rmse_deg_pooled": 18.596784591674805,
+          "r2_macro": -0.05920475020128138,
+          "bias_deg_macro": 1.247454650261823,
+          "calibration_actual_on_pred": {
+            "slope": 0.6045616943321366,
+            "intercept_deg": 8.766738270066568,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.4891000870868391,
+          "actual_mean_deg": 23.877421780158315,
+          "actual_sd_deg": 19.045711709666328,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 6.794368991604099,
+              "actual_mean_deg": 10.85745748162146,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 14.86765899854607,
+              "actual_mean_deg": 17.618519573594426,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 19.11628563406594,
+              "actual_mean_deg": 20.335441285505002,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 22.169538274738677,
+              "actual_mean_deg": 23.21680100546809,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.905691174972038,
+              "actual_mean_deg": 25.262350108140755,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 27.2685530428107,
+              "actual_mean_deg": 26.75794103637121,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.45475980110088,
+              "actual_mean_deg": 27.57379597786106,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 31.64454135066852,
+              "actual_mean_deg": 28.081891614824016,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 34.26119464648403,
+              "actual_mean_deg": 29.03183775412861,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.461930017101984,
+              "actual_mean_deg": 30.038569959332204,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP2_F": {
+          "mae_deg_macro": 16.084335775936353,
+          "rmse_deg_pooled": 20.64188003540039,
+          "r2_macro": 0.026497195748721853,
+          "bias_deg_macro": -0.19789677069467657,
+          "calibration_actual_on_pred": {
+            "slope": 0.7104759840215064,
+            "intercept_deg": 11.537179886593222,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.4947414904932631,
+          "actual_mean_deg": 39.56402956973674,
+          "actual_sd_deg": 21.79490074345517,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 16.102745714474384,
+              "actual_mean_deg": 20.311746118454934,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.40239743853854,
+              "actual_mean_deg": 32.775968211107795,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 34.306270111537444,
+              "actual_mean_deg": 36.63596972939745,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 37.36558772595292,
+              "actual_mean_deg": 39.30528677189161,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.80983857329601,
+              "actual_mean_deg": 41.39062704210204,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.057810783274654,
+              "actual_mean_deg": 42.6559149348681,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.197084261722146,
+              "actual_mean_deg": 43.971447447142864,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.44059195741096,
+              "actual_mean_deg": 45.375492684929824,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 49.1936250620136,
+              "actual_mean_deg": 46.06794870080202,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 55.60427001206878,
+              "actual_mean_deg": 47.150559919584566,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP3_F": {
+          "mae_deg_macro": 16.651293137494257,
+          "rmse_deg_pooled": 21.50943374633789,
+          "r2_macro": 0.06207450347788194,
+          "bias_deg_macro": 1.7510728555567123,
+          "calibration_actual_on_pred": {
+            "slope": 0.7342670670587301,
+            "intercept_deg": 8.073101125261969,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.5635523633960163,
+          "actual_mean_deg": 34.526617741376896,
+          "actual_sd_deg": 23.25704251237477,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 8.808449238939733,
+              "actual_mean_deg": 14.38636883913877,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 22.17267246277584,
+              "actual_mean_deg": 25.508186130056263,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 28.36508607602167,
+              "actual_mean_deg": 28.001293302559276,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.857005936408136,
+              "actual_mean_deg": 31.535461710293976,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.741012854010336,
+              "actual_mean_deg": 34.775936037102,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.889012525635906,
+              "actual_mean_deg": 38.243280759665105,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 42.60167154159921,
+              "actual_mean_deg": 40.03433252375281,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.32890464164115,
+              "actual_mean_deg": 41.64956162889811,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.485831327413806,
+              "actual_mean_deg": 43.33248306555627,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 55.02172049302253,
+              "actual_mean_deg": 47.79957215440398,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP3_F": {
+          "mae_deg_macro": 13.390725023606244,
+          "rmse_deg_pooled": 17.200271606445312,
+          "r2_macro": 0.13522485775106094,
+          "bias_deg_macro": -0.24191521546419928,
+          "calibration_actual_on_pred": {
+            "slope": 0.8034538710004218,
+            "intercept_deg": 8.943624219836874,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6339435841129916,
+          "actual_mean_deg": 45.31673534257597,
+          "actual_sd_deg": 19.780903919098044,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 15.326344134222628,
+              "actual_mean_deg": 20.87638078633474,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 35.44952489998869,
+              "actual_mean_deg": 38.0863668930581,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 41.39605213146091,
+              "actual_mean_deg": 42.547873485598856,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.401527416837204,
+              "actual_mean_deg": 44.42583663969862,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.64393203988891,
+              "actual_mean_deg": 46.527172915696546,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 48.55930137299537,
+              "actual_mean_deg": 47.72978800396385,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 50.43581197101674,
+              "actual_mean_deg": 49.45373593019694,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 52.63935221177424,
+              "actual_mean_deg": 51.461279223920506,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 55.74884713608349,
+              "actual_mean_deg": 53.56209366279725,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 62.10943595080177,
+              "actual_mean_deg": 58.49746605406584,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP4_F": {
+          "mae_deg_macro": 15.469374600578757,
+          "rmse_deg_pooled": 20.10518455505371,
+          "r2_macro": 0.19337652010076187,
+          "bias_deg_macro": 1.1270414446206654,
+          "calibration_actual_on_pred": {
+            "slope": 0.7748295015887745,
+            "intercept_deg": 4.767019208764094,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6367656776374043,
+          "actual_mean_deg": 25.079289842074555,
+          "actual_sd_deg": 22.77021745531258,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 1.4248043726212214,
+              "actual_mean_deg": 6.512388132030028,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 9.98076904961077,
+              "actual_mean_deg": 13.455148886925706,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 15.251433819487065,
+              "actual_mean_deg": 16.38591076463932,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 19.867766604612115,
+              "actual_mean_deg": 20.088901040075243,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.54131278929207,
+              "actual_mean_deg": 22.972373713477733,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 28.793222735328982,
+              "actual_mean_deg": 25.933106258842916,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.69043174416015,
+              "actual_mean_deg": 29.89475658620355,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.87245733087713,
+              "actual_mean_deg": 33.11978772030325,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 41.845389142294216,
+              "actual_mean_deg": 36.855823828515675,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 50.883648265938156,
+              "actual_mean_deg": 45.574452344399866,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP4_F": {
+          "mae_deg_macro": 16.07426632151884,
+          "rmse_deg_pooled": 20.350032806396484,
+          "r2_macro": 0.14941720050923965,
+          "bias_deg_macro": 0.033351019901387835,
+          "calibration_actual_on_pred": {
+            "slope": 0.7651433195687457,
+            "intercept_deg": 11.973789600411532,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6659673769377902,
+          "actual_mean_deg": 51.01748526066717,
+          "actual_sd_deg": 23.2695462439569,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 15.262801370188912,
+              "actual_mean_deg": 22.592656064406714,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 38.833100427600336,
+              "actual_mean_deg": 43.33004737666224,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.45467401390482,
+              "actual_mean_deg": 47.90218391465146,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 49.02094843681652,
+              "actual_mean_deg": 50.199273183150225,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 51.777957281964795,
+              "actual_mean_deg": 51.875494783974816,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.30668204349845,
+              "actual_mean_deg": 53.03178428155129,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 57.01144462431897,
+              "actual_mean_deg": 55.01814459445007,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 60.225635549541494,
+              "actual_mean_deg": 57.29567632754532,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 64.97786588242538,
+              "actual_mean_deg": 60.98877555696547,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 73.40915663953383,
+              "actual_mean_deg": 67.94155646822941,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP5_F": {
+          "mae_deg_macro": 16.72590160369873,
+          "rmse_deg_pooled": 21.34896469116211,
+          "r2_macro": 0.23001736753127155,
+          "bias_deg_macro": 0.08178786670460421,
+          "calibration_actual_on_pred": {
+            "slope": 0.7869584918577743,
+            "intercept_deg": 5.679666225251154,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6689747812219363,
+          "actual_mean_deg": 26.38245833192376,
+          "actual_sd_deg": 24.764752404049876,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 0.36860715340100714,
+              "actual_mean_deg": 5.408775143312752,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 8.933265170363612,
+              "actual_mean_deg": 13.789716077331532,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 13.813245845842435,
+              "actual_mean_deg": 16.810640584690866,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 18.169921947312304,
+              "actual_mean_deg": 20.367251635393817,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 22.775584007520294,
+              "actual_mean_deg": 23.893504218194206,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 27.256765460889913,
+              "actual_mean_deg": 26.816194112122446,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 31.915762500687055,
+              "actual_mean_deg": 30.4453723126314,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 37.38326576565865,
+              "actual_mean_deg": 34.354986144558275,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.885583465115516,
+              "actual_mean_deg": 39.76724781317319,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 57.570925703101146,
+              "actual_mean_deg": 52.17046832104864,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP5_F": {
+          "mae_deg_macro": 16.944761388442096,
+          "rmse_deg_pooled": 21.337289810180664,
+          "r2_macro": 0.13304412715575276,
+          "bias_deg_macro": -0.4093171989216524,
+          "calibration_actual_on_pred": {
+            "slope": 0.7496725255700013,
+            "intercept_deg": 11.031165596547048,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6077525418185096,
+          "actual_mean_deg": 43.00529339912081,
+          "actual_sd_deg": 23.6238802343074,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 12.11227527768818,
+              "actual_mean_deg": 18.97924136145701,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 30.071933780038997,
+              "actual_mean_deg": 34.42146220415107,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 35.75182775281194,
+              "actual_mean_deg": 38.754377023266755,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 39.21164318685534,
+              "actual_mean_deg": 41.05263414488632,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.145968854329695,
+              "actual_mean_deg": 43.00492686364887,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.01119367323438,
+              "actual_mean_deg": 44.53197501223244,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.13936161074291,
+              "actual_mean_deg": 46.96665470396833,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 51.850571338818256,
+              "actual_mean_deg": 49.81142647003026,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 57.00583438574222,
+              "actual_mean_deg": 53.01705211669908,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 65.20770996083039,
+              "actual_mean_deg": 59.513586134045426,
+              "n": 8547
+            }
+          ]
+        }
+      },
+      "per_adl": {
+        "1": {
+          "mae_deg_macro_over_participants": 11.693118936875287,
+          "n_participants": 17,
+          "n_windows": 1619
+        },
+        "2": {
+          "mae_deg_macro_over_participants": 12.286217016332289,
+          "n_participants": 17,
+          "n_windows": 1863
+        },
+        "3": {
+          "mae_deg_macro_over_participants": 14.941521083607393,
+          "n_participants": 17,
+          "n_windows": 2091
+        },
+        "4": {
+          "mae_deg_macro_over_participants": 19.753689653733197,
+          "n_participants": 17,
+          "n_windows": 2174
+        },
+        "5": {
+          "mae_deg_macro_over_participants": 14.244779362398035,
+          "n_participants": 17,
+          "n_windows": 1676
+        },
+        "6": {
+          "mae_deg_macro_over_participants": 14.07417527367087,
+          "n_participants": 17,
+          "n_windows": 3761
+        },
+        "7": {
+          "mae_deg_macro_over_participants": 12.556785471299115,
+          "n_participants": 17,
+          "n_windows": 3558
+        },
+        "8": {
+          "mae_deg_macro_over_participants": 14.399286101846133,
+          "n_participants": 17,
+          "n_windows": 2104
+        },
+        "9": {
+          "mae_deg_macro_over_participants": 15.865682545830222,
+          "n_participants": 17,
+          "n_windows": 1406
+        },
+        "10": {
+          "mae_deg_macro_over_participants": 15.509610456578871,
+          "n_participants": 17,
+          "n_windows": 3908
+        },
+        "11": {
+          "mae_deg_macro_over_participants": 21.547505322624655,
+          "n_participants": 17,
+          "n_windows": 3264
+        },
+        "12": {
+          "mae_deg_macro_over_participants": 12.427681305829216,
+          "n_participants": 17,
+          "n_windows": 3488
+        },
+        "13": {
+          "mae_deg_macro_over_participants": 13.80308375639074,
+          "n_participants": 17,
+          "n_windows": 2782
+        },
+        "14": {
+          "mae_deg_macro_over_participants": 16.110378545873306,
+          "n_participants": 17,
+          "n_windows": 4977
+        },
+        "15": {
+          "mae_deg_macro_over_participants": 16.113903270048255,
+          "n_participants": 17,
+          "n_windows": 5191
+        },
+        "16": {
+          "mae_deg_macro_over_participants": 17.225653423982507,
+          "n_participants": 17,
+          "n_windows": 2906
+        },
+        "17": {
+          "mae_deg_macro_over_participants": 15.888505935668945,
+          "n_participants": 17,
+          "n_windows": 7220
+        },
+        "18": {
+          "mae_deg_macro_over_participants": 13.689013368943158,
+          "n_participants": 17,
+          "n_windows": 2061
+        },
+        "19": {
+          "mae_deg_macro_over_participants": 16.965363165911505,
+          "n_participants": 17,
+          "n_windows": 5918
+        },
+        "20": {
+          "mae_deg_macro_over_participants": 18.236606261309454,
+          "n_participants": 17,
+          "n_windows": 1997
+        },
+        "21": {
+          "mae_deg_macro_over_participants": 14.585011089549345,
+          "n_participants": 17,
+          "n_windows": 6948
+        },
+        "22": {
+          "mae_deg_macro_over_participants": 18.77949748319738,
+          "n_participants": 17,
+          "n_windows": 3110
+        },
+        "23": {
+          "mae_deg_macro_over_participants": 14.72826447206385,
+          "n_participants": 17,
+          "n_windows": 2902
+        },
+        "24": {
+          "mae_deg_macro_over_participants": 14.819731151356416,
+          "n_participants": 17,
+          "n_windows": 3115
+        },
+        "25": {
+          "mae_deg_macro_over_participants": 15.042137026786804,
+          "n_participants": 16,
+          "n_windows": 2229
+        },
+        "26": {
+          "mae_deg_macro_over_participants": 18.992867694181555,
+          "n_participants": 17,
+          "n_windows": 3197
+        }
+      },
+      "per_phase": {
+        "reaching": {
+          "mae_deg_macro_over_participants": 16.575812227585736,
+          "n_windows": 6833
+        },
+        "manipulation": {
+          "mae_deg_macro_over_participants": 16.575964478885425,
+          "n_windows": 64175
+        },
+        "releasing": {
+          "mae_deg_macro_over_participants": 11.374147359062643,
+          "n_windows": 14457
+        }
+      },
+      "worst_recordings_top10": [
+        {
+          "participant": 4,
+          "adl": 26,
+          "mae_deg": 31.96786880493164,
+          "bias_deg": -16.03204345703125,
+          "n_windows": 174
+        },
+        {
+          "participant": 19,
+          "adl": 26,
+          "mae_deg": 28.910539627075195,
+          "bias_deg": 28.907625198364258,
+          "n_windows": 186
+        },
+        {
+          "participant": 1,
+          "adl": 11,
+          "mae_deg": 27.9898681640625,
+          "bias_deg": 20.417383193969727,
+          "n_windows": 157
+        },
+        {
+          "participant": 12,
+          "adl": 11,
+          "mae_deg": 27.707822799682617,
+          "bias_deg": 23.886350631713867,
+          "n_windows": 174
+        },
+        {
+          "participant": 12,
+          "adl": 4,
+          "mae_deg": 26.643247604370117,
+          "bias_deg": 23.82494354248047,
+          "n_windows": 138
+        },
+        {
+          "participant": 22,
+          "adl": 16,
+          "mae_deg": 26.518754959106445,
+          "bias_deg": -21.81549835205078,
+          "n_windows": 176
+        },
+        {
+          "participant": 3,
+          "adl": 26,
+          "mae_deg": 26.440603256225586,
+          "bias_deg": 26.437761306762695,
+          "n_windows": 198
+        },
+        {
+          "participant": 22,
+          "adl": 11,
+          "mae_deg": 26.276676177978516,
+          "bias_deg": 16.721975326538086,
+          "n_windows": 212
+        },
+        {
+          "participant": 3,
+          "adl": 11,
+          "mae_deg": 26.261653900146484,
+          "bias_deg": 24.155620574951172,
+          "n_windows": 259
+        },
+        {
+          "participant": 12,
+          "adl": 26,
+          "mae_deg": 26.1328182220459,
+          "bias_deg": 25.917875289916992,
+          "n_windows": 199
+        }
+      ],
+      "best_recordings_top5": [
+        {
+          "participant": 2,
+          "adl": 21,
+          "mae_deg": 8.044105529785156,
+          "bias_deg": -0.2503679692745209,
+          "n_windows": 525
+        },
+        {
+          "participant": 2,
+          "adl": 13,
+          "mae_deg": 8.526845932006836,
+          "bias_deg": -1.961132287979126,
+          "n_windows": 225
+        },
+        {
+          "participant": 9,
+          "adl": 1,
+          "mae_deg": 8.544668197631836,
+          "bias_deg": 1.9125053882598877,
+          "n_windows": 83
+        },
+        {
+          "participant": 19,
+          "adl": 7,
+          "mae_deg": 8.560521125793457,
+          "bias_deg": -5.237752437591553,
+          "n_windows": 153
+        },
+        {
+          "participant": 8,
+          "adl": 8,
+          "mae_deg": 8.982749938964844,
+          "bias_deg": -0.9427472352981567,
+          "n_windows": 116
+        }
+      ],
+      "per_window_mae_quantiles_deg": {
+        "p10": 6.973863315582276,
+        "p25": 10.126604080200195,
+        "p50": 14.565958976745605,
+        "p75": 19.871000289916992,
+        "p90": 26.000882720947267,
+        "p95": 30.314434051513672,
+        "p99": 39.39194152832032
+      },
+      "coverage_pct_windows_mae_under": {
+        "5deg": 3.5499912244778566,
+        "10deg": 24.374890305973203,
+        "15deg": 52.47177207043819,
+        "20deg": 75.46129994734687,
+        "30deg": 94.73585678347862
+      },
+      "error_vs_actual_flexion": [
+        {
+          "actual_deg_range": [
+            null,
+            0
+          ],
+          "mae_deg": 28.518259048461914,
+          "bias_deg": 28.467761993408203,
+          "n_joint_windows": 49049
+        },
+        {
+          "actual_deg_range": [
+            0,
+            20
+          ],
+          "mae_deg": 16.184507369995117,
+          "bias_deg": 14.26819896697998,
+          "n_joint_windows": 139961
+        },
+        {
+          "actual_deg_range": [
+            20,
+            40
+          ],
+          "mae_deg": 11.739032745361328,
+          "bias_deg": 5.258166313171387,
+          "n_joint_windows": 182378
+        },
+        {
+          "actual_deg_range": [
+            40,
+            60
+          ],
+          "mae_deg": 11.960925102233887,
+          "bias_deg": -7.6845316886901855,
+          "n_joint_windows": 193130
+        },
+        {
+          "actual_deg_range": [
+            60,
+            null
+          ],
+          "mae_deg": 22.208885192871094,
+          "bias_deg": -21.7868709564209,
+          "n_joint_windows": 119202
+        }
+      ]
+    },
+    "gru3_clean_seed_ensemble": {
+      "macro_primary_mae_deg": 15.60313398697797,
+      "macro_primary_rmse_deg": 19.970949846155502,
+      "per_participant": {
+        "1": {
+          "mae_deg": 15.788139343261719,
+          "rmse_deg": 19.897613525390625,
+          "bias_deg": -0.16375373303890228,
+          "n_windows": 4545
+        },
+        "2": {
+          "mae_deg": 14.41265869140625,
+          "rmse_deg": 18.730533599853516,
+          "bias_deg": 0.044931039214134216,
+          "n_windows": 5993
+        },
+        "3": {
+          "mae_deg": 16.143733978271484,
+          "rmse_deg": 20.239078521728516,
+          "bias_deg": 4.417341232299805,
+          "n_windows": 5502
+        },
+        "4": {
+          "mae_deg": 15.557340621948242,
+          "rmse_deg": 20.814376831054688,
+          "bias_deg": -1.2642227411270142,
+          "n_windows": 4782
+        },
+        "6": {
+          "mae_deg": 15.756172180175781,
+          "rmse_deg": 20.021465301513672,
+          "bias_deg": 2.431833267211914,
+          "n_windows": 4458
+        },
+        "7": {
+          "mae_deg": 15.022255897521973,
+          "rmse_deg": 19.07776641845703,
+          "bias_deg": -1.9434894323349,
+          "n_windows": 5329
+        },
+        "8": {
+          "mae_deg": 14.266703605651855,
+          "rmse_deg": 18.433225631713867,
+          "bias_deg": 1.229006290435791,
+          "n_windows": 4412
+        },
+        "9": {
+          "mae_deg": 15.18575668334961,
+          "rmse_deg": 19.478317260742188,
+          "bias_deg": -0.5072705149650574,
+          "n_windows": 4491
+        },
+        "10": {
+          "mae_deg": 14.500174522399902,
+          "rmse_deg": 19.064313888549805,
+          "bias_deg": -4.734873294830322,
+          "n_windows": 5315
+        },
+        "11": {
+          "mae_deg": 17.207136154174805,
+          "rmse_deg": 21.87859344482422,
+          "bias_deg": 1.7991830110549927,
+          "n_windows": 5174
+        },
+        "12": {
+          "mae_deg": 16.98772621154785,
+          "rmse_deg": 22.249588012695312,
+          "bias_deg": 8.118690490722656,
+          "n_windows": 4970
+        },
+        "13": {
+          "mae_deg": 15.563045501708984,
+          "rmse_deg": 19.65458869934082,
+          "bias_deg": -1.5326496362686157,
+          "n_windows": 4601
+        },
+        "16": {
+          "mae_deg": 16.14214324951172,
+          "rmse_deg": 20.462360382080078,
+          "bias_deg": 0.688785970211029,
+          "n_windows": 4867
+        },
+        "17": {
+          "mae_deg": 17.117753982543945,
+          "rmse_deg": 21.08608627319336,
+          "bias_deg": -1.0290377140045166,
+          "n_windows": 6073
+        },
+        "19": {
+          "mae_deg": 14.619211196899414,
+          "rmse_deg": 18.660053253173828,
+          "bias_deg": -0.19453926384449005,
+          "n_windows": 4457
+        },
+        "21": {
+          "mae_deg": 14.376331329345703,
+          "rmse_deg": 18.101713180541992,
+          "bias_deg": -2.433845281600952,
+          "n_windows": 4688
+        },
+        "22": {
+          "mae_deg": 16.60699462890625,
+          "rmse_deg": 21.65647315979004,
+          "bias_deg": -0.12405285984277725,
+          "n_windows": 5808
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg_macro": 14.1822187760297,
+          "rmse_deg_pooled": 18.430374145507812,
+          "r2_macro": -0.03990900867125567,
+          "bias_deg_macro": 1.1392075662665508,
+          "calibration_actual_on_pred": {
+            "slope": 0.6470965934580745,
+            "intercept_deg": 7.767713450475671,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.4751876440758407,
+          "actual_mean_deg": 23.877421780158315,
+          "actual_sd_deg": 19.045711709666328,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 7.1512273899283345,
+              "actual_mean_deg": 10.60941816508276,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 15.105526487581239,
+              "actual_mean_deg": 17.680500246497417,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 19.10268953304842,
+              "actual_mean_deg": 19.720433575217566,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 22.167434641942748,
+              "actual_mean_deg": 22.660969018799683,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.897403266428228,
+              "actual_mean_deg": 25.28340773012302,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 27.188217584635204,
+              "actual_mean_deg": 26.550273360619535,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.27927756248133,
+              "actual_mean_deg": 27.893370071678806,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 31.354215512822996,
+              "actual_mean_deg": 28.85532391316101,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 33.82664485059185,
+              "actual_mean_deg": 29.236655543073507,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 38.8811444940519,
+              "actual_mean_deg": 30.28426020958791,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP2_F": {
+          "mae_deg_macro": 16.039199436412137,
+          "rmse_deg_pooled": 20.596071243286133,
+          "r2_macro": 0.030119128086987662,
+          "bias_deg_macro": -0.22095496514264276,
+          "calibration_actual_on_pred": {
+            "slope": 0.7223837745422681,
+            "intercept_deg": 11.063610843175285,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.4905084642802409,
+          "actual_mean_deg": 39.56402956973674,
+          "actual_sd_deg": 21.79490074345517,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 16.24053669935418,
+              "actual_mean_deg": 20.097575118629933,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.408676737118682,
+              "actual_mean_deg": 33.453135644873576,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 34.26509119678523,
+              "actual_mean_deg": 36.44945709920252,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 37.356549074408214,
+              "actual_mean_deg": 39.50963633503037,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.921088630020996,
+              "actual_mean_deg": 40.99980065950379,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.17845697113962,
+              "actual_mean_deg": 42.34718716128349,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.31193892882687,
+              "actual_mean_deg": 43.809725028987266,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.50344022940764,
+              "actual_mean_deg": 45.1512883963946,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 49.17221198739254,
+              "actual_mean_deg": 45.79658742322027,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 55.175279467569204,
+              "actual_mean_deg": 48.026575433171615,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP3_F": {
+          "mae_deg_macro": 16.511945500093347,
+          "rmse_deg_pooled": 21.321998596191406,
+          "r2_macro": 0.07795240949181949,
+          "bias_deg_macro": 1.512212732258965,
+          "calibration_actual_on_pred": {
+            "slope": 0.7657182416213169,
+            "intercept_deg": 7.113359553029208,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.5529411588464562,
+          "actual_mean_deg": 34.526617741376896,
+          "actual_sd_deg": 23.25704251237477,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 9.065899149601579,
+              "actual_mean_deg": 13.908759361071615,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 22.223333621454717,
+              "actual_mean_deg": 25.719255676872816,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 28.231569289714812,
+              "actual_mean_deg": 27.38813600485524,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.7075937180951,
+              "actual_mean_deg": 31.332557041900934,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.51423307785295,
+              "actual_mean_deg": 34.86917692132521,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 39.63768317214896,
+              "actual_mean_deg": 38.42859877295813,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 42.316045826278746,
+              "actual_mean_deg": 40.11326056839595,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 44.93285407988777,
+              "actual_mean_deg": 41.87959168673746,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 47.994706140255275,
+              "actual_mean_deg": 43.39814917786289,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.3835232570546,
+              "actual_mean_deg": 48.22901972146569,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP3_F": {
+          "mae_deg_macro": 13.30346466513241,
+          "rmse_deg_pooled": 17.077608108520508,
+          "r2_macro": 0.14808489294613109,
+          "bias_deg_macro": -0.32218947831322164,
+          "calibration_actual_on_pred": {
+            "slope": 0.8183910594464038,
+            "intercept_deg": 8.319810270970805,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6324124612994718,
+          "actual_mean_deg": 45.31673534257597,
+          "actual_sd_deg": 19.780903919098044,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 15.518985076300426,
+              "actual_mean_deg": 20.48674231430136,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 35.12681604341185,
+              "actual_mean_deg": 37.657670946117044,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 41.05870063516624,
+              "actual_mean_deg": 42.368535468665115,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.31298358943126,
+              "actual_mean_deg": 44.88654615175764,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 46.66135940533903,
+              "actual_mean_deg": 46.489748390512695,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 48.57626879250109,
+              "actual_mean_deg": 48.078039098539726,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 50.45594904502549,
+              "actual_mean_deg": 49.58566598051916,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 52.62584583581059,
+              "actual_mean_deg": 51.260112230601585,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 55.76072574671721,
+              "actual_mean_deg": 53.77993193818633,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 61.97212891619401,
+              "actual_mean_deg": 58.57504136598266,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP4_F": {
+          "mae_deg_macro": 15.37896588269402,
+          "rmse_deg_pooled": 19.963397979736328,
+          "r2_macro": 0.2045457818928887,
+          "bias_deg_macro": 0.8361872136592865,
+          "calibration_actual_on_pred": {
+            "slope": 0.7969354595857605,
+            "intercept_deg": 4.41374352706417,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6260210512607484,
+          "actual_mean_deg": 25.079289842074555,
+          "actual_sd_deg": 22.77021745531258,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 1.676480754820588,
+              "actual_mean_deg": 5.90712027261666,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 10.086097265444844,
+              "actual_mean_deg": 13.48418925640079,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 15.131174283124166,
+              "actual_mean_deg": 16.181447182941948,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 19.66150185388395,
+              "actual_mean_deg": 19.809392141127482,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 24.26171505359138,
+              "actual_mean_deg": 23.69339249155052,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 28.340931948519763,
+              "actual_mean_deg": 26.553407667825635,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 32.170034964972345,
+              "actual_mean_deg": 29.82324905399278,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.246461258836135,
+              "actual_mean_deg": 33.14723365417308,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 41.22024279825865,
+              "actual_mean_deg": 36.45563155308527,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 50.51776741958856,
+              "actual_mean_deg": 45.73758586720059,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP4_F": {
+          "mae_deg_macro": 15.944076257593492,
+          "rmse_deg_pooled": 20.14879035949707,
+          "r2_macro": 0.16654994207270005,
+          "bias_deg_macro": -0.006587649092954748,
+          "calibration_actual_on_pred": {
+            "slope": 0.7863587461601497,
+            "intercept_deg": 10.907021291812844,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6610107794512009,
+          "actual_mean_deg": 51.01748526066717,
+          "actual_sd_deg": 23.2695462439569,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 15.713975841790347,
+              "actual_mean_deg": 22.388912953276787,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 38.7074047530978,
+              "actual_mean_deg": 42.38022243737453,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.252071039180414,
+              "actual_mean_deg": 47.47902080540289,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.964342447178666,
+              "actual_mean_deg": 50.652481358317,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 51.84427434812796,
+              "actual_mean_deg": 51.88591327241509,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 54.35302161880302,
+              "actual_mean_deg": 53.108093137085625,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 56.91411548126171,
+              "actual_mean_deg": 54.92170934153735,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 60.079601276237476,
+              "actual_mean_deg": 57.820834147999186,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 64.86342708606394,
+              "actual_mean_deg": 61.49031161694277,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 73.38693426455114,
+              "actual_mean_deg": 68.04808399282248,
+              "n": 8547
+            }
+          ]
+        },
+        "MCP5_F": {
+          "mae_deg_macro": 16.56901471755084,
+          "rmse_deg_pooled": 21.156131744384766,
+          "r2_macro": 0.2480515066315146,
+          "bias_deg_macro": -0.26720745247953076,
+          "calibration_actual_on_pred": {
+            "slope": 0.8112776615525913,
+            "intercept_deg": 5.3260578917861165,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6591624807130594,
+          "actual_mean_deg": 26.38245833192376,
+          "actual_sd_deg": 24.764752404049876,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 0.5920999616151212,
+              "actual_mean_deg": 4.869238863814547,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 9.040866994757355,
+              "actual_mean_deg": 13.727413143707475,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 13.706579015005872,
+              "actual_mean_deg": 16.441463807981822,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 17.90482393762922,
+              "actual_mean_deg": 20.22044313009716,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 22.341718349639798,
+              "actual_mean_deg": 24.21102488529793,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 26.63231834026893,
+              "actual_mean_deg": 26.68387280904841,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 31.2722554321789,
+              "actual_mean_deg": 30.73342290353371,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 36.72007504025021,
+              "actual_mean_deg": 34.65983330314351,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 44.14746494547645,
+              "actual_mean_deg": 40.10260787026571,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 57.18736853465094,
+              "actual_mean_deg": 52.17492126857798,
+              "n": 8547
+            }
+          ]
+        },
+        "PIP5_F": {
+          "mae_deg_macro": 16.89619187747731,
+          "rmse_deg_pooled": 21.293508529663086,
+          "r2_macro": 0.13560439207974603,
+          "bias_deg_macro": -0.41088636460549693,
+          "calibration_actual_on_pred": {
+            "slope": 0.7553178104082547,
+            "intercept_deg": 10.777075562988857,
+            "note": "slope<1: extreme predictions overshoot on average (E[actual|pred] shrinks toward the mean); read with pred_sd_over_actual_sd<1 and error_vs_actual_flexion, which show the complementary conditional-on-actual compression (high flexion underpredicted)"
+          },
+          "pred_sd_over_actual_sd": 0.6063846898261556,
+          "actual_mean_deg": 43.00529339912081,
+          "actual_sd_deg": 23.6238802343074,
+          "binned_calibration_deciles": [
+            {
+              "pred_mean_deg": 12.411931774304042,
+              "actual_mean_deg": 18.71471939688377,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 29.942491539853144,
+              "actual_mean_deg": 33.82139447999731,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 35.70696294741476,
+              "actual_mean_deg": 39.101868871412954,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 39.139095903642556,
+              "actual_mean_deg": 40.94731414643638,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 42.18839673551831,
+              "actual_mean_deg": 43.30666965233512,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 45.097330036477985,
+              "actual_mean_deg": 44.99353440433156,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 48.10734524761462,
+              "actual_mean_deg": 47.24029510229975,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 51.72813912861749,
+              "actual_mean_deg": 49.501905702458565,
+              "n": 8547
+            },
+            {
+              "pred_mean_deg": 56.96777029370023,
+              "actual_mean_deg": 53.68568734631462,
+              "n": 8546
+            },
+            {
+              "pred_mean_deg": 65.3950912941544,
+              "actual_mean_deg": 58.74000995176976,
+              "n": 8547
+            }
+          ]
+        }
+      },
+      "per_adl": {
+        "1": {
+          "mae_deg_macro_over_participants": 11.545767699970918,
+          "n_participants": 17,
+          "n_windows": 1619
+        },
+        "2": {
+          "mae_deg_macro_over_participants": 12.314037603490492,
+          "n_participants": 17,
+          "n_windows": 1863
+        },
+        "3": {
+          "mae_deg_macro_over_participants": 14.841876310460707,
+          "n_participants": 17,
+          "n_windows": 2091
+        },
+        "4": {
+          "mae_deg_macro_over_participants": 19.503307959612677,
+          "n_participants": 17,
+          "n_windows": 2174
+        },
+        "5": {
+          "mae_deg_macro_over_participants": 14.207391738891602,
+          "n_participants": 17,
+          "n_windows": 1676
+        },
+        "6": {
+          "mae_deg_macro_over_participants": 14.212239041047937,
+          "n_participants": 17,
+          "n_windows": 3761
+        },
+        "7": {
+          "mae_deg_macro_over_participants": 12.257810873143812,
+          "n_participants": 17,
+          "n_windows": 3558
+        },
+        "8": {
+          "mae_deg_macro_over_participants": 14.392950226278867,
+          "n_participants": 17,
+          "n_windows": 2104
+        },
+        "9": {
+          "mae_deg_macro_over_participants": 15.61399471058565,
+          "n_participants": 17,
+          "n_windows": 1406
+        },
+        "10": {
+          "mae_deg_macro_over_participants": 15.404957322513356,
+          "n_participants": 17,
+          "n_windows": 3908
+        },
+        "11": {
+          "mae_deg_macro_over_participants": 21.269861614002902,
+          "n_participants": 17,
+          "n_windows": 3264
+        },
+        "12": {
+          "mae_deg_macro_over_participants": 12.26776902815875,
+          "n_participants": 17,
+          "n_windows": 3488
+        },
+        "13": {
+          "mae_deg_macro_over_participants": 13.702451144947725,
+          "n_participants": 17,
+          "n_windows": 2782
+        },
+        "14": {
+          "mae_deg_macro_over_participants": 16.165357982411106,
+          "n_participants": 17,
+          "n_windows": 4977
+        },
+        "15": {
+          "mae_deg_macro_over_participants": 16.047891224131863,
+          "n_participants": 17,
+          "n_windows": 5191
+        },
+        "16": {
+          "mae_deg_macro_over_participants": 17.159656580756693,
+          "n_participants": 17,
+          "n_windows": 2906
+        },
+        "17": {
+          "mae_deg_macro_over_participants": 15.862762563368854,
+          "n_participants": 17,
+          "n_windows": 7220
+        },
+        "18": {
+          "mae_deg_macro_over_participants": 13.632398773642148,
+          "n_participants": 17,
+          "n_windows": 2061
+        },
+        "19": {
+          "mae_deg_macro_over_participants": 16.639845062704648,
+          "n_participants": 17,
+          "n_windows": 5918
+        },
+        "20": {
+          "mae_deg_macro_over_participants": 18.017369382521686,
+          "n_participants": 17,
+          "n_windows": 1997
+        },
+        "21": {
+          "mae_deg_macro_over_participants": 14.588910888223086,
+          "n_participants": 17,
+          "n_windows": 6948
+        },
+        "22": {
+          "mae_deg_macro_over_participants": 18.747623387505026,
+          "n_participants": 17,
+          "n_windows": 3110
+        },
+        "23": {
+          "mae_deg_macro_over_participants": 14.687872830559225,
+          "n_participants": 17,
+          "n_windows": 2902
+        },
+        "24": {
+          "mae_deg_macro_over_participants": 14.914522339315976,
+          "n_participants": 17,
+          "n_windows": 3115
+        },
+        "25": {
+          "mae_deg_macro_over_participants": 14.94295620918274,
+          "n_participants": 16,
+          "n_windows": 2229
+        },
+        "26": {
+          "mae_deg_macro_over_participants": 18.66292241040398,
+          "n_participants": 17,
+          "n_windows": 3197
+        }
+      },
+      "per_phase": {
+        "reaching": {
+          "mae_deg_macro_over_participants": 16.435550184810864,
+          "n_windows": 6833
+        },
+        "manipulation": {
+          "mae_deg_macro_over_participants": 16.508689824272604,
+          "n_windows": 64175
+        },
+        "releasing": {
+          "mae_deg_macro_over_participants": 11.152427505044376,
+          "n_windows": 14457
+        }
+      },
+      "worst_recordings_top10": [
+        {
+          "participant": 4,
+          "adl": 26,
+          "mae_deg": 31.798738479614258,
+          "bias_deg": -14.778738021850586,
+          "n_windows": 174
+        },
+        {
+          "participant": 19,
+          "adl": 26,
+          "mae_deg": 28.475353240966797,
+          "bias_deg": 28.474281311035156,
+          "n_windows": 186
+        },
+        {
+          "participant": 1,
+          "adl": 11,
+          "mae_deg": 27.373016357421875,
+          "bias_deg": 19.54693031311035,
+          "n_windows": 157
+        },
+        {
+          "participant": 22,
+          "adl": 16,
+          "mae_deg": 26.787385940551758,
+          "bias_deg": -22.259538650512695,
+          "n_windows": 176
+        },
+        {
+          "participant": 12,
+          "adl": 26,
+          "mae_deg": 26.70008659362793,
+          "bias_deg": 26.593229293823242,
+          "n_windows": 199
+        },
+        {
+          "participant": 12,
+          "adl": 11,
+          "mae_deg": 26.524532318115234,
+          "bias_deg": 21.928115844726562,
+          "n_windows": 174
+        },
+        {
+          "participant": 22,
+          "adl": 11,
+          "mae_deg": 26.325660705566406,
+          "bias_deg": 16.858911514282227,
+          "n_windows": 212
+        },
+        {
+          "participant": 3,
+          "adl": 11,
+          "mae_deg": 26.023488998413086,
+          "bias_deg": 23.72245216369629,
+          "n_windows": 259
+        },
+        {
+          "participant": 12,
+          "adl": 4,
+          "mae_deg": 25.892526626586914,
+          "bias_deg": 22.946876525878906,
+          "n_windows": 138
+        },
+        {
+          "participant": 2,
+          "adl": 11,
+          "mae_deg": 25.80536651611328,
+          "bias_deg": 17.91468620300293,
+          "n_windows": 265
+        }
+      ],
+      "best_recordings_top5": [
+        {
+          "participant": 9,
+          "adl": 1,
+          "mae_deg": 7.955155849456787,
+          "bias_deg": 1.298929214477539,
+          "n_windows": 83
+        },
+        {
+          "participant": 2,
+          "adl": 13,
+          "mae_deg": 8.403118133544922,
+          "bias_deg": -0.9512184858322144,
+          "n_windows": 225
+        },
+        {
+          "participant": 19,
+          "adl": 7,
+          "mae_deg": 8.429697036743164,
+          "bias_deg": -5.349381923675537,
+          "n_windows": 153
+        },
+        {
+          "participant": 2,
+          "adl": 7,
+          "mae_deg": 8.48009204864502,
+          "bias_deg": -1.8758878707885742,
+          "n_windows": 214
+        },
+        {
+          "participant": 2,
+          "adl": 21,
+          "mae_deg": 8.52340030670166,
+          "bias_deg": -1.624238133430481,
+          "n_windows": 525
+        }
+      ],
+      "per_window_mae_quantiles_deg": {
+        "p10": 6.919625854492187,
+        "p25": 10.095248222351074,
+        "p50": 14.478031158447266,
+        "p75": 19.75143814086914,
+        "p90": 25.83006362915039,
+        "p95": 30.001775360107423,
+        "p99": 38.912280883789066
+      },
+      "coverage_pct_windows_mae_under": {
+        "5deg": 3.7933657052594634,
+        "10deg": 24.428713508453754,
+        "15deg": 52.8368337916106,
+        "20deg": 75.8462528520447,
+        "30deg": 94.99678230854735
+      },
+      "error_vs_actual_flexion": [
+        {
+          "actual_deg_range": [
+            null,
+            0
+          ],
+          "mae_deg": 28.209672927856445,
+          "bias_deg": 28.168033599853516,
+          "n_joint_windows": 49049
+        },
+        {
+          "actual_deg_range": [
+            0,
+            20
+          ],
+          "mae_deg": 15.934649467468262,
+          "bias_deg": 14.085981369018555,
+          "n_joint_windows": 139961
+        },
+        {
+          "actual_deg_range": [
+            20,
+            40
+          ],
+          "mae_deg": 11.576035499572754,
+          "bias_deg": 5.123653411865234,
+          "n_joint_windows": 182378
+        },
+        {
+          "actual_deg_range": [
+            40,
+            60
+          ],
+          "mae_deg": 11.94871711730957,
+          "bias_deg": -7.740396976470947,
+          "n_joint_windows": 193130
+        },
+        {
+          "actual_deg_range": [
+            60,
+            null
+          ],
+          "mae_deg": 22.305294036865234,
+          "bias_deg": -21.886951446533203,
+          "n_joint_windows": 119202
+        }
+      ]
+    }
+  },
+  "ridge_median_summary_only": {
+    "ridge7": {
+      "macro_primary_mae_deg": 16.666758237730335,
+      "per_participant_primary_mae_deg": {
+        "1": 17.035309857837582,
+        "2": 15.575548245237883,
+        "3": 16.635952882302554,
+        "4": 15.407768408647922,
+        "6": 17.040814166532325,
+        "7": 15.182377477795256,
+        "8": 15.769440337090954,
+        "9": 17.080712014712386,
+        "10": 16.19940361942971,
+        "11": 19.78910152334391,
+        "12": 17.008549920793484,
+        "13": 16.555366295511025,
+        "16": 16.653040353825077,
+        "17": 17.093609397962478,
+        "19": 17.52353441520483,
+        "21": 14.829527009803009,
+        "22": 17.954834115385246
+      },
+      "source": "dev_results.json (summary only)"
+    },
+    "ridge3_best": {
+      "macro_primary_mae_deg": 16.85702478109231,
+      "per_participant_primary_mae_deg": {
+        "1": 17.275280683754456,
+        "2": 16.120076202107043,
+        "3": 17.1740249956852,
+        "4": 15.796608370196527,
+        "6": 17.795873547460126,
+        "7": 15.285990346178671,
+        "8": 15.519573232127536,
+        "9": 17.209245736518916,
+        "10": 16.23724995051527,
+        "11": 19.807267622347815,
+        "12": 17.29235393185357,
+        "13": 16.59898637636921,
+        "16": 17.043957496994953,
+        "17": 17.543606311382792,
+        "19": 16.776089634831585,
+        "21": 15.512087909369779,
+        "22": 17.58114893087584
+      },
+      "source": "dev_results.json (summary only)"
+    },
+    "median_pose": {
+      "macro_primary_mae_deg": 18.475277216192055,
+      "per_participant_primary_mae_deg": {
+        "1": 19.473214252792125,
+        "2": 17.463651394979408,
+        "3": 18.65245858635302,
+        "4": 17.178908315985872,
+        "6": 20.12495424891016,
+        "7": 15.622868441411681,
+        "8": 18.56843360908278,
+        "9": 19.67110432038168,
+        "10": 18.59598954840721,
+        "11": 22.31151752717306,
+        "12": 19.045586043913815,
+        "13": 17.879332462258503,
+        "16": 17.559705127231375,
+        "17": 18.821835950813902,
+        "19": 17.17305656259658,
+        "21": 17.013044079024326,
+        "22": 18.92405220394943
+      },
+      "source": "dev_results.json (summary only)"
+    }
+  },
+  "limits": [
+    "calibration slopes/bins pool windows across participants (participant is the unit for MAE macros, not for calibration shape)",
+    "worst recordings are single trials (one per participant x ADL); ranking is descriptive, not a significance test",
+    "ridge per-window preds were not saved in v1, so ridge calibration cannot be computed without rerunning LOSO"
+  ]
+}
