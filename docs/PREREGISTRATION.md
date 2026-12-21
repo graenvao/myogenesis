@@ -15,6 +15,12 @@ Repository state at writing: commit
 from [`BENCHMARK.md`](BENCHMARK.md) / `results/*.json`; claim rules in
 [`HONESTY.md`](HONESTY.md) apply to every report of this study.
 
+Repository state at the 2026-12-22 hash-correction amendment (Section 13):
+commit `f28f9f622cfab8488415b14ed5f64227c0dfed92`, the commit that added
+this document. The amendment corrects one stale hash in Section 3 and
+changes no hypothesis, endpoint, margin, or procedure; the document is
+still an unregistered draft and no fresh-participant data exist.
+
 ## 1. Question and hypotheses
 
 MyoGenesis decodes 8 non-thumb MCP/PIP flexion angles from forearm
@@ -76,9 +82,18 @@ Stated precisely, because the loose version would be false:
 ## 3. Frozen configuration and hashes
 
 SHA-256 hashes computed 2026-12-22 over the files as they exist at the
-commit above. Before registration, recompute every hash; if any file
-has changed, record the new hash and the reason in the amendment log
-(Section 13) — a changed hash with no log entry invalidates the freeze.
+commit above, with one correction the same day: the
+`scripts/train_v2_loso.py` hash originally listed was that of the
+pre-amendment commit `9ee3a59`, but the file changed in `f28f9f6`, the
+commit that added this document, so the table below now lists the
+`f28f9f6` hash (amendment log, Section 13). Every other hash was
+re-verified against the `f28f9f6` tree on 2026-12-22 and matched. The
+same hashes are recorded machine-readably in `results/SHA256SUMS` and
+checked by `scripts/verify_checksums.py` (see
+[`REPRODUCIBILITY.md`](REPRODUCIBILITY.md)). Before registration,
+recompute every hash; if any file has changed, record the new hash and
+the reason in the amendment log (Section 13) — a changed hash with no
+log entry invalidates the freeze.
 
 | File | SHA-256 |
 |---|---|
@@ -90,7 +105,7 @@ has changed, record the new hash and the reason in the amendment log
 | `scripts/run_dev.py` | `fc4ec86a3f1e5ec3fab4086994d6812f10752edecbdc54354da1abcab1dbb082` |
 | `scripts/extract_v2_features.py` | `1f87d6346502d856e5f34a5d3e2f20962c5fa54a724fe18fd3b7bdcfaf5a5b12` |
 | `scripts/extract_v2_3ch_clean_features.py` | `24b2c842c02f5daee3e36ff6b528f7e78d4582f1e515626d367cae4324c4974f` |
-| `scripts/train_v2_loso.py` | `7caed730ddecb5de219868b49ddaab028bceeff52d69d6be027558916722ca3b` |
+| `scripts/train_v2_loso.py` | `2e475eb759bd083bdf6e5c8492618a2dd10b4143dea316477590f062ac0c79c1` |
 | `scripts/train_v2_3ch_clean_loso.py` | `cf6402b559ab0e134106dea5f5149b5dcbfe96ddea0a1ed7b9ee20a87c67c412` |
 | `scripts/train_v2_7ch_multiseed_loso.py` | `c5f681db812af18d12c9fc578f52c0520df4bdbf6581a70de6ec3c9ce787b738` |
 | `requirements.txt` | `4eb537910d9c8d57038c8ebed922f261e6d42d98c173784b63e8983d87b1b372` |
@@ -115,10 +130,18 @@ Two known wrinkles, disclosed rather than silently fixed:
   Correcting the field changes the hash and therefore requires an
   amendment-log entry before registration, not a quiet edit.
 - `models/frozen_ridge7.npz` / `frozen_ridge3.npz` are git-ignored.
-  Their hashes above are of the local artefacts at writing. Before
-  registration, archive the exact artefact files with the registry
-  record (or a DOI-minting archive) so the hashes are verifiable by
-  someone other than the author; an unverifiable hash is decoration.
+  Their hashes above are of the local artefacts at writing, and are
+  also in the machine-readable manifest `results/SHA256SUMS`
+  (`scripts/verify_checksums.py --require-weights` checks them where
+  present). A deterministic packaging script,
+  `scripts/package_release_assets.py`, builds the release assets
+  `myogenesis-frozen-ridge-v1.tar.gz` (+ `.sha256` sidecar) containing
+  exactly these weights and the frozen config (plan in
+  [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md)). As of 2026-12-22 those
+  assets have **not** been uploaded anywhere: before registration,
+  archive the exact artefact files with the registry record (or a
+  DOI-minting archive) so the hashes are verifiable by someone other
+  than the author; an unverifiable hash is decoration.
 
 ## 4. Models under validation
 
@@ -133,11 +156,17 @@ model retrained on channels [2, 3, 6] (never zero-masked). No
 retraining, recalibration, per-participant adaptation, or
 amplitude rescaling fitted on fresh data is permitted in the primary
 analysis. The median-pose baseline is the per-joint median over the
-17 development participants; before registration, extract that vector,
-archive it with the artefacts, and record its SHA-256 in the amendment
-log. If it cannot be extracted from the frozen artefacts, recompute it
-from the 17 development participants only, before recruitment, and log
-that fact.
+17 development participants. Extracted 2026-12-22 by
+`scripts/extract_median_pose.py` (identical computation to the inline
+baseline in the one-shot test run; test participants never loaded) to
+tracked `results/median_pose.json` (SHA-256
+`969809ce487d9b67d32b908e1d7762973c91922451c5c7c894024b3becece847`;
+vector float64-LE SHA-256
+`723b7368370e0df59ad987d9a25194941e91abb779395291f8a1263f2e69f675`)
+plus git-ignored `models/median_pose.npz` for the release bundle.
+Note the frozen ridge `.npz` files store `y_mu` (mean pose), not this
+median. Still open before registration: publish the release bundle so
+the `.npz` copy is externally verifiable.
 
 ### 4.2 v2 GRU (secondary family; freeze gate)
 
@@ -502,3 +531,5 @@ offline compute timing, if measured, is reported as such.
 | Date | Change | Reason | Registry timestamp |
 |---|---|---|---|
 | 2026-12-22 | v1.0 draft written; hashes in Section 3 computed at commit `9ee3a59` | Initial draft; not yet registered, no data collected | — |
+| 2026-12-22 | Hash correction only: `scripts/train_v2_loso.py` in Section 3 changed from `7caed730ddecb5de219868b49ddaab028bceeff52d69d6be027558916722ca3b` to `2e475eb759bd083bdf6e5c8492618a2dd10b4143dea316477590f062ac0c79c1`; repository state for the table is now commit `f28f9f6`; machine-readable manifest `results/SHA256SUMS` + `scripts/verify_checksums.py` + release-asset packaging added | The listed hash was stale on arrival: it was computed at `9ee3a59`, but `train_v2_loso.py` changed in `f28f9f6` (the round-4 commit that added this document) to add withdrawal-preservation on results rewrite (`merge_preserve_withdrawn`, so a retrain can never drop the withdrawn-invalid 3-channel entry). Training protocol, hyperparameters, and every other hashed file are unchanged and were re-verified against `f28f9f6`. No hypothesis, endpoint, margin, or procedure changed; still unregistered, no data collected | — |
+| 2026-12-22 | Median-pose vector extracted and archived (`results/median_pose.json`, hashes in Section 4.1); index within-activity dev diagnostic added | Closes the Section 4.1 extraction item; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |

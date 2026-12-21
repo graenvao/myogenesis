@@ -123,6 +123,14 @@ this README and the docs still match those files.
   has **not** been evaluated on held-out participants; it is not a headline
   claim. Source: `results/index_joint_experiment.json`,
   `docs/INDEX_JOINT.md`.
+- **Within-activity tracking is weak (dev LOSO diagnostic):** after
+  removing each recording's mean pose, index correlation is only
+  r ≈ 0.30 (MCP2_F) / 0.35 (PIP2_F) for GRU 7ch seed 0 with negative
+  demeaned R², no model beats an activity-known median pose (oracle
+  diagnostic, true ADL label given) at the index, and 50 ms step
+  (velocity) correlation is ≤ 0.015 — the decoder mostly recognises
+  activity-like pose, it does not track fine index movement.
+  Source: `results/index_within_activity.json`, `docs/INDEX_JOINT.md`.
 - **Seed variance:** both v2 configurations now run 3 seeds; seed SD is
   small (0.07° at 7ch, 0.05° at 3ch) but estimated from only 3 seeds, so
   it is itself noisy.

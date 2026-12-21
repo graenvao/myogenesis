@@ -188,6 +188,30 @@ Single trial per ADL in fixed order means activity identity is also
 confounded with time/fatigue, so even the between-activity part should
 not be read as pure EMG pose decoding.
 
+**Within-activity tracking, quantified (round 6).** Demeaning actual
+and predicted angles by each participant × ADL recording's own mean
+(441 recordings; R²_within = 0 is "predict this recording's own mean
+pose") separates direction from amplitude. Index direction signal is
+real but modest: demeaned correlation pooled/macro is +0.304/+0.301
+(MCP2_F) and +0.353/+0.356 (PIP2_F) for GRU 7 ch seed 0, positive in
+17/17 participants, similar for the clean 3 ch ensemble
+(+0.307/+0.295; +0.388/+0.381) and lower for ridge7 LOSO
+(+0.258/+0.267; +0.354/+0.359). But raw GRU7 jitter makes
+R²_within negative (−0.146/−0.181 pooled/macro MCP2_F;
+−0.026/−0.034 PIP2_F; 7/17 participants positive), while the smoother
+3 ch ensemble (−0.017/−0.040; +0.096/+0.080) and ridge7
+(+0.029/+0.003; +0.115/+0.104) do better at similar/lower correlation
+— the gap is amplitude/jitter, not direction. Against the
+activity-known LOSO median oracle above (13.79° macro; 11.70°/14.27°
+index), every model loses at the index by +1.77° to +3.02° and beats
+it in only 4–8 of 26 ADLs. Velocity tracking at the prediction stride
+is essentially absent: 50 ms step correlation ≤ 0.015 at the index and
+≤ 0.027 for any primary joint/model; 500 ms displacement correlation
+is ~0.09 (GRU7 index). Demeaning uses the full recording mean (future
+included), so this is a diagnostic, not a causal metric. Full
+all-primary-joint table: `results/index_within_activity.json`,
+`docs/INDEX_JOINT.md`.
+
 **Timing: predictions lead the kinematics, but delay alone does not
 fix the index.** Delaying cached predictions within each recording
 (50 ms/window; delay is causal but adds latency) improves macro MAE up

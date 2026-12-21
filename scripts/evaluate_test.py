@@ -6,7 +6,9 @@ models (models/frozen_*.npz) + results/frozen_config.json, evaluates the
 5 reserved participants, writes results/test_results.json with ALL
 per-participant paired differences (n=5: Wilcoxon minimum two-sided
 p=0.0625, so no p<0.05 claim is possible; no equivalence claim).
-Median-pose baseline uses dev median (stored in frozen config run).
+Median-pose baseline uses the dev median, recomputed below from the 17
+development participants: no standalone median-pose artefact is stored
+(the frozen .npz files hold y_mu, the mean pose, not the median).
 """
 import argparse, itertools, json, sys
 from pathlib import Path

@@ -45,3 +45,20 @@ Yes on dev, mostly by removing jitter, not by finding new index signal. Raw pred
 - **Dev-selected design.** Freezing one pipeline (e.g. ens50 + EMA α=0.3) and evaluating it once on held-out participants is the only way to turn this into a claim. That evaluation was not run here.
 
 Paired participant-bootstrap comparisons (vs GRU7 raw / ridge7 raw) are in the JSON under `paired_comparisons_participant_bootstrap`; e.g. ens50 + EMA α=0.3 vs GRU7 raw: MAE diff -0.86° (95% CI -0.94 to -0.77), better in 17/17 participants.
+
+## Within-activity tracking (round 6, dev LOSO only)
+
+Does the decoder track index movement *inside* one activity, or mostly recognise the activity-like pose? Script: `scripts/index_within_activity.py`; full numbers for all 8 primary joints: `results/index_within_activity.json`. Actual and predicted angles are demeaned by each participant × ADL recording's own mean (441 recordings), so R²_within = 0 is exactly "predict this recording's own mean pose" and negative is worse than that constant. Correlation is amplitude-blind. Step r is the correlation of consecutive 50 ms differences within recordings. The activity-known median (other 16 participants' median in the same ADL; macro 13.79°, MCP2_F 11.70°, PIP2_F 14.27°) is an oracle diagnostic — the decoder never gets the true ADL label — not a competitor. Ridge7 here is recomputed LOSO from cached v1 features (anchored 16.67°); the `ridge7` array in `results/unseen_activity_preds.npz` is leave-activity-group-out, not LOSO, and was not used.
+
+| model / joint | MAE° | vs oracle° | ADLs beating oracle | R²_within pooled | R²_within macro | corr pooled | corr macro | step r pooled | step r macro |
+|---|---|---|---|---|---|---|---|---|---|
+| GRU7 seed0 MCP2_F | 13.98 | +2.27 | 8/26 | -0.146 | -0.181 | +0.304 | +0.301 | +0.015 | +0.016 |
+| GRU7 seed0 PIP2_F | 16.42 | +2.15 | 4/26 | -0.026 | -0.034 | +0.353 | +0.356 | +0.014 | +0.014 |
+| GRU3 clean ens MCP2_F | 14.18 | +2.48 | 8/26 | -0.017 | -0.040 | +0.307 | +0.295 | +0.004 | +0.004 |
+| GRU3 clean ens PIP2_F | 16.04 | +1.77 | 8/26 | +0.096 | +0.080 | +0.388 | +0.381 | +0.008 | +0.007 |
+| ridge7 LOSO MCP2_F | 14.72 | +3.02 | 5/26 | +0.029 | +0.003 | +0.258 | +0.267 | -0.003 | -0.004 |
+| ridge7 LOSO PIP2_F | 16.66 | +2.39 | 7/26 | +0.115 | +0.104 | +0.354 | +0.359 | -0.006 | -0.007 |
+
+Reading: there is real within-activity direction signal — demeaned correlation is positive for all 17 participants at both index joints for every model — but it is modest (r ≈ 0.30/0.35–0.39), and for the raw GRU7 the amplitude/jitter error more than eats it (R²_within negative; only 7/17 participants positive). The smoother models score better on R²_within at similar or lower correlation (ridge step SD ratio 1.05/0.91 vs GRU7 2.37/2.11), so the R²_within gap is calibration/jitter, not direction. At the 50 ms step scale there is essentially no velocity tracking anywhere: step r ≤ 0.027 for every primary joint and model (index ≤ 0.015); even 500 ms displacement correlation is only ~0.09 at the index for GRU7 (full lag table in the JSON). Context: digits 3–5 PIP joints track best within activity (corr ~0.52–0.54, GRU3-ensemble R²_within macro +0.169 PIP3_F / +0.155 PIP4_F); index MCP is the weakest. Within-recording variation is 44% (MCP2_F) / 52% (PIP2_F) of within-participant variance, so this is not a small residual being measured.
+
+Caveats: demeaning uses each recording's full mean (future included) — a diagnostic decomposition, not a causal or deployable metric, and not comparable to headline MAE. GRU7 is seed 0 only while GRU3 is a 3-seed ensemble, so part of its within-recording advantage is ensembling, not channel count. One trial per ADL in fixed order confounds activity with time/fatigue. No held-out test claim.
