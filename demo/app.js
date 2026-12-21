@@ -27,6 +27,10 @@ const PRIMARY_COLS = [3, 4, 6, 7, 9, 10, 12, 13];
 const PRIMARY_NAMES = ["index MCP", "index PIP", "middle MCP", "middle PIP",
   "ring MCP", "ring PIP", "pinky MCP", "pinky PIP"];
 const lerp = (a, b, t) => a + (b - a) * t;
+/* Missing-prediction helpers (demo/missing-prediction.js, loaded
+   before this file): missing/null/NaN predictions stay explicit
+   nulls — never ground truth, never 0, never scored. */
+const MP = window.MyoMissing;
 
 /* ---------------- boot reliability ----------------
    QA overrides (clamped): ?bootDeadlineMs=2500&fetchIdleMs=5000
@@ -311,30 +315,41 @@ function normaliseData(raw) {
   if (!raw || !Array.isArray(raw.trials) || !raw.trials.length) return null;
   const trials = [];
   for (const t of raw.trials) {
-    if (!Array.isArray(t.angles_measured) || !t.angles_measured.length) continue;
+    if (!Array.isArray(t.angles_measured) || !t.angles_measured.length ||
+        !Array.isArray(t.angles_measured[0])) continue;
     const n = t.angles_measured[0].length;
-    const len = Math.min(
-      t.angles_measured.length,
-      (t.angles_pred7 || t.angles_measured).length,
-      (t.angles_pred3 || t.angles_measured).length,
-      (t.emg || t.angles_measured).length,
-    );
+    /* Frame count comes from measured (and EMG) only. A short or
+       absent prediction array pads with explicit missing rows; it
+       must never truncate the trial or be backfilled with measured
+       angles, which would fabricate a false 0 error. */
+    const len = Array.isArray(t.emg) && t.emg.length
+      ? Math.min(t.angles_measured.length, t.emg.length)
+      : t.angles_measured.length;
     // Unit heuristic: values that never exceed ~3.5 are radians.
+    // Non-finite values are missing and ignored here, not coerced.
     let maxAbs = 0;
     for (let f = 0; f < len; f += 7)
-      for (const v of t.angles_measured[f]) maxAbs = Math.max(maxAbs, Math.abs(v));
+      if (Array.isArray(t.angles_measured[f]))
+        for (const v of t.angles_measured[f])
+          if (MP.isFiniteNumber(v)) maxAbs = Math.max(maxAbs, Math.abs(v));
     const scale = maxAbs <= 3.5 ? 180 / Math.PI : 1;
-    const conv = (rows) => rows.slice(0, len).map((r) => r.map((v) => v * scale));
+    const conv = (rows) => MP.sanitiseRows(rows, len, n, scale);
     trials.push({
       id: t.id || `trial-${trials.length + 1}`,
       participant: t.participant || "—",
       activity: t.activity || "Trial",
       fps: t.fps || 30,
       angles_measured: conv(t.angles_measured),
-      angles_pred7: conv(t.angles_pred7 || t.angles_measured),
-      angles_pred3: conv(t.angles_pred3 || t.angles_pred7 || t.angles_measured),
-      emg: (t.emg || Array.from({ length: len }, () => [0, 0, 0, 0, 0, 0, 0]))
-        .slice(0, len).map((r) => Array.from({ length: 7 }, (_, i) => r[i] || 0)),
+      /* Absent predictions stay absent (all-null rows). Falling back
+         to measured or to the other model would invent predictions
+         and, for measured, a false 0 error. */
+      angles_pred7: conv(t.angles_pred7),
+      angles_pred3: conv(t.angles_pred3),
+      emg: Array.from({ length: len }, (_, f) =>
+        Array.from({ length: 7 }, (_, i) => {
+          const v = Array.isArray(t.emg) && Array.isArray(t.emg[f]) ? t.emg[f][i] : null;
+          return MP.isFiniteNumber(v) ? v : 0;
+        })),
       joint_names: t.joint_names && t.joint_names.length === n
         ? t.joint_names : (n === 18 ? DEFAULT_JOINT_NAMES.slice()
           : Array.from({ length: n }, (_, i) => `joint_${i + 1}`)),
@@ -383,44 +398,10 @@ async function loadData() {
   return { data: normaliseData(syntheticData()), source: null };
 }
 
-/* Map an angle row (8 or 18 floats, degrees) to [5 fingers][3 joints]. */
-function angleRowToFingers(row, jointNames) {
-  const out = FINGERS.map(() => [null, null, null]);
-  let mapped = 0;
-  if (jointNames) {
-    jointNames.forEach((name, idx) => {
-      const s = String(name).toLowerCase();
-      const fi = FINGERS.findIndex((f) => s.includes(f) || (f === "pinky" && s.includes("little")));
-      if (fi < 0) return;
-      let ji = -1;
-      if (s.includes("cmc")) ji = 0;
-      else if (s.includes("mcp")) ji = fi === 0 ? 1 : 0;
-      else if (s.includes("pip")) ji = 1;
-      else if (s.includes("dip")) ji = 2;
-      else if (s.includes("ip")) ji = 2;
-      else { const m = s.match(/([123])\s*$/); if (m) ji = +m[1] - 1; }
-      if (ji >= 0 && out[fi][ji] === null) { out[fi][ji] = row[idx]; mapped++; }
-    });
-  }
-  if (mapped >= 10) {
-    for (let i = 0; i < 5; i++)
-      for (let j = 0; j < 3; j++)
-        if (out[i][j] === null) out[i][j] = (out[i][j - 1] ?? out[i][j + 1] ?? 0) * 0.7;
-    return out;
-  }
-  if (row.length >= 15) {
-    for (let i = 0; i < 5; i++)
-      for (let j = 0; j < 3; j++) out[i][j] = row[i * 3 + j];
-    return out;
-  }
-  // 8-float (or short) rows: first five are per-finger total curl.
-  const frac = [0.45, 0.34, 0.21];
-  for (let i = 0; i < 5; i++) {
-    const total = row[i] ?? 0;
-    for (let j = 0; j < 3; j++) out[i][j] = total * frac[j] * 2.1;
-  }
-  return out;
-}
+/* Map an angle row (8 or 18 floats, degrees) to [5 fingers][3 joints].
+   Missing joints stay null (no neighbour/zero fill) — see
+   missing-prediction.js; renderFrame hides and labels them. */
+const angleRowToFingers = MP.angleRowToFingers;
 
 /* ---------------- 3D hand ---------------- */
 const SEG_LEN = [
@@ -469,13 +450,14 @@ function buildHand(material, jointMaterial, withMarkers) {
   forearm.position.set(0, -1.85, -0.02); forearm.scale.set(0.94, 1, 0.64);
   hand.add(forearm);
 
-  const flexJoints = [], markers = [];
+  const flexJoints = [], markers = [], fingerBases = [];
   for (let i = 0; i < 5; i++) {
     const base = new THREE.Group();
     base.position.set(KNUCKLE[i][0], KNUCKLE[i][1], 0.02);
     base.rotation.z = KNUCKLE[i][2];
     if (i === 0) { base.rotation.order = "YXZ"; base.rotation.y = -0.55; }
     hand.add(base);
+    fingerBases.push(base);
     let parent = base;
     const fingerJoints = [];
     for (let j = 0; j < 3; j++) {
@@ -511,15 +493,22 @@ function buildHand(material, jointMaterial, withMarkers) {
     }
     flexJoints.push(fingerJoints);
   }
-  return { group: hand, flexJoints, markers };
+  return { group: hand, flexJoints, markers, fingerBases };
 }
 const REST = [4, 7, 5];
 function poseHand(hand, fingersDeg, wristDeg) {
-  for (let i = 0; i < 5; i++)
+  for (let i = 0; i < 5; i++) {
+    /* A finger with any missing joint is hidden outright rather than
+       posed from invented angles; the missing label explains why. */
+    const complete = fingersDeg[i].every((v) => MP.isFiniteNumber(v));
+    if (hand.fingerBases) hand.fingerBases[i].visible = complete;
     for (let j = 0; j < 3; j++)
-      hand.flexJoints[i][j].rotation.x =
-        clamp(fingersDeg[i][j] + REST[j], -12, 118) * DEG;
-  hand.group.rotation.x = clamp(wristDeg || 0, -40, 40) * DEG * 0.45;
+      hand.flexJoints[i][j].rotation.x = MP.isFiniteNumber(fingersDeg[i][j])
+        ? clamp(fingersDeg[i][j] + REST[j], -12, 118) * DEG
+        : REST[j] * DEG;
+  }
+  hand.group.rotation.x = MP.isFiniteNumber(wristDeg)
+    ? clamp(wristDeg, -40, 40) * DEG * 0.45 : 0;
 }
 
 /* ---------------- app state ---------------- */
@@ -527,7 +516,8 @@ const state = {
   data: null, trial: null, model: "ridge3", channels: 3,
   pos: 0, playing: !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
   scrubbing: false, emgLo: new Array(7).fill(0), emgHi: new Array(7).fill(1),
-  maeRidge3: 0, maeRidge7: 0, maeGru7: null, endHoldUntil: 0,
+  maeRidge3: null, maeRidge7: null, maeGru7: null, maeStats: {},
+  currentMissing: [], endHoldUntil: 0,
   speed: 1, ghost: false, stageVisible: true, jointTrialMAE: null,
   errorSeries: null, emgEnv: null, lastDomText: {},
 };
@@ -544,7 +534,10 @@ function loadGru() {
     .then((raw) => {
       if (!raw || !Array.isArray(raw.trials)) throw new Error("v2 data malformed");
       gru.byId = {};
-      for (const t of raw.trials) gru.byId[t.id] = t.angles_primary8;
+      for (const t of raw.trials)
+        gru.byId[t.id] = Array.isArray(t.angles_primary8)
+          ? t.angles_primary8.map((r) => MP.sanitiseRow(r, PRIMARY_COLS.length))
+          : null;
       return gru.byId;
     })
     .catch((err) => { gru.failed = true; gru.promise = null; throw err; });
@@ -759,36 +752,43 @@ function resizeGL() {
 }
 
 /* ---------------- playback ---------------- */
-function interpRow(rows, pos) {
-  const i = clamp(Math.floor(pos), 0, rows.length - 1);
-  const j = Math.min(rows.length - 1, i + 1);
-  const t = clamp(pos - i, 0, 1);
-  return rows[i].map((v, k) => lerp(v, rows[j][k], t));
+/* Missing-aware interpolation: a column with a missing endpoint is
+   missing between frames, never coerced toward 0. */
+function interpRow(rows, pos, width) {
+  return MP.interpRow(rows, pos, width);
 }
 /* Whole-trial MAE over the 8 primary joints — comparable across models
-   and identical in definition to the README headline metric. */
+   and identical in definition to the README headline metric, except
+   missing values are excluded from numerator AND denominator and an
+   all-missing trial reports mae:null ("missing"), never 0. */
 function trialPrimaryMAE(trial, predRows, cols) {
-  let sum = 0;
-  for (let f = 0; f < trial.frames; f++)
-    for (let k = 0; k < PRIMARY_COLS.length; k++)
-      sum += Math.abs(trial.angles_measured[f][PRIMARY_COLS[k]] - predRows[f][cols ? cols[k] : k]);
-  return sum / (trial.frames * PRIMARY_COLS.length);
+  return MP.trialPrimaryMAE(trial.angles_measured, predRows, PRIMARY_COLS, cols);
 }
+/* Exact frame alignment only: a GRU trial that is absent or the wrong
+   length is missing for this trial (null), not silently replaced by
+   ridge predictions under a GRU label. */
 function gruRows(trial) {
   const rows = gru.byId && gru.byId[trial.id];
-  return rows && rows.length === trial.frames ? rows : null;
+  return Array.isArray(rows) && rows.length === trial.frames ? rows : null;
 }
 function setTrial(trial) {
   state.trial = trial;
   state.pos = 0;
   state.endHoldUntil = 0;
-  state.maeRidge3 = trialPrimaryMAE(trial, trial.angles_pred3, PRIMARY_COLS);
-  state.maeRidge7 = trialPrimaryMAE(trial, trial.angles_pred7, PRIMARY_COLS);
-  const rows = gruRows(trial);
-  state.maeGru7 = rows ? trialPrimaryMAE(trial, rows, null) : null;
-  $("maeRidge3").textContent = state.maeRidge3.toFixed(1) + "°";
-  $("maeRidge7").textContent = state.maeRidge7.toFixed(1) + "°";
-  $("maeGru7").textContent = state.maeGru7 === null ? "—" : state.maeGru7.toFixed(1) + "°";
+  state.maeStats = {
+    ridge3: trialPrimaryMAE(trial, trial.angles_pred3, PRIMARY_COLS),
+    ridge7: trialPrimaryMAE(trial, trial.angles_pred7, PRIMARY_COLS),
+    gru7: trialPrimaryMAE(trial, gruRows(trial), null),
+  };
+  state.maeRidge3 = state.maeStats.ridge3.mae;
+  state.maeRidge7 = state.maeStats.ridge7.mae;
+  state.maeGru7 = state.maeStats.gru7.mae;
+  $("maeRidge3").textContent = MP.formatMaeStats(state.maeStats.ridge3);
+  $("maeRidge7").textContent = MP.formatMaeStats(state.maeStats.ridge7);
+  /* "—" only while the GRU payload has not loaded; once loaded, an
+     absent/all-missing GRU trial reads "missing", not a number. */
+  $("maeGru7").textContent = gru.byId
+    ? MP.formatMaeStats(state.maeStats.gru7) : "—";
   const idx = state.data.trials.indexOf(trial);
   $("trialLabel").textContent = `Trial ${idx + 1} of ${state.data.trials.length}`;
   // EMG display scaling: each channel's own 5th-95th percentile range of
@@ -820,14 +820,14 @@ function setTrial(trial) {
 function predictedRow(trial, pos) {
   if (state.model === "gru7") {
     const rows = gruRows(trial);
-    if (rows) {
-      const row = interpRow(trial.angles_pred7, pos);
-      const primary = interpRow(rows, pos);
-      PRIMARY_COLS.forEach((col, k) => { row[col] = primary[k]; });
-      row[5] = 0.67 * row[4]; row[8] = 0.67 * row[7];
-      row[11] = 0.67 * row[10]; row[14] = 0.67 * row[13];
-      return row;
-    }
+    /* Borrowed thumb/wrist/palm come from ridge-7 (labelled), but the
+       8 primary joints come from the GRU only: when the GRU is absent
+       or a value is missing they stay null — ridge or measured angles
+       must never stand in for a GRU prediction. */
+    return MP.compositeGruRow(
+      interpRow(trial.angles_pred7, pos),
+      rows ? interpRow(rows, pos, PRIMARY_COLS.length) : null,
+      PRIMARY_COLS);
   }
   return interpRow(trial[state.model === "ridge3" ? "angles_pred3" : "angles_pred7"], pos);
 }
@@ -839,31 +839,71 @@ function renderFrame() {
   const predicted = predictedRow(t, state.pos);
   const mF = angleRowToFingers(measured, t.joint_names);
   const pF = angleRowToFingers(predicted, t.joint_names);
-  poseHand(handMeasured, mF, measured.length > 15 ? measured[15] : 0);
-  poseHand(handPredicted, pF, predicted.length > 15 ? predicted[15] : 0);
-  if (handGhost && handGhost.group.visible)
-    poseHand(handGhost, mF, measured.length > 15 ? measured[15] : 0);
+  poseHand(handMeasured, mF, measured.length > 15 ? measured[15] : null);
+  poseHand(handPredicted, pF, predicted.length > 15 ? predicted[15] : null);
+  if (handGhost) {
+    handGhost.group.visible = state.ghost;
+    if (state.ghost) {
+      poseHand(handGhost, mF, measured.length > 15 ? measured[15] : null);
+      /* Never let the measured ghost fill in a finger whose
+         prediction is missing — that would put ground truth where
+         the predicted hand should be. */
+      for (let i = 0; i < 5; i++)
+        if (!pF[i].every((v) => MP.isFiniteNumber(v)) && handGhost.fingerBases)
+          handGhost.fingerBases[i].visible = false;
+    }
+  }
   // Amber rings where the predicted joint is wrong: fade in from 8° of
-  // error, full size and opacity by 30°.
+  // error, full size and opacity by 30°. A missing prediction (or
+  // missing ground truth) gets NO ring — missing is not 0 error and
+  // not a large error either; the missing label states it instead.
   for (const m of handPredicted.markers) {
-    const err = Math.abs(mF[m.finger][m.joint] - pF[m.finger][m.joint]);
-    const k = clamp((err - 8) / 22, 0, 1);
+    const err = MP.errorOrNull(mF[m.finger][m.joint], pF[m.finger][m.joint]);
+    const k = err === null ? 0 : clamp((err - 8) / 22, 0, 1);
     m.core.material.opacity = k * 0.55;
     m.ring.material.opacity = k * 0.95;
     const d = m.baseR * (2.3 + k * 1.6);
     m.ring.scale.set(d, d, 1);
   }
-  // Headline metric: mean error over the 8 primary joints, this frame.
-  let sum = 0, worst = -1, worstName = "";
-  const fingerErr = [0, 0, 0, 0]; // index..pinky, MCP+PIP mean
-  for (let k = 0; k < PRIMARY_COLS.length; k++) {
-    const e = Math.abs(measured[PRIMARY_COLS[k]] - predicted[PRIMARY_COLS[k]]);
-    sum += e;
-    fingerErr[k >> 1] += e / 2;
-    if (e > worst) { worst = e; worstName = PRIMARY_NAMES[k]; }
+  // Headline metric: mean error over the scorable primary joints,
+  // this frame. Missing joints are excluded and named, never 0.
+  const stats = MP.primaryErrorStats(measured, predicted, PRIMARY_COLS);
+  const missingNames = MP.missingPrimaryNames(predicted, PRIMARY_COLS, PRIMARY_NAMES);
+  state.currentMissing = missingNames;
+  const missingEl = $("predMissing");
+  if (missingEl) {
+    /* Also name fingers hidden for a non-primary gap (thumb, DIP,
+       wrist) so a vanished finger is never unexplained. */
+    const extra = [];
+    pF.forEach((joints, i) => {
+      if (joints.some((v) => !MP.isFiniteNumber(v)) &&
+          !missingNames.some((n) => n.startsWith(FINGERS[i])))
+        extra.push(FINGERS[i]);
+    });
+    if (predicted.length > 15 && !MP.isFiniteNumber(predicted[15])) extra.push("wrist");
+    const allMissing = missingNames.concat(extra);
+    const label = missingNames.length === PRIMARY_COLS.length
+      ? "Prediction missing — no error scored"
+      : allMissing.length
+        ? `Prediction missing: ${allMissing.join(", ")} — excluded, no error ring`
+        : "";
+    if (state.lastDomText.predMissing !== label) {
+      state.lastDomText.predMissing = label;
+      missingEl.textContent = label;
+      missingEl.hidden = !label;
+    }
   }
-  setText("maeValue", (sum / PRIMARY_COLS.length).toFixed(1));
-  const caption = `mean error, 8 primary joints, this frame · worst <strong>${worstName} ${worst.toFixed(0)}°</strong>`;
+  setText("maeValue", stats.mean === null ? "—" : stats.mean.toFixed(1));
+  const caption = stats.mean === null
+    ? (missingNames.length === PRIMARY_COLS.length
+        ? "prediction missing this frame — no error scored"
+        : "no scorable joints this frame — missing values excluded")
+    : stats.missing
+      ? `mean error, ${stats.count} of 8 primary joints scored · ` +
+        `${stats.missing} missing excluded · worst ` +
+        `<strong>${PRIMARY_NAMES[stats.worstIndex]} ${stats.worst.toFixed(0)}°</strong>`
+      : `mean error, 8 primary joints, this frame · worst ` +
+        `<strong>${PRIMARY_NAMES[stats.worstIndex]} ${stats.worst.toFixed(0)}°</strong>`;
   if (state.lastDomText.caption !== caption) {
     state.lastDomText.caption = caption;
     $("maeCaption").innerHTML = caption;
@@ -911,47 +951,48 @@ function buildJointLedger() {
 function refreshJointStats() {
   const t = state.trial;
   if (!t) return;
-  const gruRowsForTrial = state.model === "gru7" ? gruRows(t) : null;
-  const predAt = (f, k) => gruRowsForTrial
-    ? gruRowsForTrial[f][k]
-    : t[state.model === "ridge3" ? "angles_pred3" : "angles_pred7"][f][PRIMARY_COLS[k]];
-  const sums = new Array(8).fill(0);
-  const series = new Array(t.frames);
-  let worstFrame = 0, worstMean = -1;
-  for (let f = 0; f < t.frames; f++) {
-    let frameSum = 0;
-    for (let k = 0; k < 8; k++) {
-      const e = Math.abs(t.angles_measured[f][PRIMARY_COLS[k]] - predAt(f, k));
-      sums[k] += e; frameSum += e;
-    }
-    series[f] = frameSum / 8;
-    if (series[f] > worstMean) { worstMean = series[f]; worstFrame = f; }
-  }
-  state.jointTrialMAE = sums.map((v) => v / t.frames);
-  state.errorSeries = series;
-  state.errorWorst = { frame: worstFrame, mean: worstMean };
+  /* GRU absent for this trial -> predRows null -> every joint missing.
+     Ridge rows are 18-wide (PRIMARY_COLS); GRU rows are 8-wide. */
+  const isGru = state.model === "gru7";
+  const predRows = isGru ? gruRows(t)
+    : t[state.model === "ridge3" ? "angles_pred3" : "angles_pred7"];
+  const stats = MP.jointStats(
+    t.angles_measured, predRows, PRIMARY_COLS, isGru ? null : PRIMARY_COLS);
+  state.jointTrialMAE = stats.jointMAE;
+  state.jointTrialMissing = stats.jointMissing;
+  state.errorSeries = stats.series;
+  state.errorMissing = stats.missing;
+  state.errorWorst = { frame: stats.worstFrame, mean: stats.worstMean };
   ledgerRows.forEach((row, k) => {
-    row.trial.textContent = state.jointTrialMAE[k].toFixed(1) + "°";
+    row.trial.textContent = MP.formatMaeStats({
+      mae: stats.jointMAE[k], missing: stats.jointMissing[k],
+    });
+    row.tr.classList.toggle("is-missing", stats.jointMAE[k] === null);
   });
-  setText("timelineWorst",
-    `worst ${worstMean.toFixed(1)}° at ${(worstFrame / t.fps).toFixed(1)} s`);
+  setText("timelineWorst", stats.worstMean === null
+    ? `no scored joints · ${stats.missing} missing excluded`
+    : `worst ${stats.worstMean.toFixed(1)}° at ${(stats.worstFrame / t.fps).toFixed(1)} s` +
+      (stats.missing ? ` · ${stats.missing} missing excluded` : ""));
 }
 let lastLedgerKey = "";
 function updateJointLedger(measured, predicted) {
   if (!ledgerRows.length) return;
-  const errs = PRIMARY_COLS.map((col) => Math.abs(measured[col] - predicted[col]));
-  const key = errs.map((e) => e.toFixed(0)).join(",") +
-    PRIMARY_COLS.map((c) => Math.round(measured[c])).join(",");
+  const stats = MP.primaryErrorStats(measured, predicted, PRIMARY_COLS);
+  const key = PRIMARY_COLS.map((c) =>
+    `${measured[c] == null ? "x" : Math.round(measured[c])}/` +
+    `${predicted[c] == null ? "x" : Math.round(predicted[c])}`).join(",");
   if (key === lastLedgerKey) return;
   lastLedgerKey = key;
-  const worst = Math.max(...errs);
-  errs.forEach((e, k) => {
+  stats.errors.forEach((e, k) => {
     const row = ledgerRows[k], col = PRIMARY_COLS[k];
-    row.m.textContent = measured[col].toFixed(0) + "°";
-    row.p.textContent = predicted[col].toFixed(0) + "°";
-    row.err.textContent = e.toFixed(1) + "°";
-    row.bar.style.width = clamp((e / 45) * 100, 0, 100).toFixed(1) + "%";
-    row.tr.classList.toggle("is-worst", e === worst && e >= 10);
+    row.m.textContent = MP.formatAngle(measured[col]);
+    row.p.textContent = MP.formatAngle(predicted[col]);
+    row.err.textContent = e === null ? "missing" : e.toFixed(1) + "°";
+    row.bar.style.width = e === null ? "0%"
+      : clamp((e / 45) * 100, 0, 100).toFixed(1) + "%";
+    row.tr.classList.toggle("is-worst",
+      e !== null && e === stats.worst && e >= 10);
+    row.tr.classList.toggle("is-missing", e === null);
   });
 }
 
@@ -966,21 +1007,38 @@ function drawErrorTimeline() {
   const ctx = canvas.getContext("2d");
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, w, h);
-  const maxY = Math.max(20, Math.ceil(state.errorWorst.mean / 10) * 10);
+  const worstMean = state.errorWorst ? state.errorWorst.mean : null;
+  const maxY = Math.max(20, worstMean === null ? 20 : Math.ceil(worstMean / 10) * 10);
   const x = (f) => (f / Math.max(1, t.frames - 1)) * (w - 8) + 4;
   const y = (v) => h - 6 - (clamp(v, 0, maxY) / maxY) * (h - 16);
   ctx.strokeStyle = "#242426"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(4, y(0)); ctx.lineTo(w - 4, y(0)); ctx.stroke();
   ctx.fillStyle = "#8a867b"; ctx.font = "11px -apple-system, Helvetica, Arial, sans-serif";
   ctx.fillText(maxY + "°", 4, 11);
-  ctx.beginPath();
-  series.forEach((v, f) => { if (f === 0) ctx.moveTo(x(f), y(v)); else ctx.lineTo(x(f), y(v)); });
-  ctx.strokeStyle = "rgba(79,200,220,0.9)"; ctx.lineWidth = 1.4; ctx.stroke();
-  ctx.lineTo(x(t.frames - 1), y(0)); ctx.lineTo(x(0), y(0)); ctx.closePath();
-  ctx.fillStyle = "rgba(79,200,220,0.08)"; ctx.fill();
-  // Worst moment + playhead.
-  ctx.fillStyle = "#e8a33d";
-  ctx.beginPath(); ctx.arc(x(state.errorWorst.frame), y(state.errorWorst.mean), 3, 0, Math.PI * 2); ctx.fill();
+  /* Draw scored segments only: a missing frame breaks the line (a
+     visible gap), it never dips to a false 0. */
+  let segStart = -1;
+  const drawSegment = (from, to) => {
+    if (from < 0 || to < from) return;
+    ctx.beginPath();
+    for (let f = from; f <= to; f++)
+      if (f === from) ctx.moveTo(x(f), y(series[f])); else ctx.lineTo(x(f), y(series[f]));
+    ctx.strokeStyle = "rgba(79,200,220,0.9)"; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.lineTo(x(to), y(0)); ctx.lineTo(x(from), y(0)); ctx.closePath();
+    ctx.fillStyle = "rgba(79,200,220,0.08)"; ctx.fill();
+  };
+  series.forEach((v, f) => {
+    if (v === null) { drawSegment(segStart, f - 1); segStart = -1; }
+    else if (segStart < 0) segStart = f;
+  });
+  drawSegment(segStart, series.length - 1);
+  // Worst moment (only when something was scored) + playhead.
+  if (worstMean !== null && state.errorWorst.frame >= 0) {
+    ctx.fillStyle = "#e8a33d";
+    ctx.beginPath();
+    ctx.arc(x(state.errorWorst.frame), y(worstMean), 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
   const px = x(state.pos);
   ctx.strokeStyle = "rgba(236,231,221,0.6)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(px, 2); ctx.lineTo(px, h - 4); ctx.stroke();
@@ -1345,6 +1403,7 @@ async function boot() {
   }, 1000);
   try {
     if (typeof THREE === "undefined") throw new Error("Three.js failed to load");
+    if (!MP) throw new Error("missing-prediction helper failed to load");
     setLoadingStage("Starting graphics",
       "Recorded EMG and joint angles, decoded in your browser. Nothing is uploaded.");
     // No probe canvas: the renderer ladder is the WebGL test.
@@ -1422,7 +1481,8 @@ async function boot() {
       get state() {
         return { pos: state.pos, model: state.model, channels: state.channels,
           maeRidge3: state.maeRidge3, maeRidge7: state.maeRidge7,
-          maeGru7: state.maeGru7, synthetic,
+          maeGru7: state.maeGru7, maeStats: state.maeStats,
+          currentMissing: state.currentMissing.slice(), synthetic,
           bootReady, fallbackVisible, contextLost, contextRebuilds,
           gruLoaded: !!gru.byId, rendererInfo };
       },

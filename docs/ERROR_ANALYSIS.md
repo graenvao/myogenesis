@@ -1,13 +1,15 @@
 # Error analysis
 
 Where the decoder works, where it does not, and what the failures mean.
-Every number is taken from the existing result files
+Headline numbers are taken from the existing result files
 (`results/test_results.json`, `results/dev_results.json`,
 `results/v2_7ch_multiseed_results.json`,
-`results/v2_3ch_clean_results.json`); no
-new evaluation was run for this document, and the held-out test set was
-not touched again. Primary metric: MAE (deg) over 8 non-thumb MCP/PIP
-flexion angles, macro-averaged over participants.
+`results/v2_3ch_clean_results.json`). The index-joint section below adds
+development-only analyses from cached out-of-fold predictions and cached
+ridge features (no retraining, no GPU); the held-out test participants
+were not loaded for those analyses and no test claim is made from them.
+Primary metric: MAE (deg) over 8 non-thumb MCP/PIP flexion angles,
+macro-averaged over participants.
 
 ## The headline, honestly
 
@@ -137,6 +139,113 @@ decode cross-participant from these zones, while digits 3–5 MCP flexion
 carries the signal. A demo or figure that shows a convincing index finger
 is showing the model's weakest joint — check the per-joint error colouring
 rather than the silhouette.
+
+## Index joint, further dev-only attempts (MCP2_F / PIP2_F)
+
+Round 3 (`docs/INDEX_JOINT.md`) already showed ensembling + causal EMA
+smoothing lifts index macro R² from −0.014/−0.037 (GRU 7 ch seed 0) to
++0.083/+0.082 (ens50 + EMA α=0.3, MAE 13.39°/15.59°, macro 14.63°), at
+the cost of ~117 ms added lag. The analyses below ask whether anything
+else honest helps, using only cached dev LOSO predictions
+(17 participants, 85,465 windows) and cached v1 ridge features.
+Reproduction anchors matched the existing files exactly before any new
+number was computed (GRU 7 ch seed 0 macro 15.485°, ens50 + EMA α=0.3
+14.630°, ridge 7 ch 16.667°, LOSO median pose 18.475°).
+
+**The macro R² hides a participant split.** For GRU 7 ch seed 0, median
+per-participant R² is +0.069 (MCP2_F) / +0.045 (PIP2_F), but 4/17 and
+7/17 participants are negative, worst −1.03 (S12, MCP2_F) and −0.67
+(S6, PIP2_F). Smoothing does not remove this: ens50 + EMA α=0.3 still
+has 4/17 and 5/17 negative (S12 MCP2_F −0.98). Negative macro R² is a
+few-participant failure, not a uniform one — and it is not fixed for
+those participants by post-hoc transforms tried so far.
+
+**Per-activity: most index "gain" is between-activity pose, not
+within-activity tracking.** Against a LOSO global median pose
+(MCP2_F 15.52° / PIP2_F 17.83°), GRU 7 ch gains most exactly where the
+activity's index pose is far from the global median (correlation across
+26 ADLs between gain and |ADL median − global median|: r = 0.86 MCP2_F,
+0.70 PIP2_F). Largest gains: ADL 26 (+8.89°/+10.61°; within-ADL index
+SD only ~5°), ADL 22 (+7.94°/+13.25°), ADL 11 MCP2_F (+6.99°). Where
+the index sits near the global median, the raw GRU is often *worse*
+than the median pose (MCP2_F: ADL 6 −3.18°, ADL 3 −1.92°, ADL 7 −1.84°,
+ADL 13 −1.14°, ADL 19 −1.11°; PIP2_F worst ADL 4 −2.40°, ADL 14
+−1.65°, where PIP2_F MAE is 32.50°). An oracle diagnostic makes the
+point sharply: a LOSO median pose *conditioned on the true activity
+label* (median of the other 16 participants within the same ADL; the
+label is not available to the decoder, so this is not a competitor)
+scores macro 13.79°, MCP2_F 11.70° (R² +0.313), PIP2_F 14.27°
+(R² +0.189) — better than ens50 + EMA α=0.3 (14.63°; 13.39°/+0.083;
+15.59°/+0.082). The raw GRU beats that activity-known median in only
+8/26 ADLs (MCP2_F) and 4/26 (PIP2_F); smoothed, 8/26 and 12/26. By
+phase, raw GRU index error is worse than the global median while
+reaching (MCP2_F 13.54° vs 12.29°; PIP2_F 16.72° vs 15.48°), better
+during manipulation (15.19°/17.54° vs 16.44°/18.39°), and much better
+while releasing (8.76°/11.34° vs 12.61°/16.51°). Reading: the decoder
+largely recognises which activity-like pose the hand is in; fine
+within-activity index tracking, especially at movement onset, is weak.
+Single trial per ADL in fixed order means activity identity is also
+confounded with time/fatigue, so even the between-activity part should
+not be read as pure EMG pose decoding.
+
+**Timing: predictions lead the kinematics, but delay alone does not
+fix the index.** Delaying cached predictions within each recording
+(50 ms/window; delay is causal but adds latency) improves macro MAE up
+to ~+6 windows (+300 ms) for raw GRU 7 ch (15.49° → 15.18°; participant-
+nested delay selection chose +6 in 17/17 folds, same 15.18°) and ridge
+7 ch (16.67° → 16.45° at +6), on a common window set as well as each
+delay's own set; a persistence sanity check worsens monotonically with
+delay, so the sign is not an artefact. But index gains are tiny
+(GRU MCP2_F 13.98°/−0.014 → 13.99°/+0.000; PIP2_F 16.42°/−0.037 →
+16.33°/−0.019 at +6): the delay gain is carried by digits 3–5. On top
+of ens50 + EMA α=0.3, nested-selected delay (+4 windows in 16/17
+folds) gives macro 14.52°, MCP2_F 13.44°/+0.089, PIP2_F 15.56°/+0.089
+— R² slightly up, index MAE slightly worse than EMA alone, for another
+200 ms of latency on top of the 200 ms window, 100 ms feature lag and
+~117 ms EMA lag. That is an offline diagnostic (the frozen feature lag
+grid stopped at its 100 ms boundary; a larger-lag retrain would need
+nested dev selection), not a real-time improvement claim.
+
+**Shrinkage to the mean: helps the raw GRU, redundant after
+ensembling/smoothing.** For `pred' = μ + α(pred − μ)` with μ the other
+16 participants' mean angle and α selected per joint on the other 16
+participants' out-of-fold predictions (same not-fully-nested caveat as
+affine calibration in `docs/INDEX_JOINT.md`): on raw GRU 7 ch,
+MAE-selected α ≈ 0.76/0.75 (MCP2_F/PIP2_F; digits 3–5 α ≈ 0.85–0.91)
+gives 13.86°/+0.030 and 16.31°/+0.017, macro 15.41° — comparable to
+affine calibration, slightly better MAE. R²-selected α is smaller
+(≈0.61/0.56) and trades MAE away (13.95°/+0.039; 16.39°/+0.034; macro
+15.61°). On ens50, MAE-selected α ≈ 0.91/0.93 no longer helps the
+index (13.68° → 13.72°; 15.89° → 15.94°), and on ens50 + EMA α=0.3 the
+MAE-selected α is > 1 (expansion, ≈1.05) and still worsens index MAE
+(13.39° → 13.45°; 15.59° → 15.62°) while macro MAE barely moves
+(14.63° → 14.61°, carried by other joints). Jitter removal already did
+the shrinkage job; stacking shrinkage on top is not supported.
+
+**Channels: no spot carries the index, and no linear leftover was
+found.** Ridge LOSO ablation from cached v1 features (frozen α=100;
+all-7 reproduces 16.667°, spots 3+4+7 reproduce 16.857° ≈ the published
+16.86°): dropping any single spot changes MCP2_F MAE by −0.08° to
++0.17° (worst drops: spot1 wrist-flex-ulnar and spot4 thumb-ext-abd,
+both 14.72° → 14.89°) and PIP2_F by −0.06° to +0.27° (worst: spot7
+wrist-ext-radial, 16.66° → 16.93°). Single-spot ridge is at or below
+median-pose level for MCP2_F for every spot (best spot1, 15.00° vs
+median 15.52°; spot3 "digit flexion" alone 15.48°, R² −0.114, despite
+its name). Within-participant demeaned correlation of spot RMS with
+MCP2_F angle is at most r = 0.157 (spot7) and ≈0.001 for spot3;
+PIP2_F at most r = 0.262 (spot7). Correlation of spot RMS with the GRU
+index residual is |r| ≤ 0.047 for every spot, i.e. no obvious linear
+signal was left unused. Caveat: this ablates v1 ridge features, not the
+GRU's covariance features; a GRU channel ablation needs retraining and
+was not run.
+
+**Net:** no new index signal was found. The honest dev picture is
+unchanged in kind: ensembling + causal smoothing (and, for the raw
+model, shrinkage) remove jitter/overshoot and lift index R² slightly
+positive on average, a few participants remain strongly negative,
+within-activity index tracking remains weaker than an activity-known
+median pose, and every gain above is dev-selected until one frozen
+pipeline is evaluated once on held-out participants.
 
 ## Other failure modes and traps already observed
 

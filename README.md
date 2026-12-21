@@ -206,6 +206,7 @@ Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md),
 | [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) | Environments, commands, seeds, checksums, what CI does and does not verify |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Frozen split, leakage disclosures, development protocol |
 | [`docs/HONESTY.md`](docs/HONESTY.md) | Claim rules and evaluation traps |
+| [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md) | Draft preregistration for independent validation on fresh participants (no data collected; not yet registered) |
 
 ## How to run
 

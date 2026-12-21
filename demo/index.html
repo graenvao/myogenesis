@@ -9,6 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='8' r='3.4' fill='%23ece7dd'/%3E%3Ccircle cx='11.5' cy='8' r='3.4' fill='%234fc8dc'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 <script defer src="vendor/three.min.js"></script>
+<script defer src="missing-prediction.js"></script>
 <script defer src="app.js"></script>
 </head>
 <body class="is-loading">
@@ -49,6 +50,7 @@
         <span class="hand-label-name" id="predLabel">Predicted · Ridge, 3 channels</span>
         <span class="hand-label-sub" id="predSub">from EMG only</span>
       </div>
+      <p id="predMissing" class="pred-missing" role="status" hidden></p>
       <div id="gl" role="img" aria-label="Two articulated 3D hands: measured in ivory on the left, predicted in cyan on the right, amber rings on the worst-predicted joints"></div>
       <div id="loading" class="loading" role="status" aria-live="polite">
         <span id="loadingText">Loading recorded trials</span>
@@ -101,7 +103,9 @@
         <tbody id="jointLedgerBody"></tbody>
       </table>
       <p class="ledger-note" id="ledgerNote">DIP joints are derived (0.67 × PIP), not predicted and not scored.
-      The headline error is the mean over these 8 joints only.</p>
+      The headline error is the mean over these 8 joints only. A missing prediction is
+      labelled “missing”, gets no error ring, and is excluded from every mean — it is
+      never shown as ground truth or as 0° error.</p>
       <dl class="provenance" aria-label="What the selected model actually predicts">
         <div><dt>Decoded from EMG</dt><dd id="provDecoded">8 primary joints</dd></div>
         <div><dt>Borrowed / derived</dt><dd id="provBorrowed">—</dd></div>
@@ -122,7 +126,7 @@
   <section class="error-timeline" aria-label="Primary-joint error across the whole trial">
     <div class="emg-head">
       <span class="emg-title">Error over trial</span>
-      <span class="emg-note">mean of 8 primary joints, every frame · click to seek · amber = worst moment</span>
+      <span class="emg-note">mean of scored primary joints, every frame · gaps = missing prediction · click to seek · amber = worst moment</span>
       <span id="timelineWorst" class="clock"></span>
     </div>
     <canvas id="errorCanvas" role="img" aria-label="Line chart of mean primary-joint error in degrees across the trial, with a playhead at the current frame"></canvas>

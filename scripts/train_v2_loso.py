@@ -9,12 +9,165 @@ in results/v2_dev_results.json. A valid 3ch rerun must recompute covariance
 features from the 3-channel submatrix only, in a new extraction script.
 Early stop on one held-out dev participant inside each fold (next in list).
 Huber loss, dropout 0.25, AdamW. Saves results/v2_dev_results.json + preds.
+Rewriting results merge-preserves withdrawn entries (see
+merge_preserve_withdrawn): a retrain must never drop the withdrawn_invalid
+15.79 deg 3ch entry, its valid:false flag / withdrawal reason, or the
+withdrawn paired_3minus7 comparison.
 Run on laptop GPU: python train_v2_loso.py data/v2_dev_features.npz
 """
-import json, sys, time
+import copy, json, os, sys, time
 import numpy as np
 import torch
 import torch.nn as nn
+
+# --- Withdrawal preservation (merge-preserve, never drop) -------------------
+# Exact reason recorded in results/v2_dev_results.json; a test pins this
+# constant to the file so the two cannot drift apart silently.
+WITHDRAWAL_REASON = (
+    "WITHDRAWN/INVALID: covariance entries were trace-normalised by the "
+    "7-channel trace and the log-trace feature was the 7-channel trace, so "
+    "this is not a valid 3-sensor result. Kept only as an audit trail; do "
+    "not quote 15.79 deg or the +0.30 deg cost. Valid rerun requires "
+    "features recomputed from the 3-channel submatrix only."
+)
+# Minimal tombstones, used ONLY if a rewrite finds no withdrawn entry to
+# preserve (e.g. results file deleted before a retrain). When the existing
+# file has the full withdrawn entries they are carried over verbatim,
+# per-participant/per-joint detail included; these never replace them.
+_WITHDRAWN_CONFIG_TOMBSTONE = {
+    "status": "withdrawn_invalid",
+    "valid": False,
+    "withdrawal_reason": WITHDRAWAL_REASON,
+    "macro_primary_mae_deg": 15.785114568822523,
+    "note": ("Tombstone restored by train_v2_loso.py merge-preserve because "
+             "no withdrawn entry was present to carry over; the full "
+             "withdrawn entry is in the git history of "
+             "results/v2_dev_results.json."),
+}
+_WITHDRAWN_PAIRED_TOMBSTONE = {
+    "status": "withdrawn_invalid",
+    "valid": False,
+    "withdrawal_reason": WITHDRAWAL_REASON,
+    "mean_deg": 0.30007121142219095,
+    "note": _WITHDRAWN_CONFIG_TOMBSTONE["note"],
+}
+
+
+def _is_withdrawn(entry):
+    return isinstance(entry, dict) and (
+        entry.get("status") == "withdrawn_invalid" or entry.get("valid") is False)
+
+
+def merge_preserve_withdrawn(new_results, existing_results=None):
+    """Merge a fresh retrain result over the existing results file content.
+
+    Fresh values win for everything the retrain actually recomputed (e.g.
+    configs.gru_riem_7ch), EXCEPT withdrawn entries: any existing top-level
+    or configs.* entry marked status="withdrawn_invalid" / valid=false is
+    carried over verbatim and wins over a same-key fresh entry, so a
+    rewrite can neither drop nor resurrect the withdrawn 15.79 deg 3ch
+    result or paired_3minus7. Existing "limits" lines (incl. the
+    withdrawal reason) are union-merged, never dropped. If no withdrawn
+    3ch entry exists to preserve,
+    minimal tombstones are inserted so the metadata is never absent.
+    Neither input is mutated.
+    """
+    merged = copy.deepcopy(new_results)
+    existing = existing_results if isinstance(existing_results, dict) else {}
+    merged.setdefault("configs", {})
+    if not isinstance(merged["configs"], dict):
+        raise ValueError("new_results['configs'] must be a dict")
+    existing_configs = existing.get("configs")
+    if not isinstance(existing_configs, dict):
+        existing_configs = {}
+    for name, entry in existing_configs.items():
+        if _is_withdrawn(entry):
+            merged["configs"][name] = copy.deepcopy(entry)
+    for key, entry in existing.items():
+        if key != "configs" and _is_withdrawn(entry):
+            merged[key] = copy.deepcopy(entry)
+    # Never absent: tombstone fallback if nothing was there to preserve.
+    if not _is_withdrawn(merged["configs"].get("gru_riem_3ch")):
+        merged["configs"]["gru_riem_3ch"] = copy.deepcopy(
+            _WITHDRAWN_CONFIG_TOMBSTONE)
+    if not _is_withdrawn(merged.get("paired_3minus7")):
+        merged["paired_3minus7"] = copy.deepcopy(_WITHDRAWN_PAIRED_TOMBSTONE)
+    # Union-merge limits: existing lines (incl. the withdrawal reason,
+    # which is also inside each withdrawn entry) are never dropped, fresh
+    # lines are appended. The withdrawal reason is guaranteed present.
+    limits = [line for line in existing.get("limits") or []
+              if isinstance(line, str)]
+    for line in merged.get("limits") or []:
+        if isinstance(line, str) and line not in limits:
+            limits.append(line)
+    if WITHDRAWAL_REASON not in limits:
+        limits.append(WITHDRAWAL_REASON)
+    merged["limits"] = limits
+    return merged
+
+
+def write_results(new_results, path="results/v2_dev_results.json"):
+    """Write retrain results to path, merge-preserving withdrawn metadata.
+
+    Refuses to overwrite an existing file that cannot be parsed (or is not
+    a JSON object): overwriting it could silently destroy the withdrawn
+    entry. The write itself is atomic (temp file + os.replace) so a crash
+    mid-write cannot truncate the existing audit trail. Returns the merged
+    dict that was written.
+    """
+    existing = None
+    if os.path.exists(path):
+        try:
+            with open(path) as f:
+                existing = json.load(f)
+        except (OSError, ValueError) as exc:
+            raise RuntimeError(
+                f"refusing to overwrite unparseable existing results "
+                f"{path!r} ({exc}); fix or move it first so withdrawn "
+                f"metadata is not destroyed") from exc
+        if not isinstance(existing, dict):
+            raise RuntimeError(
+                f"refusing to overwrite existing results {path!r}: "
+                f"top level is not a JSON object")
+    merged = merge_preserve_withdrawn(new_results, existing)
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    tmp = os.path.join(parent, ".v2_dev_results.json.tmp")
+    with open(tmp, "w") as f:
+        json.dump(merged, f, indent=2)
+        f.write("\n")
+    os.replace(tmp, path)
+    return merged
+
+
+def save_preds_preserving_withdrawn(path, Y, meta, preds_all):
+    """Save preds npz, carrying over the withdrawn gru_riem_3ch array.
+
+    Same never-drop rule as the JSON: a 7ch-only retrain must not erase
+    the withdrawn run's predictions from the audit trail. The array is
+    carried only if its shape still matches Y (otherwise it no longer
+    aligns with the saved targets and carrying it would be misleading).
+    Refuses to overwrite an existing npz it cannot read. Atomic replace.
+    """
+    arrays = {"Y": Y, "meta": meta, **preds_all}
+    if "gru_riem_3ch" not in arrays and os.path.exists(path):
+        try:
+            with np.load(path) as old:
+                if "gru_riem_3ch" in old:
+                    withdrawn = old["gru_riem_3ch"]
+                    if withdrawn.shape == np.asarray(Y).shape:
+                        arrays["gru_riem_3ch"] = withdrawn
+        except Exception as exc:
+            raise RuntimeError(
+                f"refusing to overwrite unreadable existing preds "
+                f"{path!r} ({exc}); fix or move it first so withdrawn "
+                f"predictions are not destroyed") from exc
+    parent = os.path.dirname(os.path.abspath(path))
+    os.makedirs(parent, exist_ok=True)
+    tmp = os.path.join(parent, ".v2_dev_preds.npz.tmp")
+    with open(tmp, "wb") as f:
+        np.savez_compressed(f, **arrays)
+    os.replace(tmp, path)
 
 DEV = [1,2,3,4,6,7,8,9,10,11,12,13,16,17,19,21,22]
 TEST = [5,14,15,18,20]
@@ -129,8 +282,9 @@ def main():
             "runtime_s":time.time()-t0,"n_features":len(cols)}
         preds_all[name]=preds
         print(name,"MACRO",round(macro,3), flush=True)
-    np.savez_compressed("results/v2_dev_preds.npz", Y=Y, meta=meta, **preds_all)
-    json.dump(out, open("results/v2_dev_results.json","w"), indent=2)
+    # Merge-preserve: never drop withdrawn 3ch metadata/preds on rewrite.
+    save_preds_preserving_withdrawn("results/v2_dev_preds.npz", Y, meta, preds_all)
+    write_results(out, "results/v2_dev_results.json")
     print(json.dumps({k:v["macro_primary_mae_deg"] for k,v in out["configs"].items()}))
 if __name__=="__main__":
     main()
