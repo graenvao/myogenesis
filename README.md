@@ -116,8 +116,28 @@ this README and the docs still match those files.
   figures on the shared VM are contention-dominated and reported as
   such in the JSON. That compute fits the stride does **not** make
   this a real-time system: algorithmic latency dominates and no live
-  sensor or closed loop has been run. Sources:
-  `results/latency_results.json`, `results/e2e_latency.json`.
+  sensor or closed loop has been run. The same frozen-model replay on
+  one laptop (Lenovo 83DV, i7-13650HX, CPU numpy, RTX 4050 not used,
+  Balanced/AC, normal desktop load; 5 repeats × 1,000 windows, 5,000
+  timed calls/pipeline) gives median compute 5.135 ms (ridge7),
+  2.768 ms (ridge3), 5.293 ms (GRU7 ensemble), 5.064 ms (GRU3
+  ensemble); p95 ≤ 6.23 ms, p99 ≤ 7.26 ms, max ≤ 11.72 ms and
+  **zero deadline misses (>50 ms) for every pipeline**. Ridge medians
+  include the round-12 gain-drop sample mask and are not comparable
+  to the older VM ridge medians. Still offline compute only.
+  Sources: `results/latency_results.json`, `results/e2e_latency.json`,
+  `results/e2e_latency_laptop.json`.
+- **Reattachment augmentation (simulated proxy, dev only):** training
+  ridge LOSO with session-level gain (G=2) + fractional channel-mixing
+  (w≤0.5) replicas costs +0.13°/+0.15° clean (ridge7/ridge3), breaks
+  even at mild simulated error, and cuts moderate/severe proxy
+  degradation (Monte-Carlo moderate −0.41°/−0.37°, severe
+  −0.66°/−0.68°, gain G=3 −0.91°/−0.73° vs baseline). Augmentation
+  and evaluation share the chosen proxy family, so this shows
+  insensitivity to the proxy, not real reattachment; dead-raw remains
+  catastrophic without detection+imputation. Source:
+  `results/reattachment_augmentation.json`,
+  `docs/SESSION_ROBUSTNESS.md`.
 - **Dead-channel robustness (simulated, dev only):** one whole-session
   dead channel costs +16.03° (ridge7) / +29.60° (ridge3) unhandled;
   automatic detection + sensor-scoped imputation caps it at +0.27° /
@@ -253,7 +273,7 @@ Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md),
 | [`docs/HONESTY.md`](docs/HONESTY.md) | Claim rules and evaluation traps |
 | [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md) | Draft preregistration for independent validation on fresh participants (no data collected; not yet registered; §4.2 final GRU freeze completed 2026-12-22) |
 | [`docs/PREREGISTRATION_PACKAGE.md`](docs/PREREGISTRATION_PACKAGE.md) | Externally timestampable preregistration package (OSF/Zenodo routes; package alone is not registration) |
-| [`docs/SESSION_ROBUSTNESS.md`](docs/SESSION_ROBUSTNESS.md) | Simulated electrode-reattachment proxy robustness incl. v2 shift/rotation × gain combinations (single-session data; not session generalisation) |
+| [`docs/SESSION_ROBUSTNESS.md`](docs/SESSION_ROBUSTNESS.md) | Simulated electrode-reattachment proxy robustness incl. v2 shift/rotation × gain combinations and training-augmentation mitigation (single-session data; not session generalisation) |
 
 ## How to run
 

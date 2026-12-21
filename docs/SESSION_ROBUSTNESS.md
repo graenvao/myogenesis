@@ -255,3 +255,102 @@ actionable outputs are engineering requirements (dead-channel
 detection/imputation; consider per-session feature re-standardisation
 from a calibration segment), each needing real re-donning data to
 validate.
+
+## Training augmentation as reattachment mitigation (simulated proxy, dev only)
+
+Script: `scripts/reattachment_augmentation.py`; full numbers:
+`results/reattachment_augmentation.json`; tests:
+`tests/test_reattachment_augmentation.py`. Same honesty boundary as
+above, with one addition: the augmentation distribution and the
+evaluation perturbations are the same chosen family, so gains on
+in-distribution conditions (gain G≤2, mixing w≤0.5) show the decoder
+can be made insensitive to *this proxy*, not to real reattachment.
+Out-of-distribution probes (gain G=3, full rotation, Monte-Carlo
+severe w~U[0,1], log-noise σ=0.1, swap for arms never trained on
+swaps) bound transfer within the proxy family only. Nothing here
+touches the frozen model, the preregistration, or any test claim;
+test participants were never loaded.
+
+Protocol: LOSO ridge over the 17 dev participants. Augmented arms
+train on each training participant's clean block (weight 1) plus 8
+session-level replicas (weight 0.25 each; one perturbation draw per
+replica over the whole block), with the held participant excluded
+from fold statistics. Alpha is scaled by the total weight (300) so
+the per-sample penalty matches the baseline α=100; an unscaled-α
+sensitivity arm differs by ≤0.07° except under log-noise, so the
+headline gains are not a regularisation artefact. Evaluation draws
+are paired across arms (20 seeds, session-level); baseline anchors
+reproduce v1/v2 exactly (abs. diff 0.000°). Arms are an incremental
+ablation with identical component draws: gain (log-uniform G=2),
++ fractional mixing (w~U[0,0.5], random direction), + iid log-noise
+(σ=0.05 dex), + swap/dead events (p=0.2 each; dead channel filled
+with a constant during training).
+
+### Results (participant-macro MAE°; delta vs baseline [paired 95% CI])
+
+| condition | baseline r7/r3 | aug gain+shift r7 | aug gain+shift r3 | aug full r7 | aug full r3 |
+|---|---|---|---|---|---|
+| clean | 16.67 / 16.86 | 16.80 (+0.13 [+0.04,+0.21]) | 17.00 (+0.15 [+0.06,+0.24]) | 16.93 (+0.26) | 17.17 (+0.31) |
+| gain G=1.5 | 16.85 / 17.03 | 16.84 (−0.01) | 17.05 (+0.03) | 16.98 (+0.13) | 17.22 (+0.19) |
+| gain G=2 | 17.22 / 17.36 | 16.93 (−0.29 [−0.40,−0.18]) | 17.15 (−0.21 [−0.33,−0.09]) | 17.08 (−0.14) | 17.33 (−0.03) |
+| gain G=3 (OOD) | 18.04 / 18.09 | 17.13 (−0.91 [−1.08,−0.74]) | 17.36 (−0.73 [−0.91,−0.55]) | 17.30 (−0.75) | 17.56 (−0.54) |
+| mixing w=0.25 | ~16.91 / ~17.10 | ~16.93 (+0.02) | ~17.07 (−0.03) | ~17.09 (+0.18) | ~17.25 (+0.16) |
+| mixing w=0.5 | ~17.40 / ~17.69 | ~17.19 (−0.21) | ~17.34 (−0.34) | ~17.30 (−0.10) | ~17.47 (−0.22) |
+| rotation (OOD) | 18.92–19.15 / 18.83–20.25 | 18.05–18.22 (−0.70/−1.10) | 18.17–18.52 (−0.66/−1.74) | 17.87–18.01 (−0.90/−1.28) | 17.97–18.32 (−0.86/−1.93) |
+| MC moderate | 17.51 / 17.60 | 17.10 (−0.41 [−0.51,−0.30]) | 17.24 (−0.37 [−0.48,−0.24]) | 17.26 (−0.25) | 17.42 (−0.19) |
+| MC severe (OOD) | 18.09 / 18.25 | 17.43 (−0.66 [−0.79,−0.53]) | 17.56 (−0.68 [−0.83,−0.52]) | 17.51 (−0.58) | 17.66 (−0.59) |
+| swap, mean of 6 | 17.41 / 17.60 | 17.25 (−0.16 [−0.28,−0.05]) | 17.45 (−0.15 [−0.25,−0.05]) | 17.22 (−0.18) | 17.46 (−0.13) |
+| dead, imputed, mean of 7 | 17.16 / 17.31 | 17.04 (−0.13 [−0.20,−0.07]) | 17.26 (−0.05) | 17.15 (−0.01) | 17.40 (+0.09) |
+| dead, raw, mean of 7 | 32.70 / 29.54 | 22.36 (−10.34) | 22.07 (−7.48) | 22.89 (−9.81) | 22.45 (−7.10) |
+| log-noise σ=0.1 (OOD) | 18.74 / 18.64 | 19.29 (+0.55) | 19.41 (+0.77) | 17.67 (−1.07) | 17.80 (−0.84) |
+
+### Reading
+
+- **Augmentation trades clean accuracy for perturbation tolerance,
+  and only pays at moderate-or-worse reattachment error.** Gain+shift
+  costs +0.13°/+0.15° clean (ridge7/ridge3) and roughly breaks even
+  at mild perturbations (G=1.5, w=0.25: deltas −0.03 to +0.03°), then
+  wins increasingly: MC moderate −0.41°/−0.37°, MC severe
+  −0.66°/−0.68°, gain G=3 −0.91°/−0.73°, full rotation
+  −0.66 to −1.74° depending on lane/direction. Degradation vs its
+  own clean shrinks accordingly (gain G=2: +0.13° vs baseline +0.55°
+  for ridge7; MC moderate +0.30° vs +0.84°).
+- **Most of the benefit is already in gain augmentation alone**
+  (MC moderate −0.35°/−0.32°, clean cost +0.11°/+0.09°); adding
+  fractional mixing adds a further −0.04 to −0.19° on
+  shift/rotation/MC conditions. Swap tolerance (−0.15°/−0.16° mean)
+  appears without ever training on swaps.
+- **Noise augmentation is a separate bet, not a free addition.**
+  Training with σ=0.05 log-noise is the only arm family that helps
+  under log-noise (σ=0.1: −1.08°/−0.86° vs baseline, where
+  gain+shift is *worse* than baseline by +0.55°/+0.77° — larger,
+  less-shrunk weights), but it costs another ~+0.13° clean and gives
+  back roughly half the gain/MC benefit. Whether that trade is right
+  depends on whether iid log-feature noise resembles a real
+  re-donning, which the v1 analysis already flagged as likely
+  overstating window jitter. On current evidence gain+shift is the
+  balanced recipe; noise belongs in only if real re-donning data
+  shows a jitter component.
+- **Swap/dead training events add ~nothing** beyond the noise arm
+  (full vs gain+shift+noise: within ±0.03° on swap mean and
+  dead-imputed mean). Dead-channel handling is not replaced by
+  augmentation: imputed dead improves modestly under gain+shift
+  (mean −0.13°/−0.05°, worst channel 18.25°→17.25° ridge7), but a
+  raw dead channel is still catastrophic (mean 22.4°, worst 31.3°
+  ridge7, vs baseline 32.7°/65.1°). Detection + imputation remains
+  a hard deployment requirement.
+- **The 3ch−7ch gap D narrows where it was worst.** Clean D moves
+  +0.19°→+0.21° under gain+shift, MC gaps stay ≤+0.14°, and the
+  worst-direction full rotation (toward c−1) drops from D=+1.10°
+  to +0.47°, inside the +0.50° H1 margin *in this proxy*. That is a
+  design hint for the fresh-participant study (augmentation as a
+  candidate arm), not a prediction of the H1 outcome.
+
+Verdict: within the simulated proxy, gain+shift training
+augmentation is a cheap, honest mitigation — ~0.13° clean cost for
+0.4–0.9° less degradation at moderate-to-severe simulated
+reattachment, transferring beyond the trained magnitudes (G=3,
+rotation) — provided real reattachment error is at least moderate;
+at mild error it is a wash. It does not fix dead channels, does not
+address log-noise jitter, and says nothing about real re-donning
+until multi-session data exists.
