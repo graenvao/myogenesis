@@ -121,6 +121,24 @@ def build(root=ROOT, out_dir=None, median_pose=None):
                 f"actual {actual}; refusing to package unverified weights")
         payload[rel] = src
     payload[MANIFEST_REL] = root / MANIFEST_REL
+    # Final GRU freeze (preregistration 4.2): include if present and
+    # every weight verifies against results/final_gru_freeze.json.
+    freeze_rel = "results/final_gru_freeze.json"
+    gru_status = {"status": "absent"}
+    if (root / freeze_rel).is_file():
+        freeze = json.loads((root / freeze_rel).read_text())
+        for entry in freeze["models"].values():
+            for seed in entry["seeds"].values():
+                src = root / seed["file"]
+                if not src.is_file():
+                    raise SystemExit(f"missing frozen GRU weight: {seed['file']}")
+                if sha256_file(src) != seed["sha256"]:
+                    raise SystemExit(f"checksum mismatch for {seed['file']}")
+                payload[seed["file"]] = src
+        payload[freeze_rel] = root / freeze_rel
+        gru_status = {"status": "included", "freeze_manifest": freeze_rel,
+                      "val_participant": freeze["val_participant"],
+                      "seeds": freeze["seeds"]}
     if (root / "LICENSE").is_file():
         payload["LICENSE"] = root / "LICENSE"
 
@@ -158,7 +176,8 @@ def build(root=ROOT, out_dir=None, median_pose=None):
                  *WEIGHT_RELS, CONFIG_REL, MANIFEST_REL)
     manifest_doc = {
         "asset": ASSET_NAME,
-        "contents": "frozen v1 ridge weights + frozen config + checksums",
+        "contents": "frozen v1 ridge + final GRU weights + frozen config + checksums",
+        "final_gru": gru_status,
         "git_commit": head,
         "git_payload_dirty": bool(dirty) if dirty is not None else None,
         "median_pose": median_status,
@@ -169,8 +188,8 @@ def build(root=ROOT, out_dir=None, median_pose=None):
                    "then inside the extracted directory: sha256sum -c SHA256SUMS"),
         "note": ("Weights are git-ignored in the repository and distributed "
                  "only as this release asset; never force-add them to git. "
-                 "No GRU weights are included: no final GRU artefact is "
-                 "frozen (docs/PREREGISTRATION.md section 4.2)."),
+                 "Final GRU weights per docs/PREREGISTRATION.md 4.2 are "
+                 "included when present and checksum-verified."),
     }
     manifest_bytes = (json.dumps(manifest_doc, indent=2, sort_keys=True)
                       + "\n").encode("utf-8")

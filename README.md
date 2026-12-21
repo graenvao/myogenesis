@@ -214,7 +214,9 @@ Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md),
 | [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) | Environments, commands, seeds, checksums, what CI does and does not verify |
 | [`docs/PROTOCOL.md`](docs/PROTOCOL.md) | Frozen split, leakage disclosures, development protocol |
 | [`docs/HONESTY.md`](docs/HONESTY.md) | Claim rules and evaluation traps |
-| [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md) | Draft preregistration for independent validation on fresh participants (no data collected; not yet registered) |
+| [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md) | Draft preregistration for independent validation on fresh participants (no data collected; not yet registered; §4.2 final GRU freeze completed 2026-12-22) |
+| [`docs/PREREGISTRATION_PACKAGE.md`](docs/PREREGISTRATION_PACKAGE.md) | Externally timestampable preregistration package (OSF/Zenodo routes; package alone is not registration) |
+| [`docs/SESSION_ROBUSTNESS.md`](docs/SESSION_ROBUSTNESS.md) | Simulated electrode-reattachment proxy robustness (single-session data; not session generalisation) |
 
 ## How to run
 

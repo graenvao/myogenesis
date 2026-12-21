@@ -54,7 +54,7 @@ def _manifest():
 def test_manifest_covers_expected_and_all_code_and_results():
     entries = _manifest()
     assert sorted(entries) == sorted(verify_mod.EXPECTED_PATHS)
-    assert len(entries) == 36
+    assert len(entries) == 49
     # Every code file and tracked results JSON on disk is covered, so
     # adding one without updating the manifest fails here.
     on_disk = (
@@ -83,7 +83,7 @@ def test_tracked_files_match_manifest_weights_match_if_present():
             assert rel in ok and rel not in skipped
         else:
             assert rel in skipped
-    assert len(ok) + len(skipped) == 36
+    assert len(ok) + len(skipped) == 49
 
 
 def test_verify_cli_default_and_strict_modes():
@@ -101,7 +101,7 @@ def test_preregistration_hash_table_matches_manifest():
     text = (ROOT / "docs" / "PREREGISTRATION.md").read_text(encoding="utf-8")
     table = dict(re.findall(r"\| `([^`]+)`(?: \(prior evidence\))? \| "
                             r"`([0-9a-f]{64})` \|", text))
-    assert len(table) == 18
+    assert len(table) == 24
     entries = _manifest()
     for rel, digest in table.items():
         assert entries[rel] == digest, rel
@@ -144,7 +144,7 @@ def test_verify_skip_vs_strict_and_tamper(tmp_path):
     ok, skipped, failures = verify_mod.verify(tmp_path)
     assert failures == [] and sorted(skipped) == verify_mod.WEIGHT_PATHS
     _, _, failures = verify_mod.verify(tmp_path, require_weights=True)
-    assert len(failures) == 2 and all("MISSING" in f for f in failures)
+    assert len(failures) == len(verify_mod.WEIGHT_PATHS) and all("MISSING" in f for f in failures)
 
     (tmp_path / "src" / "config.py").write_text("tampered\n")
     _, _, failures = verify_mod.verify(tmp_path)

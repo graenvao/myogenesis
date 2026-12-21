@@ -170,10 +170,27 @@ the `.npz` copy is externally verifiable.
 
 ### 4.2 v2 GRU (secondary family; freeze gate)
 
-No final GRU artefact exists today — only LOSO fold models — so there
-is currently nothing frozen to validate. To make H4 confirmatory, all
-of the following must happen **before recruitment opens**, and be
-recorded in a timestamped amendment:
+**Freeze completed 2026-12-22** (amendment log, Section 13): final
+GRU artefacts trained exactly as below, weights + normalisation
+statistics archived as release assets, SHA-256 per file in
+`results/final_gru_freeze.json` and `results/SHA256SUMS`. H4 becomes
+confirmatory only once this document is externally timestamped
+(docs/PREREGISTRATION_PACKAGE.md) before recruitment opens.
+
+| File | SHA-256 | Epochs | Val-22 MAE (internal diagnostic only) |
+|---|---|---|---|
+| `models/final_gru/gru7_seed0.npz` | `13ff253cd1ec85d52bfaf2eb33b1ea36836d1b39e35557cea0099ffa6bf356ed` | 12 | 15.921 |
+| `models/final_gru/gru7_seed1.npz` | `c89a02f95b1f4cd76f17e76607396a5e16cabced208bd0de2877cd98f88467b3` | 15 | 16.045 |
+| `models/final_gru/gru7_seed2.npz` | `77ff89a46e5569e40ba6c281a88c2ca5233febdda7d8d495ad0b0a904c356f78` | 11 | 16.125 |
+| `models/final_gru/gru3_clean_seed0.npz` | `fd134abf556e48f3d5d87747e8afac006d55e20ea075a0c2324381c274d162f3` | 11 | 16.497 |
+| `models/final_gru/gru3_clean_seed1.npz` | `02ef22e8d1499f57ba8de527e611df1a6baf9c292e1d467a993d31d6768aa414` | 10 | 16.443 |
+| `models/final_gru/gru3_clean_seed2.npz` | `2550b2514c8142c843d4c6f5f90f8cc63bfa37d9108ed6bdf87372199da08e56` | 13 | 16.584 |
+
+Training environment: Python 3.11.9, PyTorch 2.5.1+cu121, CUDA 12.1,
+NVIDIA GeForce RTX 4050 Laptop GPU. The seed ensemble's development
+performance is not claimed; val-22 MAE is the early-stopping diagnostic.
+
+The predeclared recipe that was followed:
 
 1. Train final GRU 7 ch and clean GRU 3 ch models on the 17 KIN-MUS
    development participants only (never the test 5, never fresh data),
@@ -532,4 +549,5 @@ offline compute timing, if measured, is reported as such.
 |---|---|---|---|
 | 2026-12-22 | v1.0 draft written; hashes in Section 3 computed at commit `9ee3a59` | Initial draft; not yet registered, no data collected | — |
 | 2026-12-22 | Hash correction only: `scripts/train_v2_loso.py` in Section 3 changed from `7caed730ddecb5de219868b49ddaab028bceeff52d69d6be027558916722ca3b` to `2e475eb759bd083bdf6e5c8492618a2dd10b4143dea316477590f062ac0c79c1`; repository state for the table is now commit `f28f9f6`; machine-readable manifest `results/SHA256SUMS` + `scripts/verify_checksums.py` + release-asset packaging added | The listed hash was stale on arrival: it was computed at `9ee3a59`, but `train_v2_loso.py` changed in `f28f9f6` (the round-4 commit that added this document) to add withdrawal-preservation on results rewrite (`merge_preserve_withdrawn`, so a retrain can never drop the withdrawn-invalid 3-channel entry). Training protocol, hyperparameters, and every other hashed file are unchanged and were re-verified against `f28f9f6`. No hypothesis, endpoint, margin, or procedure changed; still unregistered, no data collected | — |
+| 2026-12-22 | Section 4.2 GRU freeze completed: final GRU7 + clean GRU3 seeds 0/1/2 trained on 16 dev participants, val participant 22, weights archived + SHA-256 in `results/final_gru_freeze.json`; session-robustness proxy + index within-activity v2 dev analyses added; preregistration timestamp package builder added | Closes the 4.2 freeze gate artefact step; H4 confirmatory only after external timestamp before recruitment; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
 | 2026-12-22 | Median-pose vector extracted and archived (`results/median_pose.json`, hashes in Section 4.1); index within-activity dev diagnostic added | Closes the Section 4.1 extraction item; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |

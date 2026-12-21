@@ -169,8 +169,9 @@ the extracted directory, `sha256sum -c SHA256SUMS`. **Status as of
 locally, but nothing has been uploaded yet**, so the weight hashes
 are not yet externally verifiable — that remains a pre-registration
 requirement ([`PREREGISTRATION.md`](PREREGISTRATION.md) Section 3).
-No GRU weights are included: no final GRU artefact is frozen
-(preregistration Section 4.2).
+Final GRU weights (preregistration Section 4.2, frozen 2026-12-22,
+seeds 0/1/2, val participant 22) are included when present and
+checksum-verified against `results/final_gru_freeze.json`.
 
 Median pose: extracted 2026-12-22 by
 `scripts/extract_median_pose.py` (per-joint median over the 17

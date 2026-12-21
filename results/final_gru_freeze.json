@@ -1,0 +1,129 @@
+{
+  "protocol": "docs/PREREGISTRATION.md section 4.2",
+  "val_participant": 22,
+  "train_participants": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    16,
+    17,
+    19,
+    21
+  ],
+  "test_participants_excluded": [
+    5,
+    14,
+    15,
+    18,
+    20
+  ],
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "prediction": "unweighted mean of 3 seed models per channel set",
+  "ensemble_development_performance_claimed": false,
+  "hyperparameters": {
+    "hidden": 96,
+    "dropout": 0.25,
+    "optimizer": "AdamW lr 1e-3 wd 1e-4",
+    "schedule": "cosine 60 epochs",
+    "loss": "SmoothL1 beta 0.5 standardised",
+    "batch": 256,
+    "grad_clip": 1.0,
+    "early_stop_patience": 8
+  },
+  "environment": {
+    "python": "3.11.9",
+    "torch": "2.5.1+cu121",
+    "cuda": "12.1",
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "platform": "Windows-10-10.0.26300-SP0"
+  },
+  "models": {
+    "gru7": {
+      "features": "data/v2_dev_features.npz",
+      "d_in": 108,
+      "channels_0based": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "seeds": {
+        "0": {
+          "file": "models/final_gru/gru7_seed0.npz",
+          "sha256": "13ff253cd1ec85d52bfaf2eb33b1ea36836d1b39e35557cea0099ffa6bf356ed",
+          "bytes": 272546,
+          "epochs_run": 12,
+          "val22_mae_deg_internal_diagnostic_only": 15.921000480651855,
+          "runtime_s": 34.39937925338745
+        },
+        "1": {
+          "file": "models/final_gru/gru7_seed1.npz",
+          "sha256": "c89a02f95b1f4cd76f17e76607396a5e16cabced208bd0de2877cd98f88467b3",
+          "bytes": 272546,
+          "epochs_run": 15,
+          "val22_mae_deg_internal_diagnostic_only": 16.044546127319336,
+          "runtime_s": 38.595351457595825
+        },
+        "2": {
+          "file": "models/final_gru/gru7_seed2.npz",
+          "sha256": "77ff89a46e5569e40ba6c281a88c2ca5233febdda7d8d495ad0b0a904c356f78",
+          "bytes": 272546,
+          "epochs_run": 11,
+          "val22_mae_deg_internal_diagnostic_only": 16.12521743774414,
+          "runtime_s": 28.58712100982666
+        }
+      }
+    },
+    "gru3_clean": {
+      "features": "data/v2_3ch_clean_dev_features.npz",
+      "d_in": 30,
+      "channels_0based": [
+        2,
+        3,
+        6
+      ],
+      "seeds": {
+        "0": {
+          "file": "models/final_gru/gru3_clean_seed0.npz",
+          "sha256": "fd134abf556e48f3d5d87747e8afac006d55e20ea075a0c2324381c274d162f3",
+          "bytes": 241970,
+          "epochs_run": 11,
+          "val22_mae_deg_internal_diagnostic_only": 16.496702194213867,
+          "runtime_s": 26.43405532836914
+        },
+        "1": {
+          "file": "models/final_gru/gru3_clean_seed1.npz",
+          "sha256": "02ef22e8d1499f57ba8de527e611df1a6baf9c292e1d467a993d31d6768aa414",
+          "bytes": 241970,
+          "epochs_run": 10,
+          "val22_mae_deg_internal_diagnostic_only": 16.44297218322754,
+          "runtime_s": 24.277446746826172
+        },
+        "2": {
+          "file": "models/final_gru/gru3_clean_seed2.npz",
+          "sha256": "2550b2514c8142c843d4c6f5f90f8cc63bfa37d9108ed6bdf87372199da08e56",
+          "bytes": 241970,
+          "epochs_run": 13,
+          "val22_mae_deg_internal_diagnostic_only": 16.58371925354004,
+          "runtime_s": 31.879316806793213
+        }
+      }
+    }
+  }
+}
