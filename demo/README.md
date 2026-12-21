@@ -2,8 +2,8 @@
 
 Instrument demo (live at https://graenvao.github.io/myogenesis/demo/):
 measured hand (ivory) beside the hand predicted from forearm EMG
-(cyan), amber rings on the joints predicted worst, error-by-finger
-strip, 7 synced EMG envelope traces, a model selector — Ridge 3 ch,
+(cyan), amber rings on the joints predicted worst, a joint ledger and
+error-over-trial timeline, 7 synced EMG envelope traces, a model selector — Ridge 3 ch,
 Ridge 7 ch, GRU v2 7 ch — play / pause / scrub, and a trial selector
 with previous/next steppers. If WebGL is unavailable the page shows
 the corrected launch video (`fallback.mp4`) instead of the instrument.
@@ -75,9 +75,10 @@ footer all say so. Never present the placeholder as recorded data.
   3-channel model uses; settable per trial or once at top level.
   Defaults to `[0, 2, 4]` (CH1, CH3, CH5). In 3-channel mode the
   other traces are dimmed.
-- **Missing predictions**: `angles_pred3` falls back to
-  `angles_pred7`, which falls back to `angles_measured` (zero error —
-  don't ship that as a result). Missing `emg` renders flat traces.
+- **Missing predictions**: absent predictions stay missing. They are
+  labelled "Prediction missing", excluded from error numerator and
+  denominator, and never replaced by `angles_measured` or shown as
+  0° error. Missing `emg` renders flat traces.
 
 ### V2 GRU mode
 
@@ -99,8 +100,8 @@ reported in the main README, and the demo GRU mode is 7-channel only.
   (index–pinky MCP/PIP flexion) at the current frame, plus the worst
   primary joint — the same definition as the README headline metric,
   so Ridge 3 / Ridge 7 / GRU 7 are directly comparable.
-- Error-by-finger strip: per-finger mean of its two primary joints,
-  current frame; the worst finger is amber.
+- Joint ledger: per-joint error at the current frame; error-over-trial
+  timeline below it.
 - Controls row: whole-trial primary-joint MAE for all three models.
 - Amber rings fade in from 8° of joint error, full at 30°; DIP joints
   are derived, not predicted, and carry no ring.

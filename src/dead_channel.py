@@ -62,6 +62,41 @@ fraction is a single sample, and single large spikes are live EMG
 the whole block. `window_features` (src/features.py) uses the sample
 mask to compute a partially-dead channel's features over its live
 samples only, imputing only when >75% of the window is dead.
+
+Attenuated (partial-contact) dropouts, round 12: a x0.01 burst on a
+loud channel stays above every near-zero arm (RMS 0.002-0.005), so
+round-11 sample recall was only 0.50/0.71/0.77 at 50/100/150 ms.
+`dead_sample_mask` therefore also runs a causal gain-drop arm on
+5 ms blocks: a block is masked when the channel's RMS / median RMS
+of the OTHER given sensors falls to <= gain_drop_factor (0.07, a
+~14x drop) of its own geometric-mean ratio over the preceding
+500 ms, and the block RMS is <= gain_rms_ceiling (5e-3, so a channel
+still delivering substantial signal is never masked just because
+its neighbours got louder). The baseline is computed in two passes:
+blocks flagged in pass 1 are excluded from the pass-2 baseline, so
+a burst does not drag its own reference down; baseline log-ratios
+are winsorised at log(0.05) so a dead-at-start stretch cannot poison
+it either. Only preceding blocks enter the baseline and only the
+given sensor set enters the reference median, so the arm is causal
+per block and sensor-scoped (a 3-sensor deployment never reads the
+other four channels; with <2 sensors there is no reference and the
+arm is off). Stated clean false-positive budget: <=0.25% of clean
+samples masked on dev recordings (measured union with the other
+arms, channel 2: 0.11% at 7 sensors / 0.24% at 3; mean masked
+fraction over channel-windows 0.09% / 0.14%; clean dev MAE cost
+<=0.001 deg. Thresholds chosen on dev, so these rates are
+in-sample). The price is visible in partial-window rate: ~3-4% of
+clean channel-windows now contain a masked 5 ms block (was ~0%),
+which is why the budget is stated in masked samples / MAE, not
+windows. Honest limits: no gain detection in the
+first 125 ms of a recording (no baseline yet); a SUSTAINED
+attenuation becomes the new baseline once <125 ms of unflagged
+history remains in the 500 ms window (self-release -- the arm is
+for intermittent dropouts, whole-session failure is the near-zero /
+imputation path); common-mode attenuation of every sensor at once
+leaves ratios unchanged and is invisible to this arm; a muscle
+genuinely switching off while neighbours stay active looks the
+same as attenuation and will be masked within the FP budget above.
 """
 import warnings
 from dataclasses import dataclass
@@ -93,6 +128,12 @@ class DeadChannelConfig:
     relative_rms_abs_ceiling: float = 1e-3
     saturation_abs: float | None = 1.0  # None disables the saturation arm
     saturation_frac: float = 0.02
+    # Gain-drop arm (attenuated bursts; see module docstring).
+    # gain_drop_factor=None disables it.
+    gain_drop_factor: float | None = 0.07
+    gain_block_ms: int = 5
+    gain_baseline_ms: int = 500
+    gain_rms_ceiling: float = 5e-3
 
     def __post_init__(self):
         if self.flat_std_abs < 0 or self.near_zero_rms_abs < 0:
@@ -103,6 +144,13 @@ class DeadChannelConfig:
             raise ValueError("saturation_abs must be > 0 or None")
         if not 0.0 < self.saturation_frac <= 1.0:
             raise ValueError("saturation_frac must be in (0, 1]")
+        if self.gain_drop_factor is not None \
+                and not 0.0 < self.gain_drop_factor < 1.0:
+            raise ValueError("gain_drop_factor must be in (0, 1) or None")
+        if int(self.gain_block_ms) < 1 or int(self.gain_baseline_ms) < 1:
+            raise ValueError("gain block/baseline ms must be >= 1")
+        if self.gain_rms_ceiling <= 0:
+            raise ValueError("gain_rms_ceiling must be > 0")
 
 
 DEFAULT_CONFIG = DeadChannelConfig()
@@ -360,7 +408,11 @@ def dead_sample_mask(raw_emg, config=DEFAULT_CONFIG, block_ms=25,
       the physical sensor set for a scoped deployment), or
       majority-saturated (>= 50% of block samples at/above the rail;
       see module docstring for why block saturation is stricter than
-      the whole-window 2% arm).
+      the whole-window 2% arm);
+    - its gain_block_ms block's RMS ratio to the median RMS of the
+      other given sensors has dropped to <= gain_drop_factor of the
+      channel's own preceding-baseline ratio (attenuated bursts;
+      causal, sensor-scoped, see module docstring).
 
     Thresholds are the same fixed heuristics as whole-window
     detection; nothing is fitted. Clean dev recordings produce a
@@ -418,7 +470,82 @@ def dead_sample_mask(raw_emg, config=DEFAULT_CONFIG, block_ms=25,
             mask[offset:offset + nb * bl] |= np.repeat(
                 flagged, bl, axis=0)
         offset += nb * bl
+    if config.gain_drop_factor is not None and ch >= 2:
+        mask |= _gain_drop_mask(x, config)
     return mask
+
+
+def _gain_drop_mask(x, config):
+    """Causal gain-drop (attenuated-burst) sample mask, (m, ch).
+
+    5 ms blocks (config.gain_block_ms); per channel, ratio = block
+    RMS / median block RMS of the other channels GIVEN (sensor
+    scope is the caller's). Baseline = geometric mean ratio over
+    the preceding gain_baseline_ms, requiring >= 1/4 of that window
+    as history; two passes, pass-1-flagged blocks excluded from the
+    pass-2 baseline. Flag: ratio <= gain_drop_factor * baseline
+    and block RMS <= gain_rms_ceiling. Tail shorter than one block
+    is not gain-masked (other arms cover it)."""
+    m, ch = x.shape
+    b = int(config.gain_block_ms)
+    nb = m // b
+    out = np.zeros((m, ch), dtype=bool)
+    if nb == 0:
+        return out
+    blk = x[:nb * b].reshape(nb, b, ch)
+    fin = np.isfinite(blk)
+    bf = np.where(fin, blk, 0.0)
+    count = fin.sum(axis=1).astype(float)
+    rms = np.sqrt((bf ** 2).sum(axis=1) / np.maximum(count, 1.0))
+    rms = np.where(count > 0, rms, 0.0)
+    other = np.empty_like(rms)
+    # A saturated neighbour (RMS near the rail) must not enter the
+    # reference median: it would make every live channel look
+    # attenuated (found in round-12 full validation, saturated
+    # 150 ms bursts dropped ridge3 windows). Exclude near-rail
+    # blocks from the reference; no usable reference -> no flag.
+    rail = config.saturation_abs
+    ref_cap = 0.5 * rail if rail else np.inf
+    for i in range(ch):
+        vals = np.delete(rms, i, axis=1)
+        vals = np.where(vals <= ref_cap, vals, np.nan)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)
+            other[:, i] = np.nanmedian(vals, axis=1)
+    other = np.where(np.isfinite(other), other, 0.0)
+    ratio = np.where(other > 0, rms / np.maximum(other, 1e-12),
+                     np.where(rms > 0, np.inf, 0.0))
+    # Winsorised log-ratio for the baseline only (see docstring).
+    lr = np.clip(np.log(np.maximum(ratio, 1e-12)), -3.0, None)
+    lr = np.where(np.isfinite(lr), lr, 3.0)
+    w = max(2, int(config.gain_baseline_ms) // b)
+    min_hist = max(4, w // 4)
+
+    def baseline(exclude):
+        vals = np.where(exclude, 0.0, lr)
+        cnt = (~exclude).astype(float)
+        cs = np.vstack([np.zeros((1, ch)), np.cumsum(vals, axis=0)])
+        cc = np.vstack([np.zeros((1, ch)), np.cumsum(cnt, axis=0)])
+        t = np.arange(nb)
+        lo = np.maximum(t - w, 0)
+        c = cc[t] - cc[lo]
+        base = np.where(c >= min_hist,
+                        np.exp((cs[t] - cs[lo]) / np.maximum(c, 1.0)),
+                        np.nan)
+        base[:min_hist] = np.nan
+        return base
+
+    none_excluded = np.zeros((nb, ch), dtype=bool)
+    # Exact-zero blocks are left to the constant-run / near-zero
+    # arms (quantised rest has natural exact-zero runs up to ~16 ms;
+    # the gain arm is for attenuated-but-nonzero signal).
+    live_rms = (rms > 0) & (rms <= config.gain_rms_ceiling)
+    flagged = (ratio <= config.gain_drop_factor
+               * baseline(none_excluded)) & live_rms
+    flagged = (ratio <= config.gain_drop_factor
+               * baseline(flagged)) & live_rms
+    out[:nb * b] = np.repeat(flagged, b, axis=0)
+    return out
 
 
 def dead_fraction_windows(sample_mask, end_idx, window_samples):

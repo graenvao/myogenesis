@@ -196,9 +196,10 @@ NaN / saturated / attenuated (×0.01 gain, no exact signature).
 Arms: raw (no handling), legacy (whole-window, `dead_partial=False`),
 new (sample mask + live-sample features). LOSO ridge as above,
 participant-macro primary MAE, delta vs clean-with-new-handling
-(ridge7 16.667°, ridge3 16.857°; clean partial false-positive rate
-0.002% / <0.001% of channel-windows, clean sample false-positive
-rate 0.011%).
+(ridge7 16.668°, ridge3 16.857°; round-12 gain-drop arm: clean
+partial false-positive rate 2.6% / 4.3% of channel-windows
+containing a masked 5 ms block, clean sample false-positive rate
+0.11% / 0.24% on channel 2, clean MAE cost ≤0.001°).
 
 | mode, 150 ms bursts | ridge7 raw | legacy | new | ridge3 raw | legacy | new |
 |---|---|---|---|---|---|---|
@@ -206,7 +207,7 @@ rate 0.011%).
 | flat offset | +1.380 | +1.381 | **+0.016** | +1.533 | +1.534 | **+0.017** |
 | NaN | +25.621 | +0.153 | **+0.018** | +29.599 | +0.191 | **+0.020** |
 | saturated | +8.369 | +0.173 | **+0.032** | +9.108 | +0.218 | **+0.037** |
-| attenuated ×0.01 | +0.240 | +0.242 | **+0.045** | +0.364 | +0.365 | **+0.103** |
+| attenuated ×0.01 | +0.240 | +0.241 | **+0.018** | +0.364 | +0.364 | **+0.018** |
 
 50/100 ms bursts scale down roughly with duty cycle (full table in
 the JSON; worst new-handling delta at 50 ms is +0.016°). Reading:
@@ -216,7 +217,7 @@ the JSON; worst new-handling delta at 50 ms is +0.016°). Reading:
   over-reacts to NaN / saturated bursts by imputing the whole
   channel for every affected window. The new sample mask flags
   100% of burst-affected windows for pinned modes (attenuated:
-  68–87% depending on model/duration). Live-sample features beat
+  97–98% with the round-12 causal gain-drop arm, was 68–87%). Live-sample features beat
   both legacy behaviours: residual cost ≤ +0.02° for pinned modes
   even at 15% duty cycle. On burst-affected windows only, 150 ms
   flat-offset bursts cost 20.67° / 21.31° raw vs 16.76° / 16.97°
@@ -226,11 +227,16 @@ the JSON; worst new-handling delta at 50 ms is +0.016°). Reading:
   except saturated (0.90–0.96), where majority-saturated blocks
   straddling burst edges also mask up to ~12 live samples per edge —
   discarding live samples, not corrupting features.
-- Attenuated bursts are the hard case: sample recall only
-  0.50 / 0.71 / 0.77 at 50/100/150 ms (a ×0.01 channel is not always
-  below the near-zero arms), yet MAE still improves ~3–5× over raw
-  because the flagged blocks remove most of the attenuated samples.
-  A gain-tracking detector could do better; not claimed here.
+- Attenuated bursts: round-11 sample recall was only
+  0.50 / 0.71 / 0.77 at 50/100/150 ms. Round 12 adds a causal,
+  sensor-scoped gain-drop arm (5 ms blocks, ratio to other sensors
+  vs own preceding 500 ms baseline, near-rail neighbours excluded
+  from the reference): sample recall 0.92–0.97, window recall
+  0.97–0.98, residual ≤ +0.018° at all durations/models, at the
+  clean FP cost stated above. Limits: no detection in first
+  125 ms, sustained attenuation self-releases into the baseline,
+  common-mode attenuation of all sensors is invisible, and a
+  muscle switching off looks the same within the FP budget.
 
 ## Caveats
 

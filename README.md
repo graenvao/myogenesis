@@ -124,8 +124,8 @@ this README and the docs still match those files.
   +0.55°. Intermittent 50–150 ms dropouts (periodic, up to 15% duty
   cycle) are invisible to whole-window detection; sample-level
   masking + live-sample features cap the residual at ≤ +0.02° for
-  pinned zero/offset/NaN modes and ≤ +0.10° for ×0.01 attenuated
-  bursts, vs up to +1.53° / +29.60° unhandled. Simulated failures on
+  pinned zero/offset/NaN modes and ≤ +0.02° for ×0.01 attenuated
+  bursts (round-12 gain-drop arm; was ≤ +0.10°), vs up to +1.53° / +29.60° unhandled. Simulated failures on
   recorded signal only — no real dead electrode, reattachment, or
   field failure has been measured. Sources:
   `results/dead_detection_validation.json`,
@@ -253,7 +253,7 @@ Details: [`docs/MODEL_CARD.md`](docs/MODEL_CARD.md),
 | [`docs/HONESTY.md`](docs/HONESTY.md) | Claim rules and evaluation traps |
 | [`docs/PREREGISTRATION.md`](docs/PREREGISTRATION.md) | Draft preregistration for independent validation on fresh participants (no data collected; not yet registered; §4.2 final GRU freeze completed 2026-12-22) |
 | [`docs/PREREGISTRATION_PACKAGE.md`](docs/PREREGISTRATION_PACKAGE.md) | Externally timestampable preregistration package (OSF/Zenodo routes; package alone is not registration) |
-| [`docs/SESSION_ROBUSTNESS.md`](docs/SESSION_ROBUSTNESS.md) | Simulated electrode-reattachment proxy robustness (single-session data; not session generalisation) |
+| [`docs/SESSION_ROBUSTNESS.md`](docs/SESSION_ROBUSTNESS.md) | Simulated electrode-reattachment proxy robustness incl. v2 shift/rotation × gain combinations (single-session data; not session generalisation) |
 
 ## How to run
 

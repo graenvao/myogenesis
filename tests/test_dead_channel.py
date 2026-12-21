@@ -389,3 +389,87 @@ def test_build_dataset_partial_keys():
     assert hit.any() and not ds["dead_mask"][:, 6].any()
     assert (ds["dead_fraction"][hit, 6] > 0).all()
     assert not ds["partial_dead_mask"][:, :6].any()
+
+
+# ------------------------------------------------- attenuated (gain-drop)
+def _loud_raw(m=20000, seed=3):
+    """Channel 2 loud (sd 0.2), neighbours sd 0.03: a x0.01 burst on
+    ch2 leaves RMS ~0.002, above every near-zero arm."""
+    rng = np.random.default_rng(seed)
+    raw = rng.normal(0, 0.03, (m, 7))
+    raw[:, 2] = rng.normal(0, 0.2, m)
+    return raw
+
+
+def test_gain_drop_catches_loud_attenuated_burst():
+    from dead_channel import DeadChannelConfig, dead_sample_mask
+    raw = _loud_raw()
+    raw[10003:10053, 2] *= 0.01     # 50 ms, odd phase
+    raw[15000:15150, 2] *= 0.01     # 150 ms
+    mask = dead_sample_mask(raw)
+    assert mask[10003:10053, 2].mean() >= 0.8
+    assert mask[15000:15150, 2].mean() >= 0.9
+    # Clean neighbours essentially unmasked (FP budget, synthetic).
+    assert mask[:, [0, 1, 3, 4, 5, 6]].mean() < 0.002
+    # With the gain arm disabled the loud attenuated bursts are
+    # mostly invisible -- this is the round-11 gap being closed.
+    off = dead_sample_mask(
+        raw, DeadChannelConfig(gain_drop_factor=None))
+    assert off[10003:10053, 2].mean() < 0.5
+    assert off[15000:15150, 2].mean() < 0.5
+
+
+def test_gain_drop_common_mode_and_sustained_limits():
+    from dead_channel import dead_sample_mask
+    # Every sensor attenuated together: ratios unchanged, arm blind
+    # (stated limit). sd 0.2 -> 0.002 RMS stays above near-zero arms.
+    raw = np.random.default_rng(4).normal(0, 0.2, (20000, 7))
+    raw[10000:10150] *= 0.01
+    assert not dead_sample_mask(raw)[10000:10150].any()
+    # Sustained attenuation self-releases: it becomes the baseline.
+    raw = _loud_raw()
+    raw[10000:, 2] *= 0.01
+    mask = dead_sample_mask(raw)
+    assert mask[10100:10200, 2].mean() >= 0.8      # intermittent part
+    assert mask[18000:, 2].mean() < 0.2            # accepted as new gain
+
+
+def test_gain_drop_sensor_scope_no_leak():
+    # Attenuated sensor + corrupted non-sensors: sensor features must
+    # be invariant to the non-sensor channels (gain reference median
+    # is sensor-scoped like every other arm).
+    raw = _loud_raw()
+    raw[1850:1950, 2] *= 0.01
+    t = np.arange(1, 20001) / 1000.0
+    pred = np.array([2.0])
+    X, valid, mask, partial, frac = window_features(
+        raw, t, pred, dead_channel=True, sensor_channels=[2, 3, 6],
+        return_partial=True)
+    assert partial[0, 2] and frac[0, 2] >= 0.4
+    raw2 = raw.copy(); raw2[:, [0, 1, 4, 5]] = 100.0
+    X2, _, _, _, _ = window_features(
+        raw2, t, pred, dead_channel=True, sensor_channels=[2, 3, 6],
+        return_partial=True)
+    for b in range(3):
+        assert _approx(X[0, b * 7 + 2], X2[0, b * 7 + 2], 1e-12)
+
+
+def test_gain_config_validation():
+    assert _raises_value_error(
+        lambda: DeadChannelConfig(gain_drop_factor=1.0))
+    assert _raises_value_error(
+        lambda: DeadChannelConfig(gain_block_ms=0))
+    assert _raises_value_error(
+        lambda: DeadChannelConfig(gain_rms_ceiling=0.0))
+    DeadChannelConfig(gain_drop_factor=None)  # disabling is valid
+
+
+def test_gain_drop_saturated_neighbour_not_reference():
+    # Saturated neighbour must not make live channels look attenuated.
+    from dead_channel import dead_sample_mask
+    raw = _loud_raw()
+    raw[10000:10150, 2] = 1.0
+    mask = dead_sample_mask(raw[:, [2, 3, 6]])
+    assert mask[10000:10150, 0].mean() >= 0.8
+    assert mask[10000:10150, 1].mean() < 0.2
+    assert mask[10000:10150, 2].mean() < 0.2

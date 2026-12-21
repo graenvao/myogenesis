@@ -23,7 +23,13 @@ reserved for windows >75% dead (fewer than 50 ms live in a 200 ms
 window), which includes every whole-session failure mode. With
 dead_partial=False the round-9/10 whole-window behaviour is
 reproduced exactly. Channels with no dead sample in a window keep
-bit-identical features either way.
+bit-identical features either way. Round 12 adds a causal,
+sensor-scoped gain-drop arm to the sample mask for attenuated
+(x0.01) bursts on loud channels, which the near-zero arms miss;
+it reads only sensor_channels and preceding samples, with a stated
+clean false-positive budget of <=0.25% of clean samples
+(src/dead_channel.py module docstring). No API change: the arm is
+configured through dead_config (gain_drop_factor=None disables).
 """
 import numpy as np
 

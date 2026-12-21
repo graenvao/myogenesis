@@ -19,7 +19,12 @@ muscles each spot sees (spatial mixing), skin-impedance spectra, and
 fatigue state; none of that is in the data.
 
 Script: `scripts/session_robustness.py`; full numbers:
-`results/session_robustness.json`.
+`results/session_robustness.json`. The combination space
+(fractional shift × gain, rotation × gain, single-electrode
+displacement, Monte-Carlo reattachment draws, 3ch−7ch gap) is in
+`scripts/reattachment_proxy.py` /
+`results/reattachment_proxy.json`, documented in the v2 section
+below under the same honesty boundary.
 
 ## Protocol
 
@@ -132,12 +137,117 @@ activities: an upper-bound diagnostic for session calibration, not a
 causal/deployable procedure, and it would need a labelled-free
 calibration segment design before any real claim.
 
+## Reattachment proxy v2: shift/rotation × gain combinations
+
+Added 2026-12-22 (`scripts/reattachment_proxy.py`,
+`results/reattachment_proxy.json`; LOSO ridge only, same protocol
+and clean anchors — clean, gain-only and rotation-only conditions
+reproduce the v1 numbers exactly, abs. diff 0.000°). The v1 proxy
+sampled misplacement only at its endpoints (perfect, swapped,
+rotated a whole spot, permuted) and combined gain only with noise.
+v2 fills the space between: **fractional displacement** — each
+channel's amplitude features convex-mixed toward an index-neighbour
+channel, A′_c = (1−w)A_c + wA_{c+toward} — alone and factorially
+combined with per-channel gain (gain applied after mixing, as
+contact gain of the reattached electrode; gain draws paired with
+v1), **single-electrode displacement** (one channel replaced by a
+copy of its neighbour: that spot unrecorded, neighbour duplicated),
+**Monte-Carlo reattachment draws** (direction, w and gains drawn
+per participant-session), and the **ridge3−ridge7 gap D** against
+the preregistration H1 margin (+0.50°).
+
+Extra caveats specific to v2: channel-index adjacency is **not**
+anatomical adjacency (the 7 spots are skin zones; index order is
+not a circumferential order), so "toward c+1" is an abstract
+spatial-mixing direction, not a physical displacement toward a
+named muscle, and direction asymmetries below say which zones
+substitute for which, not that one physical direction is safer.
+Convex mixing of RMS/MAV/WL is an approximation of a displaced
+electrode's summary statistics. Non-cyclic edge sensitivity
+(edge channel left pure instead of wrapping) changes deltas by
+≤ 0.21°, so the wrap is not driving the results.
+
+### Fractional shift, and shift × gain (delta° vs clean, LOSO)
+
+| condition | ridge7 delta° | ridge3 delta° |
+|---|---|---|
+| w=0.1, either direction | +0.03 to +0.06 | +0.02 |
+| w=0.25, either direction | +0.21 to +0.28 | +0.19 to +0.29 |
+| w=0.5, either direction | +0.69 to +0.77 | +0.64 to +1.02 |
+| w=0.25 + gain G=2 | +0.73 to +0.80 | +0.65 to +0.71 |
+| w=0.5 + gain G=2 | +1.18 to +1.26 | +1.06 to +1.37 |
+| full rotation + gain G=2 | +2.70 to +2.90 | +2.35 to +3.64 |
+
+Partial displacement degrades gracefully and roughly linearly in
+w up to 0.5, then steepens toward full rotation (+1.97 to +3.40°
+at w=1). Combinations are consistently **sub-additive**: the
+interaction term (delta_combo − delta_shift − delta_gain, paired
+per participant) is negative in all 24 shift/rotation × gain
+combinations (−0.01 to −0.13° ridge7, −0.02 to −0.26° ridge3;
+19/24 bootstrap CIs exclude 0) — once placement is off, extra
+contact-gain error adds less than it would alone. Summing v1's
+single-perturbation deltas would overstate combined degradation.
+
+### Monte-Carlo reattachment draws (20 seeds, delta° [95% CI])
+
+| draw | ridge7 | ridge3 |
+|---|---|---|
+| mild: w~U[0,0.25], G=1.5 | +0.28 [+0.20, +0.35] | +0.23 [+0.17, +0.28] |
+| moderate: w~U[0,0.5], G=2 | +0.84 [+0.70, +0.96] | +0.75 [+0.65, +0.83] |
+| moderate + per-electrode w jitter | +0.89 [+0.75, +1.00] | +0.79 [+0.70, +0.87] |
+| severe: w~U[0,1], G=2 | +1.42 [+1.27, +1.57] | +1.39 [+1.25, +1.53] |
+
+Direction-averaged, ridge3 loses slightly *less* than ridge7
+under random reattachment draws at every severity — the opposite
+of its worst-case direction below.
+
+### Single-electrode displacement
+
+Mean delta across the 7 displaced channels: ridge7 +0.46°/+0.47°
+(toward +1/−1), ridge3 +0.27°/+0.44° — but ridge3's mean is
+flattered by construction: displacing a non-sensor channel costs
+it exactly 0 because that channel is never read, which is
+sensor-set logic, not robustness. On its own sensor channels
+ridge3 costs +0.41 to +1.81°. Worst single electrode for both
+models is spot 7 (ch6) displaced toward spot 6: ridge7 +1.62°,
+ridge3 +1.81° — one badly placed load-bearing electrode costs
+more than the moderate Monte-Carlo draw for the whole set.
+Compare v1: displacement (neighbour duplicated) is far cheaper
+than the same channel dead-and-fed-raw (+4 to +61°) and in the
+same range as swap, because the model still receives a plausible
+forearm signal, just from the wrong zone.
+
+### The 3ch−7ch gap D vs the H1 margin
+
+Clean dev D = +0.19°. Under direction-averaged Monte-Carlo draws
+D *narrows* (mild +0.13°, moderate +0.10°, severe +0.16°; 1/17
+participants above +0.50° in each) and under gain alone
+(G=2: +0.14°). But D is direction-sensitive: fractional shift
+w=0.5 toward c−1 (sensor channels 2/3/6 receiving zones 1/2/5)
+gives D = +0.52° [+0.39, +0.64], 9/17 above the margin, and full
+rotation toward c−1 gives D = +1.10° [+0.96, +1.23], 17/17 above
+— while rotation toward c+1 gives D = −0.09°. Read honestly:
+whether simulated reattachment threatens the +0.50° margin
+depends entirely on which zones end up substituting for the three
+sensor spots, which this index-based proxy cannot map to a
+physical re-donning direction. It is a dev sensitivity diagnostic
+for the fresh-participant study design (placement of spots 3/4/7
+deserves the tightest landmarking), **not** a prediction of the
+H1 outcome.
+
 ## Verdict
 
 Under simulated re-donning, this decoder degrades gracefully to gain
 and misplacement (≤~0.5° at 0.5–2× per-channel gain, ~1–3° for
 swap/rotation) and catastrophically to a dead channel fed in raw
-(+4 to +61°), which training-mean imputation mostly fixes. That is a
+(+4 to +61°), which training-mean imputation mostly fixes. The v2
+combinations add: partial displacement is near-linear in mixing
+weight, shift × gain is sub-additive (never worse than the sum of
+its parts), direction-averaged Monte-Carlo reattachment costs
++0.23 to +1.42° and slightly favours ridge3, but one displaced
+spot-7 electrode (+1.62°/+1.81°) or an unlucky substitution
+direction for the three sensor spots (gap D up to +1.10°) can
+dominate everything else. That is a
 statement about this model's sensitivity to chosen perturbations on
 dev data — **not** evidence about real session-to-session performance,
 which this single-session dataset cannot support either way. The

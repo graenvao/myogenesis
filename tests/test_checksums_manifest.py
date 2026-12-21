@@ -54,7 +54,7 @@ def _manifest():
 def test_manifest_covers_expected_and_all_code_and_results():
     entries = _manifest()
     assert sorted(entries) == sorted(verify_mod.EXPECTED_PATHS)
-    assert len(entries) == 60
+    assert len(entries) == 62
     # Every code file and tracked results JSON on disk is covered, so
     # adding one without updating the manifest fails here.
     on_disk = (
@@ -83,7 +83,7 @@ def test_tracked_files_match_manifest_weights_match_if_present():
             assert rel in ok and rel not in skipped
         else:
             assert rel in skipped
-    assert len(ok) + len(skipped) == 60
+    assert len(ok) + len(skipped) == 62
 
 
 def test_verify_cli_default_and_strict_modes():

@@ -21,6 +21,33 @@ this document. The amendment corrects one stale hash in Section 3 and
 changes no hypothesis, endpoint, margin, or procedure; the document is
 still an unregistered draft and no fresh-participant data exist.
 
+### Placeholder disposition (2026-12-22)
+
+The original draft carried 9 bracketed placeholders. Each was
+reviewed on 2026-12-22 and disposed of exactly one of three ways:
+**filled** with a design default this protocol can honestly set
+itself, **partially filled** with a default rule while the
+device-/institution-specific fact stays bracketed, or left
+**bracketed and tagged** because only Revo, a supervisor, the
+ethics committee, or the actual hardware can supply it. No ethics
+approval, device, recruitment population, compensation amount, or
+funding statement has been invented. 7 bracketed placeholders
+remain, so the protocol is still not registrable and
+`scripts/package_preregistration.py --strict` must still refuse
+to build a registration bundle.
+
+| # | Item (section) | Disposition |
+|---|---|---|
+| 1 | Device-instructions exclusions (§5) | Partially filled: transcription rule set; actual items await the actual device |
+| 2 | Recruitment population/source (§5) | REVO/SUPERVISOR-ONLY: no default assumed; the source chosen bounds every claim |
+| 3 | Kinematics glove device (§6) | Partially filled: default device class + equivalence criteria set; actual unit awaited |
+| 4 | Ethics committee name/approval number (§11) | ETHICS-ONLY: no approval exists as of writing; never fill by assumption |
+| 5 | Session length in consent (§11) | Filled: planned 90 minutes, hard cap 120, dry-run check before ethics submission |
+| 6 | Compensation amount/terms (§11) | Partially filled: pro-rated, non-contingent structure set; amount is REVO/FUNDER/ETHICS-ONLY |
+| 7 | Roles with access to code key/consent forms (§11) | Filled: named principal investigator + data manager only; names go in the ethics application |
+| 8 | Storage location, retention, applicable law (§11) | Partially filled: security floor set; location/retention/law are INSTITUTION/ETHICS-ONLY |
+| 9 | Funding, conflicts, author contributions (§13) | REVO-ONLY: "unfunded / no conflicts" is not asserted until Revo confirms it in writing |
+
 ## 1. Question and hypotheses
 
 MyoGenesis decodes 8 non-thumb MCP/PIP flexion angles from forearm
@@ -99,7 +126,7 @@ log entry invalidates the freeze.
 |---|---|
 | `results/frozen_config.json` | `46bc7345222a6f3655c6b86dd80404e938824cbf2d7c0eedf34dd152e7d3b2ec` |
 | `src/config.py` | `a1437d4f9e47836ecba11fdddbe68eefe6b5452c698baf10ed6601c4434035a0` |
-| `src/features.py` | `0c352819dd56c77e9ed4da7be03040e76ee47ea6b948deab18d23f4a649bee14` |
+| `src/features.py` | `10268cf164d759524c7ae3861e0960b62d57535711cbb8ace83fad97c2f551e6` |
 | `src/decoder.py` | `81f048455447a7c5fa0182e650466f5abef67bc37f89b6bcc70a21984f799259` |
 | `src/loader.py` | `d78451876a0b84bae5b2ae20c66233c29310c6464dc4eb47e0da4cea5c321459` |
 | `scripts/run_dev.py` | `fc4ec86a3f1e5ec3fab4086994d6812f10752edecbdc54354da1abcab1dbb082` |
@@ -264,12 +291,20 @@ KIN-MUS UJI participant; not involved in developing MyoGenesis.
 or hand/forearm injury within the past 6 months; skin condition,
 wound, or allergy (electrode materials, alcohol, adhesives) affecting
 the right forearm; any condition the ethics-approved screening form
-lists for the specific EMG/glove hardware used [fill in from device
-instructions for use before registration]; inability to complete the
+lists for the specific EMG/glove hardware used. Default rule, set
+2026-12-22: no device-specific exclusion is invented here; once the
+actual EMG and glove units are known, every contraindication and
+warning in their instructions for use is transcribed verbatim into
+the screening form, with document version/date recorded, before
+registration **[DEVICE-ONLY — fill in from device instructions for
+use before registration]**; inability to complete the
 session safely.
 
-**Recruitment and description:** recruit from [population/source —
-fill in], aiming for an approximately sex-balanced sample across age
+**Recruitment and description:** recruit from
+**[REVO/SUPERVISOR-ONLY — population/source: fill in; no default
+source is assumed, and the source chosen bounds the population
+every result may claim to describe]**, aiming for an approximately
+sex-balanced sample across age
 bands 20–34 / 35–49 / 50–65, without quota-based exclusion after
 consent. Record age, sex, height, mass, forearm circumference at the
 electrode sites, and handedness score for description. Subgroup
@@ -296,7 +331,14 @@ hardware allows, and log every deviation per participant:
   identical movements (paired design, no order effect between
   conditions).
 - Hand kinematics: 18 anatomical angles at 100 Hz from a calibrated
-  instrumented glove or equivalent [device — fill in], zeroed at a
+  instrumented glove or equivalent. Default, set 2026-12-22: the
+  same device class as the original acquisition (CyberGlove, see
+  [`DATASET.md`](DATASET.md)); an equivalent is acceptable only if
+  it provides the same 18 anatomical angles at ≥ 100 Hz with a
+  documented calibration procedure and verifiable primary-joint
+  labels. Availability of any unit is **not** asserted here
+  **[DEVICE-ONLY — device make/model/unit: fill in before
+  registration]**, zeroed at a
   flat-hand reference posture, with the calibration procedure recorded.
   Primary-joint labels (MCP/PIP flexion, digits 2–5) must be verified
   against the device documentation before registration; unverified
@@ -471,8 +513,10 @@ offline compute timing, if measured, is reported as such.
 
 ## 11. Ethics, consent, and data protection
 
-- Approval from [institutional ethics committee — name/approval
-  number to fill in] before any recruitment or recording. This
+- Approval from **[ETHICS-ONLY — institutional ethics committee:
+  name/approval number to fill in from the issued approval; no
+  approval exists as of 2026-12-22 and none may be assumed]**
+  before any recruitment or recording. This
   protocol does not substitute for that approval, and bracketed items
   must match the approved documents.
 - Written informed consent covering, in plain language: purpose
@@ -481,10 +525,19 @@ offline compute timing, if measured, is reported as such.
   therapeutic benefit); procedures (skin shaving/cleaning, electrodes,
   glove, 26 everyday tasks, optional second session, optional forearm
   placement photographs); foreseeable risks (skin irritation,
-  discomfort, fatigue, time burden [session length — fill in]);
+  discomfort, fatigue, time burden: session length is planned at
+  90 minutes door-to-door with a hard cap of 120 minutes (same cap
+  for the optional second session), and the consent form states
+  both numbers; a timed dry run with staff/non-participant
+  volunteers before the ethics submission must confirm the cap is
+  realistic, and if it is not, the figures are amended before
+  registration, never after recruitment opens);
   voluntary participation and withdrawal without penalty, including
   what happens to already-recorded data on withdrawal; compensation
-  [amount/terms — fill in], not contingent on completing session 2.
+  **[REVO/FUNDER/ETHICS-ONLY — amount/terms: fill in]** on the
+  default structure set 2026-12-22: pro-rated for time attended,
+  paid in full for a session started even if the participant
+  withdraws during it, and not contingent on completing session 2.
 - Separate opt-ins for: (a) forearm placement photographs,
   (b) retention of de-identified data for future research,
   (c) public release of de-identified EMG/kinematic data. Refusing
@@ -492,8 +545,17 @@ offline compute timing, if measured, is reported as such.
   any video requires its own explicit consent and justification.
 - Data protection: pseudonymised participant codes; the code key and
   consent forms stored separately from research data, access limited
-  to [roles — fill in]; storage location, retention period, and
-  applicable law (e.g. GDPR / local equivalent) [fill in]. EMG and
+  to the named principal investigator and the data manager only
+  (default set 2026-12-22; the analyst works on coded data without
+  the key, Section 7; the two names are recorded in the ethics
+  application, and any change of person is a protocol amendment).
+  Security floor, also set 2026-12-22: encrypted institutional
+  storage with access logging; no personal cloud drives, personal
+  email, or unencrypted removable media for identifiable data.
+  Storage location, retention period, and
+  applicable law (e.g. GDPR / local equivalent)
+  **[INSTITUTION/ETHICS-ONLY — fill in from the approved data
+  management plan]**. EMG and
   kinematics are biometric-adjacent data: treat re-identification risk
   seriously in any data release, and do not release raw data under an
   opt-in that did not clearly cover it.
@@ -541,7 +603,10 @@ offline compute timing, if measured, is reported as such.
   cohort, session, and task set ("on fresh participants, within these
   26 recorded ADLs"), never "generalises to hand movement".
 - Funding, conflicts of interest, and author contributions:
-  [fill in before registration].
+  **[REVO-ONLY — fill in before registration; "no external
+  funding" and "no conflicts of interest" are not asserted by
+  default and may be written here only once Revo confirms each
+  statement, with every contributor's role named]**.
 
 ### Amendment log
 
@@ -554,3 +619,6 @@ offline compute timing, if measured, is reported as such.
 | 2026-12-22 | Round 9: `src/features.py` hash updated; optional dead-channel detection+imputation added default-off (bit-identical when off), release provenance gate, index latency<=150ms dev analysis | Deployment robustness; frozen pipeline unchanged unless flag explicitly enabled and recorded; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
 | 2026-12-22 | Round 10: `src/features.py` hash updated; `sensor_channels` scoping added so dead-channel detection+imputation for the 3-sensor model reads only channels [2, 3, 6] (previous ridge3 imputation leaked the four non-sensor channels; those numbers withdrawn and rerun sensor-only, docs/DEAD_CHANNEL.md); automatic detection validated end to end on raw dev recordings | Correctness fix to an opt-in, default-off path; frozen pipeline bit-identical with the flag off (unit-tested); no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
 | 2026-12-22 | Round 11: `src/features.py` hash updated; intermittent-dropout handling added to the opt-in dead-channel path (sample-level mask + live-sample features, imputation only >75% dead; `dead_partial=False` reproduces round-9/10 behaviour), intermittent dropout validation (50-150 ms bursts) and streaming-style end-to-end latency replay of the frozen models added as dev analyses | Deployment robustness; frozen pipeline bit-identical with `dead_channel=False` (unit-tested); no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
+| 2026-12-22 | Placeholder disposition (Lane B): of the 9 bracketed placeholders, 2 filled with design defaults (session length planned 90 min / hard cap 120 with pre-ethics dry-run check, Section 11; code-key/consent-form access limited to named principal investigator + data manager, Section 11), 4 partially filled with default rules while the specific fact stays bracketed (device-instructions exclusion transcription rule, Section 5; CyberGlove-class default + equivalence criteria for the kinematics glove, Section 6; pro-rated non-contingent compensation structure, Section 11; encrypted institutional storage security floor, Section 11), and 3 left bracketed and explicitly tagged REVO/SUPERVISOR-ONLY, ETHICS-ONLY, or REVO-ONLY (recruitment population/source, Section 5; ethics committee name/approval number, Section 11; funding/conflicts/contributions, Section 13). Disposition table added after the status paragraphs. 7 bracketed placeholders remain | Only defaults this protocol can honestly set itself were filled; no ethics approval, device, population, compensation amount, storage/retention/law, or funding statement was invented, so strict packaging must still refuse. No hypothesis/endpoint/margin change; still unregistered, no data collected | — |
+| 2026-12-22 | Electrode-reattachment proxy v2 dev analysis added (`scripts/reattachment_proxy.py`, `results/reattachment_proxy.json`, docs/SESSION_ROBUSTNESS.md v2 section): fractional index-neighbour mixing shift/rotation x per-channel-gain factorial combinations with interaction terms, single-electrode displacement, Monte-Carlo reattachment draws, and ridge3-ridge7 gap vs the Section 9 H1 margin, LOSO ridge on dev participants only | Sensitivity analysis for session-2/re-donning design (placement of spots 3/4/7); simulated proxy on single-session data, not re-donning evidence and not an H1 prediction. No hypothesis/endpoint/margin/procedure change; still unregistered, no data collected | — |
+| 2026-12-22 | Round 12: gain-drop attenuated-dropout arm in `src/dead_channel.py` (opt-in path), saturated-neighbour reference exclusion, reattachment proxy v2, preregistration placeholders 9→7 disposition | Opt-in robustness path only; frozen pipeline bit-identical flag-off; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
