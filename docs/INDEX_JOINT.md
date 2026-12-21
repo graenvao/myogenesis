@@ -2,6 +2,17 @@
 
 Can honest post-hoc steps fix the index finger's negative macro R² (GRU 7ch seed 0: MCP2_F −0.014, PIP2_F −0.037)? Everything here is development LOSO (17 participants, 85,465 windows); the held-out test participants were never loaded and no test claim is made. Script: `scripts/index_joint_experiment.py`; full numbers: `results/index_joint_experiment.json`.
 
+## Three separate results in this document (do not merge)
+
+1. **Overall index R² / jitter** (sections below through "Caveats that
+   must travel"): ensemble + causal smoothing. Not a 3-sensor result.
+2. **Within-activity tracking** (round 6 + round 8 sections): demeaned
+   diagnostic; the answer there is weak tracking, which smoothing
+   partly masks but does not fix at practical lag.
+3. **Latency ≤150 ms** (round 9 section): what survives a practical
+   added-lag budget. Separate from the ~283-665 ms smoothing numbers
+   above; never quote those as latency-compliant.
+
 ## Short answer
 
 Yes on dev, mostly by removing jitter, not by finding new index signal. Raw predictions step ~3× more per 50 ms than the actual angles (MCP2_F mean |step| 3.23° predicted vs 1.08° actual), so causal smoothing and ensembling both help every joint, index included. Affine calibration helps R² (it shrinks overshooting extremes) but trades against MAE. The catch is lag: smoothing is causal but delays the output, and these pipelines were designed after seeing dev results, so the numbers are exploratory until frozen and run once on held-out data.

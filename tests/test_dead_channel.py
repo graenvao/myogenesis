@@ -222,3 +222,47 @@ def test_build_dataset_dead_channel_flag():
     assert not ds1["dead_mask"][:, :6].any()
     assert (ds1["X"][:, [6, 13, 20]] > -3).all()
     assert len(ds1["X"]) == len(ds0["X"])  # partial dead: nothing dropped
+
+
+def test_impute_subset_uses_only_sensor_channels():
+    # Round-10 anti-leak: a dead 3-sensor channel must be imputed from
+    # the other two sensors only, never from the 4 non-sensor channels.
+    from dead_channel import impute_dead_features_subset
+    rng = np.random.default_rng(7)
+    feats = np.log10(rng.uniform(0.01, 0.05, (50, 21)) + EPS)
+    mask = np.zeros((50, 7), bool); mask[:, 2] = True
+    out = impute_dead_features_subset(feats, mask, [2, 3, 6])
+    # Corrupting every non-sensor channel must not change the result.
+    feats2 = feats.copy()
+    for c in (0, 1, 4, 5):
+        for b in range(3):
+            feats2[:, b * 7 + c] = np.log10(1000.0)
+    out2 = impute_dead_features_subset(feats2, mask, [2, 3, 6])
+    for b in range(3):
+        assert np.array_equal(out[:, b * 7 + 2], out2[:, b * 7 + 2])
+        # median of the two live sensors' amplitudes
+        amp = np.maximum(10 ** feats[:, [b * 7 + 3, b * 7 + 6]] - EPS, 0)
+        expect = np.log10(np.median(amp, axis=1) + EPS)
+        assert np.allclose(out[:, b * 7 + 2], expect)
+    # Non-sensor and live-sensor columns untouched.
+    keep = [c for c in range(21) if c % 7 != 2]
+    assert np.array_equal(out[:, keep], feats[:, keep])
+
+
+def test_window_features_sensor_channels_scope():
+    raw = clean_raw()
+    raw[:, 2] = 0.0      # dead sensor
+    raw[:, 0] = 0.0      # dead non-sensor: must be ignored entirely
+    t = np.arange(1, 5001) / 1000.0
+    pred = np.arange(0.3, 5.0, 0.05)
+    feats, valid, mask = window_features(
+        raw, t, pred, lag_ms=100, dead_channel=True,
+        sensor_channels=[2, 3, 6])
+    assert mask[:, 2].all() and not mask[:, [0, 1, 4, 5]].any()
+    # Imputed value invariant to non-sensor corruption.
+    raw2 = raw.copy(); raw2[:, [0, 1, 4, 5]] = 100.0
+    feats2, _, _ = window_features(
+        raw2, t, pred, lag_ms=100, dead_channel=True,
+        sensor_channels=[2, 3, 6])
+    for b in range(3):
+        assert np.allclose(feats[:, b * 7 + 2], feats2[:, b * 7 + 2])

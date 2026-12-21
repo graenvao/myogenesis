@@ -115,25 +115,42 @@ this README and the docs still match those files.
   R² ≈ 0 / negative even for GRU 7ch raw; predictions compressed (SD ratio
   0.59–0.74); only 26% of windows under 10° mean error.
   Source: `results/error_analysis.json`, `docs/ERROR_ANALYSIS.md`.
-- **Index-joint follow-up (exploratory, dev LOSO only):** root cause is
-  prediction jitter (~3× the true per-step movement). A 7ch+3ch ensemble
-  with causal EMA smoothing (α=0.3, ~117 ms added lag) reaches 14.63° dev
-  LOSO with index MCP/PIP R² +0.083/+0.082, better in 17/17 participants.
-  This pipeline was designed on dev data, is not a 3-sensor result, and
-  has **not** been evaluated on held-out participants; it is not a headline
-  claim. Source: `results/index_joint_experiment.json`,
-  `docs/INDEX_JOINT.md`.
-- **Within-activity tracking is weak (dev LOSO diagnostic):** after
-  removing each recording's mean pose, index correlation is only
-  r ≈ 0.30 (MCP2_F) / 0.35 (PIP2_F) for GRU 7ch seed 0 with negative
-  demeaned R², no model beats an activity-known median pose (oracle
-  diagnostic, true ADL label given) at the index, and 50 ms step
-  (velocity) correlation is ≤ 0.015 — the decoder mostly recognises
-  activity-like pose, it does not track fine index movement.
-  Source: `results/index_within_activity.json`, `docs/INDEX_JOINT.md`.
 - **Seed variance:** both v2 configurations now run 3 seeds; seed SD is
   small (0.07° at 7ch, 0.05° at 3ch) but estimated from only 3 seeds, so
   it is itself noisy.
+
+### Index finger: three separate exploratory results (dev LOSO only, do not merge)
+
+These are three different questions with three different answers; none
+is a headline claim, none was evaluated on held-out participants, and
+the ensemble results are **not 3-sensor results** (they mix the
+7-channel GRU with the clean 3-channel ensemble). Full detail:
+`docs/INDEX_JOINT.md`.
+
+1. **Overall index R² (jitter):** root cause is prediction jitter
+   (~3× the true per-step movement). A 7ch+3ch ensemble with causal
+   EMA smoothing (α=0.3, ~117 ms added lag) reaches 14.63° dev
+   LOSO with index MCP/PIP R² +0.083/+0.082, better in 17/17
+   participants. Pipeline designed on dev data.
+   Source: `results/index_joint_experiment.json`.
+2. **Within-activity tracking (weak):** after removing each
+   recording's mean pose, index correlation is only r ≈ 0.30 (MCP2_F)
+   / 0.35 (PIP2_F) for GRU 7ch seed 0 with negative demeaned R², no
+   model beats an activity-known median pose (oracle diagnostic, true
+   ADL label given) at the index, and 50 ms step (velocity)
+   correlation is ≤ 0.015 — the decoder mostly recognises
+   activity-like pose, it does not track fine index movement.
+   Source: `results/index_within_activity.json`.
+3. **Practical latency budget (≤150 ms added lag):** plain causal
+   EMA α=0.25 (exactly 150 ms mean lag) already captures nearly
+   all of it: GRU7 index MAE −0.50° index-only / overall −0.79°
+   all-joint, ens50 −0.34 / −0.51°, better in 17/17 participants,
+   nested participant selection. Fancier filters (lead compensation,
+   alpha-beta, slew limits) buy ≤0.01–0.12°, the last only by
+   accepting amplitude-dependent lag, so they are not a worst-case
+   latency guarantee. Still offline, still on top of the 200 ms
+   window + 100 ms feature lag; not a real-time claim.
+   Source: `results/index_latency150.json`.
 
 ## Limitations (read this before quoting any number)
 

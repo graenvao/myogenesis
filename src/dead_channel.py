@@ -270,3 +270,36 @@ def impute_dead_features(feats, dead_mask, eps=EPS):
     out3 = out.reshape(n, 3, ch)
     out3[dead3] = fill3[dead3]
     return out
+
+
+def impute_dead_features_subset(feats, dead_mask, channels, eps=EPS):
+    """Impute dead channels using ONLY `channels` (the physical sensor
+    set), in the full (n, 3*ch) layout.
+
+    A 3-sensor deployment cannot impute a dead sensor from the other
+    four channels of a 7-channel recording: that would leak sensors
+    the 3-sensor claim does not have. This restricts the live-median
+    to live channels inside `channels` and leaves every non-sensor
+    column bit-identical. dead_mask is (n, ch) in the full layout;
+    flags outside `channels` are ignored (not sensors, not imputed).
+    """
+    feats = np.asarray(feats, dtype=float)
+    dead_mask = np.asarray(dead_mask, dtype=bool)
+    if feats.ndim != 2 or feats.shape[1] % 3 != 0:
+        raise ValueError(f"feats must be (n, 3*ch), got {feats.shape}")
+    n, cols = feats.shape
+    ch = cols // 3
+    if dead_mask.shape != (n, ch):
+        raise ValueError(f"dead_mask must be {(n, ch)}, got {dead_mask.shape}")
+    sensors = [int(c) for c in channels]
+    if not sensors or len(set(sensors)) != len(sensors) \
+            or min(sensors) < 0 or max(sensors) >= ch:
+        raise ValueError(f"channels must be a non-empty subset of "
+                         f"range({ch}), got {channels}")
+    if len(sensors) == ch:
+        return impute_dead_features(feats, dead_mask, eps=eps)
+    sub_cols = [b * ch + c for b in range(3) for c in sensors]
+    out = feats.copy()
+    out[:, sub_cols] = impute_dead_features(
+        feats[:, sub_cols], dead_mask[:, sensors], eps=eps)
+    return out

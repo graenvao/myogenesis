@@ -21,7 +21,12 @@ Protocol
   the frozen best-3): clean; dead_ch{c}_no_impute (channel c amplitude
   -> 0, i.e. log10 floor -5, exactly what a zeroed raw channel
   produces); dead_ch{c}_imputed (same, then
-  dead_channel.impute_dead_features with the known dead mask).
+  dead_channel.impute_dead_features_subset with the known dead mask,
+  scoped to the model's sensor set: ridge3 imputes from its other two
+  sensors only. (Round 10: the first run imputed ridge3 from all six
+  live channels of the 7-channel recording, leaking sensors the
+  3-sensor claim does not have; those ridge3 imputed numbers were
+  withdrawn and rerun sensor-only.)
   Every c in 0..6 is run for both models; for ridge3 the four
   channels it does not use are exact no-ops and are reported as such,
   with a separate aggregate over model-used channels only.
@@ -56,7 +61,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 from config import DEV_SUBJECTS, EMG_SPOTS, TEST_SUBJECTS  # noqa: E402
-from dead_channel import impute_dead_features  # noqa: E402
+from dead_channel import impute_dead_features_subset  # noqa: E402
 from decoder import RidgeDecoder  # noqa: E402
 
 ALPHA = 100.0
@@ -77,10 +82,19 @@ def kill_channel(X, channel):
     return out
 
 
-def impute_channel(X_dead, channel):
+def impute_channel(X_dead, channel, sensor_channels):
+    """Impute from live channels INSIDE the model's sensor set only.
+
+    Round-10 fix: the previous version imputed ridge3's dead channel
+    from the median of all six live channels of the 7-channel
+    recording -- sensors a 3-sensor deployment does not have. That
+    leaked 7-channel information into the 3-sensor robustness claim.
+    Now ridge3 imputes from its other two sensors ([2, 3, 6]) only.
+    """
     mask = np.zeros((len(X_dead), 7), dtype=bool)
     mask[:, channel] = True
-    return impute_dead_features(X_dead, mask, eps=EPS)
+    return impute_dead_features_subset(X_dead, mask, sensor_channels,
+                                       eps=EPS)
 
 
 def bootstrap_delta(per_part, clean_per_part, participants):
@@ -136,7 +150,7 @@ def main():
                 X_dead = kill_channel(X[te], c)
                 per_part[f"dead_ch{c}_no_impute"][str(s)] = mae(X_dead)
                 per_part[f"dead_ch{c}_imputed"][str(s)] = mae(
-                    impute_channel(X_dead, c))
+                    impute_channel(X_dead, c, chans))
             print(f"{name} LOSO subject {s} done")
 
         clean = per_part["clean"]
@@ -190,9 +204,11 @@ def main():
             "training folds, held participant perturbed for their "
             "whole session: exactly one channel killed at feature "
             "level (amplitude -> 0, log10 floor -5), with vs without "
-            "live-channel median-amplitude imputation "
-            "(src/dead_channel.impute_dead_features, known simulated "
-            "mask). Participant-macro primary MAE; paired "
+            "live-channel median-amplitude imputation scoped to the "
+            "model's own sensor set (ridge3 imputes from its other "
+            "two sensors only, never the four non-sensor channels; "
+            "src/dead_channel.impute_dead_features_subset, known "
+            "simulated mask). Participant-macro primary MAE; paired "
             "participant-bootstrap 95% CIs vs clean. Test "
             f"participants {TEST_SUBJECTS} never loaded (asserted)."),
         "feature_layout": "X = log10([RMS(7), MAV(7), WL(7)] + 1e-5); "
@@ -218,8 +234,9 @@ def main():
             "For ridge3, dead channels outside [2, 3, 6] are exact "
             "no-ops; the model_used_channels aggregate is the honest "
             "headline for that model, all7 dilutes it.",
-            "Median-of-live imputation uses the other channels' "
-            "contemporaneous amplitudes, so it tracks overall effort "
+            "Median-of-live imputation uses the other SENSOR "
+            "channels' contemporaneous amplitudes (for ridge3, the "
+            "two remaining sensors only), so it tracks overall effort "
             "but cannot recover the dead spot's muscle-specific "
             "signal; the residual delta is that information loss.",
             "Dev-only and exploratory: no held-out test claim.",

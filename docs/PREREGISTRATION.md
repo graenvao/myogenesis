@@ -99,7 +99,7 @@ log entry invalidates the freeze.
 |---|---|
 | `results/frozen_config.json` | `46bc7345222a6f3655c6b86dd80404e938824cbf2d7c0eedf34dd152e7d3b2ec` |
 | `src/config.py` | `a1437d4f9e47836ecba11fdddbe68eefe6b5452c698baf10ed6601c4434035a0` |
-| `src/features.py` | `80dfa2d9460b6682576817ba07b70b30d3773a47b12550d6837c6419c0739dac` |
+| `src/features.py` | `3431fe7c708e617281db474645225a5071debc5e7b2ded318bed8d17bc090e63` |
 | `src/decoder.py` | `81f048455447a7c5fa0182e650466f5abef67bc37f89b6bcc70a21984f799259` |
 | `src/loader.py` | `d78451876a0b84bae5b2ae20c66233c29310c6464dc4eb47e0da4cea5c321459` |
 | `scripts/run_dev.py` | `fc4ec86a3f1e5ec3fab4086994d6812f10752edecbdc54354da1abcab1dbb082` |
@@ -552,3 +552,4 @@ offline compute timing, if measured, is reported as such.
 | 2026-12-22 | Section 4.2 GRU freeze completed: final GRU7 + clean GRU3 seeds 0/1/2 trained on 16 dev participants, val participant 22, weights archived + SHA-256 in `results/final_gru_freeze.json`; session-robustness proxy + index within-activity v2 dev analyses added; preregistration timestamp package builder added | Closes the 4.2 freeze gate artefact step; H4 confirmatory only after external timestamp before recruitment; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
 | 2026-12-22 | Median-pose vector extracted and archived (`results/median_pose.json`, hashes in Section 4.1); index within-activity dev diagnostic added | Closes the Section 4.1 extraction item; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
 | 2026-12-22 | Round 9: `src/features.py` hash updated; optional dead-channel detection+imputation added default-off (bit-identical when off), release provenance gate, index latency<=150ms dev analysis | Deployment robustness; frozen pipeline unchanged unless flag explicitly enabled and recorded; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
+| 2026-12-22 | Round 10: `src/features.py` hash updated; `sensor_channels` scoping added so dead-channel detection+imputation for the 3-sensor model reads only channels [2, 3, 6] (previous ridge3 imputation leaked the four non-sensor channels; those numbers withdrawn and rerun sensor-only, docs/DEAD_CHANNEL.md); automatic detection validated end to end on raw dev recordings | Correctness fix to an opt-in, default-off path; frozen pipeline bit-identical with the flag off (unit-tested); no hypothesis/endpoint/margin change; still unregistered, no data collected | — |

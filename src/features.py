@@ -22,7 +22,8 @@ EPS = 1e-5
 
 
 def window_features(raw_emg, raw_time, pred_times, window_ms=200, lag_ms=0,
-                    dead_channel=False, dead_config=DEFAULT_CONFIG):
+                    dead_channel=False, dead_config=DEFAULT_CONFIG,
+                    sensor_channels=None):
     """raw_emg (m,7), pred_times (n,) -> features (n,21), valid mask (n,).
 
     Sample index for time t: raw_time starts at 0.001 s with dt=0.001, so
@@ -42,6 +43,15 @@ def window_features(raw_emg, raw_time, pred_times, window_ms=200, lag_ms=0,
     dead_mask is all-False on originally-invalid windows (no full
     window, no meaningful detection). With no dead channel anywhere,
     feats/valid are bit-identical to the default path.
+
+    sensor_channels: the physical sensor set the deployment actually
+    has (e.g. [2, 3, 6] for the 3-sensor model). When given, BOTH
+    detection (including its cross-channel relative-RMS arm) and
+    imputation see only those channels; other channels are never
+    flagged, never imputed from, and never modified. This matters:
+    imputing a dead 3-sensor channel from the other four channels of
+    a 7-channel recording would leak sensors the 3-sensor claim does
+    not have. Default None = all channels present are sensors.
     """
     m, ch = raw_emg.shape
     w = int(window_ms)  # 1 sample per ms at 1000 Hz
@@ -74,16 +84,33 @@ def window_features(raw_emg, raw_time, pred_times, window_ms=200, lag_ms=0,
     if not dead_channel:
         return feats, valid
 
-    dead_mask, _reasons = detect_dead_windows(raw_emg, end_c, w, dead_config)
-    dead_mask = dead_mask & valid[:, None]
-    feats = impute_dead_features(feats, dead_mask, eps=EPS)
+    sensors = list(range(ch)) if sensor_channels is None \
+        else [int(c) for c in sensor_channels]
+    if not sensors or len(set(sensors)) != len(sensors) \
+            or min(sensors) < 0 or max(sensors) >= ch:
+        raise ValueError(f"sensor_channels must be a non-empty subset "
+                         f"of range({ch}), got {sensor_channels}")
+    sub_mask, _reasons = detect_dead_windows(
+        raw_emg[:, sensors], end_c, w, dead_config)
+    dead_mask = np.zeros((len(end_c), ch), dtype=bool)
+    dead_mask[:, sensors] = sub_mask & valid[:, None]
+    if len(sensors) == ch:
+        feats = impute_dead_features(feats, dead_mask, eps=EPS)
+    else:
+        # Impute inside the sensor subset's own feature layout, then
+        # scatter back; non-sensor columns are untouched.
+        cols = [b * ch + c for b in range(3) for c in sensors]
+        feats = feats.copy()
+        feats[:, cols] = impute_dead_features(
+            feats[:, cols], dead_mask[:, sensors], eps=EPS)
     # Nothing live to impute from -> not a usable prediction window.
-    valid = valid & ~dead_mask.all(axis=1)
+    valid = valid & ~dead_mask[:, sensors].all(axis=1)
     return feats, valid, dead_mask
 
 
 def build_dataset(recordings, lag_ms=0, stride_ms=50, window_ms=200,
-                  dead_channel=False, dead_config=DEFAULT_CONFIG):
+                  dead_channel=False, dead_config=DEFAULT_CONFIG,
+                  sensor_channels=None):
     """Window one participant partition. Caller must split participants
     BEFORE calling this (asserted in pipeline). Returns dict of arrays:
     X (n,21), Y (n,18) degrees, subject/adl/phase/time per window,
@@ -101,7 +128,8 @@ def build_dataset(recordings, lag_ms=0, stride_ms=50, window_ms=200,
         if dead_channel:
             X, valid, dead_mask = window_features(
                 r.raw_emg, r.raw_time, t, window_ms, lag_ms,
-                dead_channel=True, dead_config=dead_config)
+                dead_channel=True, dead_config=dead_config,
+                sensor_channels=sensor_channels)
         else:
             X, valid = window_features(r.raw_emg, r.raw_time, t,
                                        window_ms, lag_ms)

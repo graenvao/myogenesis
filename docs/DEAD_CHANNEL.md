@@ -50,7 +50,11 @@ absolute thresholds on different hardware/gain. Nothing is fitted, so
 there is no train/test leakage surface.
 
 Integration (`src/features.py`): `window_features(...,
-dead_channel=True)` returns `(feats, valid, dead_mask)`, sanitises
+dead_channel=True, sensor_channels=[2, 3, 6])` returns
+`(feats, valid, dead_mask)`; with `sensor_channels` given, detection
+(including its cross-channel relative arm) and imputation see only
+those sensors, so a 3-sensor deployment never reads the other four
+channels. It sanitises
 nonfinite raw samples before the cumulative sums (one NaN would
 otherwise poison every later window), imputes flagged channels, and
 marks all-dead windows invalid. `build_dataset(...,
@@ -74,9 +78,9 @@ paired bootstrap 95% CIs in the JSON. Clean anchors reproduce the
 published dev numbers (16.67° / 16.86°, asserted in the script).
 
 **Detection is not exercised by this rerun** — the cache has no raw
-signal, so the mask is the known simulated one. Detection is covered
-by unit tests on synthetic flat/near-zero/NaN/saturated channels, not
-by measured dead-electrode data.
+signal, so the mask is the known simulated one. Automatic detection
+is validated separately, end to end on raw recordings, in the next
+section.
 
 ## Results (LOSO, participant-macro primary MAE°; delta vs clean)
 
@@ -99,41 +103,77 @@ Clean: ridge7 **16.67°**, ridge3 **16.86°**.
 
 Dead channels outside [2, 3, 6] are exact no-ops for this model
 (16.86°, delta 0) and are reported as such in the JSON; the honest
-aggregate is over model-used channels only.
+aggregate is over model-used channels only. Imputation is scoped to
+the sensor set: a dead ridge3 channel is imputed from the other two
+sensors only. **Correction (round 10):** the first run of this table
+imputed ridge3 from the median of all six live channels of the
+7-channel recording -- sensors a 3-sensor deployment does not have.
+Those ridge3 imputed numbers (17.17/17.42/17.38°, mean 17.32°) are
+withdrawn; the table above is the sensor-only rerun. The leak was
+worth ~0.08° on the mean and up to 0.26° on channel 6.
 
 | dead ch (spot) | no imputation | imputed |
 |---|---|---|
-| 2 (digit flexion) | 24.71 (+7.85) | 17.17 (+0.32) |
-| 3 (thumb ext/abd) | 37.22 (+20.36) | 17.42 (+0.56) |
-| 6 (wrist ext radial) | 77.45 (+60.59) | 17.38 (+0.52) |
-| **mean over used channels** | **46.46 (+29.60)** | **17.32 (+0.47)** |
+| 2 (digit flexion) | 24.71 (+7.85) | 17.20 (+0.34) |
+| 3 (thumb ext/abd) | 37.22 (+20.36) | 17.38 (+0.52) |
+| 6 (wrist ext radial) | 77.45 (+60.59) | 17.64 (+0.78) |
+| **mean over used channels** | **46.46 (+29.60)** | **17.40 (+0.55)** |
 
 ## Reading
 
 - Imputation turns a catastrophic failure into a small information
-  loss: worst single channel +0.47° (ridge7) / +0.56° (ridge3),
-  channel-averaged +0.27° / +0.47°, vs +16.03° / +29.60° raw. The
+  loss: worst single channel +0.47° (ridge7) / +0.78° (ridge3),
+  channel-averaged +0.27° / +0.55°, vs +16.03° / +29.60° raw. The
   residual is real: median-of-live tracks overall effort but cannot
   recover the dead spot's muscle-specific signal. (Channel 4 imputed
   lands −0.02° vs clean — noise-level, not a benefit claim.)
 - Median-of-live beats the training-mean imputation measured in
   `SESSION_ROBUSTNESS.md` under the same protocol/cache (ridge7
   +0.01…+1.59° → −0.02…+0.47°; ridge3 +0.35/+0.73/+2.06° →
-  +0.32/+0.56/+0.52°), because it is contemporaneous: it follows the
+  +0.34/+0.52/+0.78°), because it is contemporaneous: it follows the
   participant's current effort instead of a population constant. It
   needs no training statistics, so it also works for a frozen model
   on a new participant with no calibration.
 - ridge3 remains the more fragile model per used channel (each of its
   3 channels is more load-bearing), even after imputation.
 
+## Automatic detection validation (round 10, dev only)
+
+Script: `scripts/dead_detection_validation.py`; full numbers:
+`results/dead_detection_validation.json`. Whole-session failure
+injected into one **raw** channel of real dev recordings (zero /
+flat offset 0.02 / NaN / saturated at rail 1.0; every channel x
+mode), features built with `dead_channel=True` and
+`sensor_channels` scoped to the model (ridge3's detector never sees
+the four non-sensor channels), LOSO ridge trained on cached clean
+features with window alignment asserted. Arms: raw (no handling),
+**auto** (shipped detector's mask), known (oracle mask, same
+sensor-scoped imputation).
+
+| model | clean MAE° | clean FP rate | TPR (all 4 modes) | auto, mean over used ch | known-mask | raw |
+|---|---|---|---|---|---|---|
+| ridge7 | 16.668 | 0.065% of channel-windows | 1.000 | 16.94 (+0.27) | 16.94 (+0.27) | +16.03 (zero) to +90.00 (saturated) |
+| ridge3 | 16.858 | 0.016% | 1.000 | 17.41 (+0.55) | 17.40 (+0.55) | +29.60 (zero) to +134.54 (saturated) |
+
+Reading: automatic detection costs ~0.001° against the oracle mask
+in every mode — the known-mask numbers above are not an oracle
+artifact. False positives on clean recordings are rare and nearly
+free (clean MAE with handling on: 16.668/16.858 vs 16.667/16.857
+anchors). Honest limits: failures are simulated on clean recorded
+signal, so this validates the detector against the failure modes it
+was designed for, not field failures (drift, crackle, mains hum are
+not in this dataset); thresholds were chosen against dev clean
+margins, so the clean FP rate is in-sample for the thresholds.
+
 ## Caveats
 
 - Simulated, feature-level, one channel, whole session, clean
   training, no recalibration. Intermittent dropout, multiple dead
   channels, and dead-during-training are not measured.
-- Detection thresholds are unit-tested heuristics in device units,
-  never validated on a real dead electrode; the saturation arm's
-  default rail (1.0) is a guess to recalibrate per device.
+- Detection thresholds are heuristics in device units, validated
+  end to end only against simulated failures on recorded signal,
+  never on a real dead electrode; the saturation arm's default rail
+  (1.0) is a guess to recalibrate per device.
 - Dev-only and exploratory; no held-out test claim. The flag defaults
   off, so no published number changes; enabling it in a frozen
   pipeline is a protocol change that should be recorded as such.
