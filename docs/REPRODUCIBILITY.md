@@ -159,7 +159,20 @@ python3 scripts/package_release_assets.py   # writes dist/release/ (git-ignored)
 The builder verifies the weights and frozen config against
 `results/SHA256SUMS` before packaging and refuses on any mismatch; it
 also refuses an unignored in-repo output directory, so assets cannot
-be committed by accident. Upload step (manual, not done by the
+be committed by accident. Provenance: it likewise **refuses to build
+from a dirty tracked git tree** (staged, unstaged, deleted or renamed
+tracked files anywhere in the repo), so `MANIFEST.json`'s
+`git_commit` always names the commit containing the packaged inputs —
+commit first, then build; never build pre-commit and commit after.
+Untracked files do not block the build but are recorded in
+`git_untracked_files` (with `git_tracked_dirty: false` and
+`git_provenance: "clean"`). `--allow-dirty` is the explicit escape
+hatch; such a bundle is marked in the manifest
+(`git_tracked_dirty: true`, `git_allow_dirty: true`,
+`git_provenance: "dirty-allowed-by---allow-dirty"`, plus
+`git_tracked_dirty_files`) and must not be published as a clean
+release. Outside a git checkout, provenance is recorded as unknown,
+never clean. Covered by `tests/test_package_release_provenance.py`. Upload step (manual, not done by the
 script): attach both files to a GitHub Release tagged
 `frozen-ridge-v1` and/or deposit them in a DOI-minting archive (e.g.
 Zenodo) referenced from the preregistration registry record; then

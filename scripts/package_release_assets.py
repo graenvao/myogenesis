@@ -34,6 +34,17 @@ never fabricates the vector. Extracting and archiving it before
 preregistration is still an open item (docs/PREREGISTRATION.md 4.1).
 
 Safety properties:
+  * provenance: the build is REFUSED when the tracked git tree is
+    dirty (staged, unstaged, deleted, renamed or unmerged tracked
+    files), so MANIFEST.json's ``git_commit`` always names the commit
+    that contains the packaged inputs -- build only after committing.
+    Untracked files do not block the build but are recorded in
+    ``git_untracked_files``. ``--allow-dirty`` is the explicit escape
+    hatch; a bundle built that way is marked in the manifest
+    (``git_tracked_dirty: true``, ``git_allow_dirty: true``,
+    ``git_provenance: "dirty-allowed-by---allow-dirty"``) and must not
+    be published as a clean release. Outside a git checkout the
+    provenance is recorded as unknown, never as clean;
   * weights + frozen config are verified against results/SHA256SUMS
     before packaging; a mismatch or missing file aborts the build;
   * output inside the repository must be git-ignored (default
@@ -41,8 +52,8 @@ Safety properties:
     in-repo output directory is refused. Nothing is ever staged,
     committed, or force-added by this script;
   * deterministic: sorted entries, mtime/uid/gid zeroed, fixed modes,
-    gzip header mtime 0 and no stored filename. Same inputs (and same
-    git HEAD) produce byte-identical assets.
+    gzip header mtime 0 and no stored filename. Same inputs, same
+    git HEAD and same untracked-file set produce byte-identical assets.
 
 Stdlib only. Uploading the assets is a separate, manual step.
 """
@@ -77,6 +88,55 @@ def _git(root, *args):
     return out.stdout.strip() if out.returncode == 0 else None
 
 
+def _git_provenance(root):
+    """Git provenance of the tree at ``root``.
+
+    Returns a dict with ``git_commit`` (HEAD sha or None),
+    ``git_tracked_dirty`` (True/False, or None when it cannot be
+    determined), ``git_tracked_dirty_files`` and
+    ``git_untracked_files`` (sorted repo-relative paths, or None when
+    unknown). Tracked dirtiness covers the whole repository, not just
+    the packaged payload: a manifest claiming commit X must mean the
+    inputs came from X, so any tracked modification anywhere refuses
+    the build (see build()). Untracked files are allowed but listed;
+    git-ignored files (weights, dist/) never appear.
+    """
+    unknown = {"git_commit": None, "git_tracked_dirty": None,
+               "git_tracked_dirty_files": None,
+               "git_untracked_files": None}
+    top = _git(root, "rev-parse", "--show-toplevel")
+    if not top:
+        return unknown
+    try:
+        proc = subprocess.run(
+            ["git", "-C", top, "status", "--porcelain=v1", "-z",
+             "--untracked-files=all"],
+            capture_output=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return unknown
+    if proc.returncode != 0:
+        return unknown
+    dirty_files, untracked = [], []
+    fields = proc.stdout.decode("utf-8", "surrogateescape").split("\0")
+    i = 0
+    while i < len(fields):
+        entry = fields[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        code, path = entry[:2], entry[3:]
+        if "R" in code or "C" in code:
+            i += 1  # -z rename/copy: next field is the original path
+        if code == "??":
+            untracked.append(path)
+        else:
+            dirty_files.append(path)
+    return {"git_commit": _git(top, "rev-parse", "HEAD"),
+            "git_tracked_dirty": bool(dirty_files),
+            "git_tracked_dirty_files": sorted(dirty_files),
+            "git_untracked_files": sorted(untracked)}
+
+
 def _check_out_dir(root, out_dir):
     """Refuse an in-repo output dir that git would not ignore."""
     root = Path(root).resolve()
@@ -98,13 +158,42 @@ def _check_out_dir(root, out_dir):
     )
 
 
-def build(root=ROOT, out_dir=None, median_pose=None):
-    """Build the assets. Returns dict with paths, hashes, sizes and
-    the median-pose status. Raises SystemExit/ValueError on any
-    verification failure; writes nothing in that case."""
+def build(root=ROOT, out_dir=None, median_pose=None, allow_dirty=False):
+    """Build the assets. Returns dict with paths, hashes, sizes, the
+    median-pose status and the git provenance recorded in the
+    manifest. Raises SystemExit/ValueError on any verification
+    failure; writes nothing in that case.
+
+    A dirty tracked git tree refuses the build (commit first, so the
+    manifest's git_commit contains the packaged inputs) unless
+    ``allow_dirty`` is set, in which case the manifest is clearly
+    marked as a dirty override. Untracked files never block; they are
+    recorded in the manifest.
+    """
     root = Path(root)
     out_dir = Path(out_dir) if out_dir else root / "dist" / "release"
     _check_out_dir(root, out_dir)
+
+    provenance = _git_provenance(root)
+    if provenance["git_tracked_dirty"] and not allow_dirty:
+        listed = "\n".join(
+            f"  {path}" for path in provenance["git_tracked_dirty_files"])
+        raise SystemExit(
+            "refusing to build release assets from a dirty tracked git "
+            "tree: MANIFEST.json would claim git_commit "
+            f"{provenance['git_commit']} for inputs that are not in "
+            "that commit. Commit (or stash) these tracked changes and "
+            f"rebuild:\n{listed}\n"
+            "Untracked files do not block the build. "
+            "--allow-dirty overrides, but marks the bundle as dirty "
+            "in MANIFEST.json; never publish such a bundle as clean.")
+    if provenance["git_tracked_dirty"]:
+        git_provenance = "dirty-allowed-by---allow-dirty"
+    elif provenance["git_tracked_dirty"] is False \
+            and provenance["git_commit"]:
+        git_provenance = "clean"
+    else:
+        git_provenance = "unknown (not a git checkout, or no commit yet)"
 
     entries = load_manifest(root, MANIFEST_REL)
     payload = {}  # archive-relative path -> source Path
@@ -171,15 +260,16 @@ def build(root=ROOT, out_dir=None, median_pose=None):
                      "(docs/PREREGISTRATION.md section 4.1)."),
         }
 
-    head = _git(root, "rev-parse", "HEAD")
-    dirty = _git(root, "status", "--porcelain", "--",
-                 *WEIGHT_RELS, CONFIG_REL, MANIFEST_REL)
     manifest_doc = {
         "asset": ASSET_NAME,
         "contents": "frozen v1 ridge + final GRU weights + frozen config + checksums",
         "final_gru": gru_status,
-        "git_commit": head,
-        "git_payload_dirty": bool(dirty) if dirty is not None else None,
+        "git_commit": provenance["git_commit"],
+        "git_tracked_dirty": provenance["git_tracked_dirty"],
+        "git_tracked_dirty_files": provenance["git_tracked_dirty_files"],
+        "git_untracked_files": provenance["git_untracked_files"],
+        "git_allow_dirty": bool(allow_dirty),
+        "git_provenance": git_provenance,
         "median_pose": median_status,
         "files": {rel: {"sha256": sha256_file(src),
                         "bytes": src.stat().st_size}
@@ -228,7 +318,13 @@ def build(root=ROOT, out_dir=None, median_pose=None):
     return {"asset": str(asset_path), "sidecar": str(sidecar_path),
             "sha256": asset_sha, "bytes": len(asset_bytes),
             "contents": sorted(blobs), "median_pose": median_status,
-            "git_commit": head}
+            "git_commit": provenance["git_commit"],
+            "git_tracked_dirty": provenance["git_tracked_dirty"],
+            "git_tracked_dirty_files":
+                provenance["git_tracked_dirty_files"],
+            "git_untracked_files": provenance["git_untracked_files"],
+            "git_allow_dirty": bool(allow_dirty),
+            "git_provenance": git_provenance}
 
 
 def main(argv=None):
@@ -237,6 +333,15 @@ def main(argv=None):
     ap.add_argument("--out", default=None,
                     help="output directory (default: <root>/dist/release, "
                          "git-ignored)")
+    ap.add_argument("--allow-dirty", action="store_true",
+                    help="build even if the tracked git tree is dirty; "
+                         "the bundle is marked dirty in MANIFEST.json "
+                         "(git_tracked_dirty/git_allow_dirty/"
+                         "git_provenance) and must not be published "
+                         "as a clean release. Default: refuse, so "
+                         "git_commit names the commit containing the "
+                         "packaged inputs. Untracked files never "
+                         "block; they are recorded in the manifest")
     ap.add_argument("--median-pose", default=None,
                     help="path to an extracted median-pose artefact "
                          "(.npz/.json/.npy) to include; default: include "
@@ -244,8 +349,24 @@ def main(argv=None):
                          "record it as absent")
     args = ap.parse_args(argv)
     result = build(root=Path(args.root), out_dir=args.out,
-                   median_pose=args.median_pose)
+                   median_pose=args.median_pose,
+                   allow_dirty=args.allow_dirty)
     print(f"asset:   {result['asset']} ({result['bytes']} bytes)")
+    print(f"git_commit: {result['git_commit']}")
+    print(f"git_provenance: {result['git_provenance']}")
+    if result["git_untracked_files"]:
+        print("untracked files present at build time (recorded in "
+              "MANIFEST.json):")
+        for path in result["git_untracked_files"]:
+            print(f"  {path}")
+    if result["git_tracked_dirty"]:
+        print("WARNING: built from a DIRTY tracked tree via "
+              "--allow-dirty; MANIFEST.json marks this bundle dirty. "
+              "Do not publish it as a clean release; commit and "
+              "rebuild instead.")
+    elif result["git_tracked_dirty"] is None:
+        print("WARNING: git provenance unknown (not a git checkout); "
+              "MANIFEST.json records it as unknown, not clean.")
     print(f"sha256:  {result['sha256']}")
     print(f"sidecar: {result['sidecar']}")
     print(f"median_pose: {result['median_pose']['status']}")

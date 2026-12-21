@@ -54,7 +54,7 @@ def _manifest():
 def test_manifest_covers_expected_and_all_code_and_results():
     entries = _manifest()
     assert sorted(entries) == sorted(verify_mod.EXPECTED_PATHS)
-    assert len(entries) == 49
+    assert len(entries) == 54
     # Every code file and tracked results JSON on disk is covered, so
     # adding one without updating the manifest fails here.
     on_disk = (
@@ -83,7 +83,7 @@ def test_tracked_files_match_manifest_weights_match_if_present():
             assert rel in ok and rel not in skipped
         else:
             assert rel in skipped
-    assert len(ok) + len(skipped) == 49
+    assert len(ok) + len(skipped) == 54
 
 
 def test_verify_cli_default_and_strict_modes():
@@ -239,7 +239,11 @@ def test_package_refuses_tampered_weights_and_unignored_out(tmp_path):
 def test_real_weights_package_if_present(tmp_path):
     if not all((ROOT / rel).is_file() for rel in verify_mod.WEIGHT_PATHS):
         pytest.skip("frozen weights absent on this machine (git-ignored)")
-    result = package_mod.build(root=ROOT, out_dir=tmp_path / "out")
+    # allow_dirty: this test checks bundle contents, not provenance
+    # (tests/test_package_release_provenance.py covers refusal), and
+    # must also pass from a dirty development tree.
+    result = package_mod.build(root=ROOT, out_dir=tmp_path / "out",
+                               allow_dirty=True)
     contents = _tar_contents(result["asset"])
     entries = _manifest()
     for rel in verify_mod.WEIGHT_PATHS + ["results/frozen_config.json"]:
