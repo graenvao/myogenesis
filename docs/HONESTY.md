@@ -14,9 +14,10 @@ below in our own words, plus two dataset-specific traps it could not know
   intent, thoughts, or neural signals, and it only works because muscles
   were already activated to move the hand.
 - **Recorded playback is not real-time hardware.** All results are offline
-  decoding of recordings made in 2019 in someone else's lab. No live
-  sensor, no latency measurement, no closed-loop control has been
-  demonstrated by this project.
+  decoding of recordings made in 2019 in someone else's lab. Latency
+  numbers, where quoted, are an offline compute benchmark on recorded
+  windows; no live sensor and no closed-loop control has been demonstrated
+  by this project.
 - **No prosthetic, clinical, or rehabilitation claims.** Participants were
   22 healthy right-handed adults. Nothing here shows the approach works
   for amputees, stroke patients, or any clinical population, and nothing

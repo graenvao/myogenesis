@@ -200,6 +200,13 @@ def main():
             "mean_over_seeds": M.paired(mean_per, ridge7_per, rng),
         },
         "runtime_s_total": time.time() - t_start,
+        "runtime_note": "runtime_s/runtime_s_total are wall-clock "
+                        "elapsed seconds (time.time()), not compute "
+                        "time; they include any laptop sleep/suspend/"
+                        "pause while the process waited to resume. "
+                        "A seed far slower than the others at similar "
+                        "epoch counts indicates a wall-clock gap, not "
+                        "extra training work.",
         "limits": [
             "dev LOSO only; no test claim (test already spent on v1)",
             "early-stop val participant excluded from fold training "

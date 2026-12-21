@@ -53,10 +53,10 @@
       <div id="loading" class="loading" role="status" aria-live="polite">
         <span id="loadingText">Loading recorded trials</span>
         <span class="loading-line" aria-hidden="true"><span></span></span>
-        <span class="loading-sub">Recorded EMG and joint angles, decoded in your browser. Nothing is uploaded.</span>
+        <span id="loadingSub" class="loading-sub">Recorded EMG and joint angles, decoded in your browser. Nothing is uploaded.</span>
       </div>
       <div id="fallback" class="fallback" hidden>
-        <p class="fallback-title">The interactive demo could not start in this browser.</p>
+        <p class="fallback-title" id="fallbackTitle">The interactive demo could not start in this browser.</p>
         <p class="fallback-body" id="fallbackReason">WebGL or the recorded data failed to load, so here is the
         corrected launch video instead (recorded dev-participant EMG playback,
         not the held-out test set).</p>

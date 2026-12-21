@@ -3,7 +3,8 @@
 Where the decoder works, where it does not, and what the failures mean.
 Every number is taken from the existing result files
 (`results/test_results.json`, `results/dev_results.json`,
-`results/v2_dev_results.json`, `results/v2_3ch_clean_results.json`); no
+`results/v2_7ch_multiseed_results.json`,
+`results/v2_3ch_clean_results.json`); no
 new evaluation was run for this document, and the held-out test set was
 not touched again. Primary metric: MAE (deg) over 8 non-thumb MCP/PIP
 flexion angles, macro-averaged over participants.
@@ -41,8 +42,8 @@ fixed pose," not from the average.
 Failure mode 2 — **the 7→3 cost is small but consistent, not zero.**
 +0.26° mean, non-negative in 4/5 (S15 is a −0.0002° tie), largest +0.62°
 (S20). Development LOSO shows the same sign (+0.19°, 3 ch better for only
-3/17), and the clean GRU comparison agrees (+0.23°, 3 ch better for
-4/17). Three protocols, same direction: three channels lose a little.
+3/17), and the seed-matched clean GRU comparison agrees (+0.21°, 3 ch
+better for 4/17). Three protocols, same direction: three channels lose a little.
 None of this is evidence of equivalence, and with n = 5 no p < 0.05 is
 attainable.
 
@@ -113,16 +114,20 @@ for the population, miscalibrated for individuals.
 
 ## Development per-joint pattern (v2 GRU, LOSO, primary 8)
 
-| Joint | GRU 7 ch MAE | GRU 7 ch R² | Clean GRU 3 ch MAE (seed 0) | Clean GRU 3 ch R² (seed 0) |
+Per-joint values are means over the 3 seeds in
+`results/v2_7ch_multiseed_results.json` and
+`results/v2_3ch_clean_results.json` (not single-seed values).
+
+| Joint | GRU 7 ch MAE | GRU 7 ch R² | Clean GRU 3 ch MAE | Clean GRU 3 ch R² |
 |---|---|---|---|---|
-| MCP2_F | 13.98 | −0.014 | 14.26 | −0.050 |
-| PIP2_F | 16.42 | −0.037 | 16.21 | 0.008 |
-| MCP3_F | 16.30 | 0.102 | 16.73 | 0.054 |
-| PIP3_F | 13.42 | 0.134 | 13.44 | 0.127 |
-| MCP4_F | 15.30 | 0.200 | 15.59 | 0.183 |
-| PIP4_F | 15.50 | 0.192 | 16.08 | 0.149 |
-| MCP5_F | 16.57 | 0.221 | 16.72 | 0.233 |
-| PIP5_F | 16.39 | 0.158 | 17.14 | 0.103 |
+| MCP2_F | 14.00 | −0.022 | 14.28 | −0.055 |
+| PIP2_F | 16.45 | −0.039 | 16.13 | 0.019 |
+| MCP3_F | 16.36 | 0.088 | 16.64 | 0.064 |
+| PIP3_F | 13.46 | 0.124 | 13.41 | 0.135 |
+| MCP4_F | 15.32 | 0.201 | 15.51 | 0.190 |
+| PIP4_F | 15.55 | 0.184 | 16.07 | 0.152 |
+| MCP5_F | 16.54 | 0.226 | 16.69 | 0.234 |
+| PIP5_F | 16.34 | 0.157 | 17.03 | 0.120 |
 
 The GRU improves MAE everywhere against ridge and lifts most primary
 joints to positive R², but **index finger (MCP2_F/PIP2_F) R² remains
@@ -165,7 +170,9 @@ rather than the silhouette.
 - A larger held-out participant set (the test n = 5 caps every claim).
 - Verified angle-column labels (descriptor Table 2) for thumb/abduction
   rows.
-- Multi-seed 7-channel GRU to complete the seed-variance picture.
+- More seeds for both GRU configurations (3 seeds each is a coarse
+  seed-variance estimate), and a GRU double holdout (unseen participant ×
+  unseen activity), which currently exists for ridge/median only.
 - New-session / re-donning data, novel grasps, or per-user calibration —
   each a different, explicitly-labelled benchmark, not a silent upgrade
   of this one.

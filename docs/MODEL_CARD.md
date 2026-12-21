@@ -30,9 +30,11 @@ real-time system.
 - **No prosthetic, clinical, rehabilitation, or diagnostic use.** Training
   participants were 22 healthy right-handed adults. There is no evidence
   for amputees, stroke patients, or any clinical population.
-- **No real-time or closed-loop control claims.** No live sensor, latency,
-  or closed-loop measurement exists in this project. Offline error against
-  zero-phase-filtered targets is an upper bound on real-time performance.
+- **No real-time or closed-loop control claims.** No live sensor or
+  closed-loop measurement exists in this project; the latency figures in
+  `results/latency_results.json` are an offline compute benchmark on
+  recorded windows only. Offline error against zero-phase-filtered targets
+  is optimistic relative to a causal real-time system.
 - **No intent/thought decoding.** The models map muscle electrical activity
   to joint angles; they do not read neural signals or intent.
 - **No calibration-free or generalisation claims** beyond the tested

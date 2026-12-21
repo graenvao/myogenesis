@@ -91,7 +91,7 @@ Source files for every number above: `results/dev_results.json`,
 (`tests/test_docs_consistency.py`) checks that the headline numbers in
 this README and the docs still match those files.
 
-### Generalisation, latency, error structure (2026-12-20)
+### Generalisation, latency, error structure
 
 - **Unseen activities (participants seen on other activities):**
   leave-activity-group-out GRU 7ch **16.52 ± 0.12°** (3 seeds) and clean
@@ -103,14 +103,26 @@ this README and the docs still match those files.
   generalisation to new activities is real but partial; held-out groups
   still share grasp primitives with training activities.
   Source: `results/unseen_activity_results.json`.
-- **Latency:** end-to-end raw window → 8 angles, GRU 7ch 7.61 ms CPU /
-  5.46 ms RTX 4050; ridge 7ch 0.115 ms CPU. Compute fits the 50 ms stride,
-  but algorithmic latency dominates: 200 ms window + 100 ms lag.
-  Source: `results/latency_results.json`.
+- **Latency (offline compute benchmark only):** end-to-end raw window →
+  8 angles, GRU 7ch 7.61 ms CPU / 5.46 ms RTX 4050; ridge 7ch 0.115 ms
+  CPU, measured on recorded windows on one laptop (GRU weights random-init,
+  timing only; no sensor acquisition, OS scheduling, or rendering). That
+  compute fits the 50 ms stride does **not** make this a real-time system:
+  algorithmic latency dominates (200 ms window + 100 ms lag) and no live
+  sensor or closed loop has been run. Source:
+  `results/latency_results.json`.
 - **Error structure:** GRU 3ch seed-ensemble 15.60° dev LOSO; index finger
-  R² ≈ 0 / negative even for GRU 7ch; predictions compressed (SD ratio
+  R² ≈ 0 / negative even for GRU 7ch raw; predictions compressed (SD ratio
   0.59–0.74); only 26% of windows under 10° mean error.
   Source: `results/error_analysis.json`, `docs/ERROR_ANALYSIS.md`.
+- **Index-joint follow-up (exploratory, dev LOSO only):** root cause is
+  prediction jitter (~3× the true per-step movement). A 7ch+3ch ensemble
+  with causal EMA smoothing (α=0.3, ~117 ms added lag) reaches 14.63° dev
+  LOSO with index MCP/PIP R² +0.083/+0.082, better in 17/17 participants.
+  This pipeline was designed on dev data, is not a 3-sensor result, and
+  has **not** been evaluated on held-out participants; it is not a headline
+  claim. Source: `results/index_joint_experiment.json`,
+  `docs/INDEX_JOINT.md`.
 - **Seed variance:** both v2 configurations now run 3 seeds; seed SD is
   small (0.07° at 7ch, 0.05° at 3ch) but estimated from only 3 seeds, so
   it is itself noisy.
@@ -122,8 +134,10 @@ this README and the docs still match those files.
   or neural signals; it works only because muscles were already activated
   to move the hand.
 - **Recorded playback is not real-time hardware.** All results are offline
-  decoding of recordings made in 2019 in someone else's lab. No live
-  sensor, latency measurement, or closed-loop control is claimed.
+  decoding of recordings made in 2019 in someone else's lab. The only
+  latency numbers are an offline compute benchmark on recorded windows;
+  no live sensor or closed-loop control has been demonstrated or is
+  claimed.
 - **No prosthetic, clinical, or rehabilitation claims.** Participants were
   22 healthy right-handed adults. Nothing here shows this works for
   amputees, stroke patients, or any clinical population, and nothing here
@@ -138,8 +152,9 @@ this README and the docs still match those files.
   task set; novel grasps, new sessions, and electrode re-donning are
   untested. One trial per activity per participant, fixed order.
 - **Targets contain future information.** Ground-truth angles were two-way
-  (zero-phase) filtered upstream, so offline error is an upper bound on
-  real-time performance, not a demonstration of it. The dataset's processed
+  (zero-phase) filtered upstream, so offline error is optimistic relative
+  to a causal real-time system, not a demonstration of real-time
+  performance. The dataset's processed
   EMG envelope is normalised by each subject's maximum across MVCs *and*
   all activities and smoothed non-causally, so it is **not used**; the
   decoder uses raw EMG only, with scaling fit on training participants.

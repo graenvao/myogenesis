@@ -188,8 +188,9 @@ Raw structure fields: `Subject`, `ADL`, `Time`, `Raw EMG data` (7 columns).
    order/fatigue/learning effects are confounded with ADL identity.
 5. **Non-causal preprocessing** (two-way kinematic filter; EMG envelope
    smoothing) and **whole-session normalisation** — see above and
-   `docs/HONESTY.md`. Offline playback accuracy is an upper bound on, not
-   a demonstration of, real-time performance.
+   `docs/HONESTY.md`. Offline playback accuracy is optimistic relative
+   to a causal real-time system, not a demonstration of real-time
+   performance.
 6. Videos of only ADL 4 and ADL 19 are included (privacy); do not imply
    video ground truth for other ADLs.
 

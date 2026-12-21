@@ -589,10 +589,17 @@
     }
   },
   "runtime_s_total": 143482.17332673073,
+  "runtime_interpretation": {
+    "definition": "runtime_s and runtime_s_total are wall-clock elapsed seconds from time.time() in scripts/train_v2_7ch_multiseed_loso.py, not GPU/CPU compute time. They include any laptop sleep/suspend, pause, or offline period while the process was waiting to resume.",
+    "seed0_anomaly": "Seed 0 runtime_s=142203.79 s (39.50 h) is ~222x seeds 1/2 (640.03 s and 637.99 s) and must not be quoted as training compute time. Seed 0 ran fewer total fold epochs (241 vs 261/258), so extra work does not explain it; epoch-adjusted compute expected from seeds 1/2 is ~593 s. The excess (~141565 s, ~39.3 h) is consistent with the laptop sleeping/being offline during 2026-12-20 to 2026-12-21 and the process resuming afterwards; no lane log with sleep/resume timestamps was retained in this repository, so the exact suspend interval is not directly documented here.",
+    "runtime_s_total_anomaly": "runtime_s_total=143482.17 s inherits the seed-0 wall-clock inflation and is not total compute time. Seeds 1+2 wall-clock sum to 1278.02 s; adding epoch-adjusted seed-0 compute (~593 s) gives ~1871 s (~31 min) estimated compute for all 3 seeds, labelled as an estimate, not a measured runtime.",
+    "mae_note": "No evidence the wall-clock gap affected the reported MAE: seed 0 rerun macro MAE 15.485038 deg matches the earlier identical-protocol seed-0 result 15.485043 deg to ~5e-6 deg. The original runtime numbers are preserved unchanged for audit; this note annotates their interpretation only."
+  },
   "limits": [
     "dev LOSO only; no test claim (test already spent on v1)",
     "early-stop val participant excluded from fold training (15 train participants per fold, as in clean 3ch)",
     "covariance trace-normalised upper triangle, not full Riemannian tangent-space mapping",
-    "3 seeds quantify seed variance coarsely; std over 3 seeds is itself noisy"
+    "3 seeds quantify seed variance coarsely; std over 3 seeds is itself noisy",
+    "runtime_s/runtime_s_total are wall-clock, not compute: seed 0 (142203.79 s) and the total (143482.17 s) include a ~39.3 h laptop sleep/offline gap and must not be quoted as training time; see runtime_interpretation"
   ]
 }

@@ -28,8 +28,9 @@
   for decoding. Primary decoder uses **raw EMG only**, causal trailing
   windows, feature normalisation fit on training participants only.
 - Ground-truth angles were two-way (zero-phase) filtered upstream, so
-  targets contain future information; offline error is an upper bound on
-  real-time performance, not a demonstration of it.
+  targets contain future information; offline error is optimistic
+  relative to a causal real-time system, not a demonstration of real-time
+  performance.
 - Same 26 ADLs in train/test: interpolation inside a fixed task set,
   novel grasps untested. Single trial per ADL, fixed order.
 

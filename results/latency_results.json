@@ -4,7 +4,7 @@
     "window_ms": 200,
     "lag_ms": 100,
     "stride_ms": 50,
-    "note": "prediction at time t uses EMG from [t-300ms, t-100ms]; compute must fit the 50 ms stride to sustain 20 Hz, and total effective delay is ~100 ms + compute even if compute is instant. Ground truth was zero-phase filtered upstream, so offline MAE bounds real-time MAE."
+    "note": "prediction at time t uses EMG from [t-300ms, t-100ms]; compute must fit the 50 ms stride to sustain 20 Hz, and total effective delay is ~100 ms + compute even if compute is instant. Ground truth was zero-phase filtered upstream, so offline MAE is optimistic relative to a causal real-time system and does not demonstrate real-time MAE."
   },
   "hardware": {
     "platform": "Windows-10-10.0.26300-SP0",

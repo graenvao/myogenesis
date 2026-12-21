@@ -4,7 +4,10 @@
    primary 8 joints only, composited over ridge-7 for thumb/wrist/palm
    and labelled as such). See README.md. Falls back to a clearly
    labelled synthetic placeholder so the UI works standalone, and to
-   the launch video if WebGL itself is unavailable. */
+   the launch video if WebGL itself is unavailable. Boot is staged and
+   reversible: a slow connection shows progress (and, past a generous
+   deadline, the video) without killing the load — when the data or
+   graphics arrive, the interactive demo replaces the fallback. */
 
 const $ = (id) => document.getElementById(id);
 const DEG = Math.PI / 180;
@@ -24,6 +27,192 @@ const PRIMARY_COLS = [3, 4, 6, 7, 9, 10, 12, 13];
 const PRIMARY_NAMES = ["index MCP", "index PIP", "middle MCP", "middle PIP",
   "ring MCP", "ring PIP", "pinky MCP", "pinky PIP"];
 const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------------- boot reliability ----------------
+   QA overrides (clamped): ?bootDeadlineMs=2500&fetchIdleMs=5000
+   &contextRestoreMs=2500 — used by the headless reliability checks. */
+const bootParams = new URLSearchParams(location.search);
+const clampParam = (name, fallback, lo, hi) => {
+  const v = parseInt(bootParams.get(name) || "", 10);
+  return Number.isFinite(v) ? clamp(v, lo, hi) : fallback;
+};
+/* Soft deadline: past this the fallback video appears, but boot keeps
+   running and hideFallback() swaps the demo back in when it is ready.
+   55 s, not 12: demo.json is ~840 KB, which a slow link legitimately
+   needs longer than 12 s for. */
+const BOOT_DEADLINE_MS = clampParam("bootDeadlineMs", 55000, 2000, 90000);
+const FETCH_IDLE_MS = clampParam("fetchIdleMs", 20000, 1000, 60000);
+const CONTEXT_RESTORE_MS = clampParam("contextRestoreMs", 8000, 1000, 30000);
+let bootReady = false;        // true once the interactive demo is live
+let bootInProgress = false;
+let fallbackVisible = false;
+let fallbackKind = null;      // "pending" | "fatal" | "context"
+let savedSourceLabel = null;
+let retryHandler = () => location.reload();
+let retryWired = false;
+let loadingStage = "";
+function setLoadingStage(text, sub) {
+  loadingStage = text;
+  const el = $("loadingText");
+  if (el && el.textContent !== text) el.textContent = text;
+  if (sub !== undefined) {
+    const subEl = $("loadingSub");
+    if (subEl && subEl.textContent !== sub) subEl.textContent = sub;
+  }
+}
+function ensureRetryWired() {
+  if (retryWired) return;
+  const retry = $("fallbackRetry");
+  if (!retry) return;
+  retryWired = true;
+  retry.addEventListener("click", () => retryHandler());
+}
+/* Show the fallback video. Never terminal: boot, a context restore, or
+   the retry button can hide it again via hideFallback(). */
+function showFallback(reason, kind) {
+  kind = kind || "fatal";
+  ensureRetryWired();
+  if (!fallbackVisible) {
+    const label = $("sourceLabel");
+    if (label) savedSourceLabel = {
+      text: label.textContent, title: label.title,
+      synthetic: label.classList.contains("is-synthetic"),
+    };
+  }
+  fallbackVisible = true;
+  fallbackKind = kind;
+  document.body.classList.remove("is-loading");
+  document.body.classList.add("is-fallback");
+  const loading = $("loading");
+  if (loading) loading.hidden = true;
+  const fb = $("fallback");
+  if (fb) fb.hidden = false;
+  const gl = $("gl");
+  if (gl) gl.style.display = "none";
+  const title = $("fallbackTitle");
+  if (title) title.textContent = kind === "pending"
+    ? "Still loading the interactive demo…"
+    : "The interactive demo could not start in this browser.";
+  const reasonEl = $("fallbackReason");
+  if (reasonEl && reason) reasonEl.textContent = kind === "pending"
+    ? `Still loading (${reason}). Here is the corrected launch video ` +
+      "meanwhile — the interactive demo will replace it automatically " +
+      "when it is ready, no need to reload."
+    : `The interactive demo could not start (${reason}). Here is the corrected ` +
+      "launch video instead (recorded dev-participant EMG playback, not the held-out test set).";
+  const label = $("sourceLabel");
+  if (label) {
+    label.textContent = kind === "pending"
+      ? "Still loading — fallback video meanwhile"
+      : "Interactive demo unavailable — fallback video";
+    label.classList.add("is-synthetic");
+  }
+  if (window.console) console.warn("MyoGenesis fallback:", reason);
+}
+function hideFallback() {
+  if (!fallbackVisible) return;
+  fallbackVisible = false;
+  fallbackKind = null;
+  document.body.classList.remove("is-fallback");
+  document.body.classList.toggle("is-loading", !bootReady);
+  const fb = $("fallback");
+  if (fb) fb.hidden = true;
+  const gl = $("gl");
+  if (gl) gl.style.display = "";
+  const loading = $("loading");
+  if (loading) loading.hidden = bootReady;
+  const label = $("sourceLabel");
+  if (label && savedSourceLabel) {
+    label.textContent = savedSourceLabel.text;
+    label.title = savedSourceLabel.title;
+    label.classList.toggle("is-synthetic", savedSourceLabel.synthetic);
+  }
+  savedSourceLabel = null;
+  if (bootReady && typeof resizeGL === "function") { resizeGL(); renderFrame(); }
+}
+/* Narrow error handling: only an uncaught error from our own scripts,
+   before boot completes, may raise the (reversible) fallback. Errors
+   from extensions, embeds or other page scripts, and anything after
+   boot, are logged and ignored — boot's own try/catch and the soft
+   deadline cover real failures. */
+const OWN_SCRIPT = /(^|\/)(app\.js|three\.min\.js)(\?|#|$)/;
+window.addEventListener("error", (e) => {
+  if (bootReady || fallbackVisible) return;
+  if (!OWN_SCRIPT.test(e.filename || "")) {
+    if (window.console) console.warn("MyoGenesis: ignoring unrelated error", e.message);
+    return;
+  }
+  showFallback(e.message || "script error");
+});
+window.addEventListener("unhandledrejection", (e) => {
+  if (bootReady || fallbackVisible) return;
+  const stack = (e.reason && e.reason.stack) || "";
+  if (!OWN_SCRIPT.test(stack)) return;
+  showFallback((e.reason && e.reason.message) || "unhandled rejection");
+});
+/* Fetch JSON with an AbortController: abort when no bytes arrive for
+   idleMs (a stalled connection) or totalMs overall (a trickle that
+   would never finish), never merely for being slow while progressing.
+   onProgress(received, total) fires per chunk for staged loading. */
+async function fetchJson(url, { idleMs, totalMs, onProgress, label }) {
+  const controller = new AbortController();
+  let abortReason = "";
+  const abort = (why) => { abortReason = why; controller.abort(); };
+  const totalTimer = setTimeout(
+    () => abort(`no complete response within ${Math.round(totalMs / 1000)} s`), totalMs);
+  let idleTimer = setTimeout(
+    () => abort(`connection stalled for ${Math.round(idleMs / 1000)} s`), idleMs);
+  const pokeIdle = () => {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(
+      () => abort(`connection stalled for ${Math.round(idleMs / 1000)} s`), idleMs);
+  };
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) {
+      const err = new Error(`${label} HTTP ${res.status}`);
+      err.httpStatus = res.status;
+      throw err;
+    }
+    pokeIdle();
+    let text;
+    if (res.body && typeof res.body.getReader === "function") {
+      const total = parseInt(res.headers.get("content-length") || "", 10) || 0;
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let received = 0;
+      text = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        pokeIdle();
+        received += value.byteLength;
+        text += decoder.decode(value, { stream: true });
+        if (onProgress) onProgress(received, total);
+      }
+      text += decoder.decode();
+    } else {
+      text = await res.text();
+    }
+    try {
+      return JSON.parse(text);
+    } catch (parseErr) {
+      const err = new Error(`${label} was not valid JSON`);
+      err.parseError = true;
+      throw err;
+    }
+  } catch (err) {
+    if (controller.signal.aborted) {
+      const timeout = new Error(`${label} timed out (${abortReason || "aborted"})`);
+      timeout.timedOut = true;
+      throw timeout;
+    }
+    throw err;
+  } finally {
+    clearTimeout(totalTimer);
+    clearTimeout(idleTimer);
+  }
+}
 
 /* ---------------- synthetic placeholder ---------------- */
 function mulberry32(seed) {
@@ -157,13 +346,39 @@ function normaliseData(raw) {
   return trials.length ? { trials } : null;
 }
 async function loadData() {
-  for (const url of ["data/demo.json", "../data/demo.json"]) {
+  const urls = ["data/demo.json", "../data/demo.json"];
+  let sawTransientFailure = false;
+  // Two paths, then one retry of the primary if the failure looked
+  // transient (stall, timeout, network) rather than a definitive 404
+  // or bad payload. Boot's soft deadline may show the fallback video
+  // while this continues; success still swaps the demo back in.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (attempt === 2 && !sawTransientFailure) break;
+    if (attempt === 2) await new Promise((r) => setTimeout(r, 800));
+    const url = urls[attempt === 2 ? 0 : attempt];
+    setLoadingStage(
+      attempt === 0 ? "Loading recorded trials" : "Retrying recorded trials…",
+      "Recorded EMG and joint angles, decoded in your browser. Nothing is uploaded.");
+    let lastPct = -1;
     try {
-      const res = await fetch(url);
-      if (!res.ok) continue;
-      const data = normaliseData(await res.json());
+      const raw = await fetchJson(url, {
+        idleMs: FETCH_IDLE_MS, totalMs: 90000, label: "recorded data",
+        onProgress: (received, total) => {
+          if (!total) return;
+          const pct = Math.floor((received / total) * 100);
+          if (pct < lastPct + 10 && pct < 100) return;
+          lastPct = pct;
+          setLoadingStage(`Loading recorded trials — ${pct}%`);
+        },
+      });
+      const data = normaliseData(raw);
       if (data) return { data, source: url };
-    } catch (e) { /* file:// or absent — fall through */ }
+      if (window.console) console.warn("MyoGenesis: unusable data at", url);
+    } catch (e) {
+      if (window.console) console.warn("MyoGenesis: data load failed", url, e.message);
+      if (e.timedOut || (!e.httpStatus && !e.parseError)) sawTransientFailure = true;
+      /* file://, absent or stalled — try the next path / retry */
+    }
   }
   return { data: normaliseData(syntheticData()), source: null };
 }
@@ -322,9 +537,12 @@ const gru = { byId: null, promise: null, failed: false };
 function loadGru() {
   if (gru.byId) return Promise.resolve(gru.byId);
   if (gru.promise) return gru.promise;
-  gru.promise = fetch("data/v2-gru7.json")
-    .then((res) => { if (!res.ok) throw new Error("v2 data " + res.status); return res.json(); })
+  gru.failed = false;
+  gru.promise = fetchJson("data/v2-gru7.json", {
+      idleMs: Math.min(FETCH_IDLE_MS, 15000), totalMs: 45000, label: "v2 GRU data",
+    })
     .then((raw) => {
+      if (!raw || !Array.isArray(raw.trials)) throw new Error("v2 data malformed");
       gru.byId = {};
       for (const t of raw.trials) gru.byId[t.id] = t.angles_primary8;
       return gru.byId;
@@ -333,12 +551,137 @@ function loadGru() {
   return gru.promise;
 }
 let renderer, scene, camera, handMeasured, handPredicted, handGhost;
+let contextLost = false;
+let contextWatchdog = 0;
+let contextRebuilds = 0;
+let rendererInfo = null;
 
-function initGL() {
+/* Renderer retry ladder. No throwaway probe context: creating the real
+   renderer is the test, so no context is wasted (browsers cap live
+   WebGL contexts, and a probe on its own canvas can evict or mask the
+   real one). Each rung relaxes a requirement that makes some drivers
+   refuse a context — notably failIfMajorPerformanceCaveat stays false
+   so software rendering (SwiftShader/llvmpipe) is accepted rather than
+   rejected — and degrades pixel ratio instead of failing outright. */
+function createRenderer() {
+  const narrow = window.innerWidth < 700;
+  const rungs = [
+    { antialias: true, alpha: true, powerPreference: "high-performance",
+      pixelRatio: Math.min(window.devicePixelRatio || 1, narrow ? 1.5 : 2) },
+    { antialias: false, alpha: true, powerPreference: "default",
+      pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5) },
+    { antialias: false, alpha: false, powerPreference: "low-power",
+      stencil: false, pixelRatio: 1 },
+  ];
+  let lastError = null;
+  for (let i = 0; i < rungs.length; i++) {
+    const rung = rungs[i];
+    try {
+      const candidate = new THREE.WebGLRenderer({
+        antialias: rung.antialias, alpha: rung.alpha,
+        powerPreference: rung.powerPreference,
+        stencil: rung.stencil !== false,
+        failIfMajorPerformanceCaveat: false,
+      });
+      const gl = candidate.getContext();
+      if (!gl || gl.isContextLost()) throw new Error("WebGL context lost on creation");
+      let pixelRatio = rung.pixelRatio;
+      let rendererName = "";
+      try {
+        const ext = gl.getExtension("WEBGL_debug_renderer_info");
+        if (ext) rendererName = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "");
+      } catch (e) { /* name is diagnostic only */ }
+      const software = /swiftshader|llvmpipe|software|angle \(google/i.test(rendererName);
+      if (software) pixelRatio = Math.min(pixelRatio, 1);
+      if (!rung.alpha) candidate.setClearColor(0x0a0a0b, 1);
+      candidate.setPixelRatio(pixelRatio);
+      rendererInfo = { rung: i + 1, antialias: rung.antialias, alpha: rung.alpha,
+        pixelRatio, software, rendererName };
+      return candidate;
+    } catch (err) {
+      lastError = err;
+      if (window.console)
+        console.warn(`MyoGenesis: renderer rung ${i + 1} failed`, err && err.message);
+    }
+  }
+  throw new Error("WebGL unavailable" +
+    (lastError && lastError.message ? ` (${lastError.message})` : ""));
+}
+function attachRenderer() {
   const el = $("gl");
-  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 700 ? 1.5 : 2));
+  const next = createRenderer();
+  if (renderer) {
+    const oldCanvas = renderer.domElement;
+    try { renderer.dispose(); } catch (e) { /* already gone */ }
+    try {
+      const ext = oldCanvas.getContext("webgl2") || oldCanvas.getContext("webgl");
+      const lose = ext && ext.getExtension("WEBGL_lose_context");
+      if (lose) lose.loseContext();
+    } catch (e) { /* freeing the old context is best-effort */ }
+    if (oldCanvas.parentNode) oldCanvas.parentNode.removeChild(oldCanvas);
+  }
+  renderer = next;
+  contextLost = false;
   el.appendChild(renderer.domElement);
+  renderer.domElement.addEventListener("webglcontextlost", onContextLost);
+  renderer.domElement.addEventListener("webglcontextrestored", onContextRestored);
+  renderer.domElement.addEventListener("webglcontextcreationerror", (e) => {
+    if (window.console) console.warn("MyoGenesis: context creation error", e.statusMessage);
+  });
+}
+/* Context loss is transient, not fatal: preventDefault lets the
+   browser restore the same context (Three re-initialises on restore),
+   rendering pauses meanwhile, and if restore does not arrive in time
+   a fresh renderer/canvas is built under the existing scene. Only a
+   failed rebuild raises the fallback — which stays reversible. */
+function onContextLost(e) {
+  if (!renderer || e.target !== renderer.domElement) return;
+  e.preventDefault();
+  contextLost = true;
+  if (window.console) console.warn("MyoGenesis: WebGL context lost, awaiting restore");
+  if (!fallbackVisible) {
+    setLoadingStage("Graphics context lost — restoring…",
+      "The browser reclaimed the GPU context. Playback resumes automatically.");
+    const loading = $("loading");
+    if (loading) loading.hidden = false;
+  }
+  clearTimeout(contextWatchdog);
+  contextWatchdog = setTimeout(rebuildRenderer, CONTEXT_RESTORE_MS);
+}
+function onContextRestored(e) {
+  if (!renderer || e.target !== renderer.domElement) return;
+  clearTimeout(contextWatchdog);
+  contextLost = false;
+  const loading = $("loading");
+  if (loading && bootReady) loading.hidden = true;
+  if (fallbackVisible && fallbackKind === "context") hideFallback();
+  resizeGL();
+  renderFrame();
+  announce("Graphics restored.");
+}
+function rebuildRenderer() {
+  if (!contextLost) return;
+  if (contextRebuilds >= 4) {
+    showFallback("WebGL context kept being lost", "context");
+    return;
+  }
+  contextRebuilds++;
+  try {
+    attachRenderer();
+  } catch (err) {
+    showFallback(err && err.message ? err.message : "WebGL unavailable", "context");
+    return;
+  }
+  const loading = $("loading");
+  if (loading && bootReady) loading.hidden = true;
+  if (fallbackVisible && fallbackKind === "context") hideFallback();
+  resizeGL();
+  renderFrame();
+  announce("Graphics restored.");
+}
+function initGL() {
+  attachRenderer();
+  if (scene) { resizeGL(); return; }
   scene = new THREE.Scene();
   camera = new THREE.PerspectiveCamera(34, 2, 0.1, 60);
   camera.position.set(0, 0.45, 12.3);
@@ -392,6 +735,7 @@ function initGL() {
   resizeGL();
 }
 function resizeGL() {
+  if (!renderer || !camera || !handMeasured || !handPredicted) return;
   const el = $("gl");
   const w = el.clientWidth, h = el.clientHeight;
   if (!w || !h) return;
@@ -490,7 +834,7 @@ function predictedRow(trial, pos) {
 
 function renderFrame() {
   const t = state.trial;
-  if (!t) return;
+  if (!t || !renderer || contextLost) return;
   const measured = interpRow(t.angles_measured, state.pos);
   const predicted = predictedRow(t, state.pos);
   const mF = angleRowToFingers(measured, t.joint_names);
@@ -550,7 +894,7 @@ function setText(id, text) {
 const ledgerRows = [];
 function buildJointLedger() {
   const body = $("jointLedgerBody");
-  if (!body) return;
+  if (!body || ledgerRows.length) return;
   PRIMARY_NAMES.forEach((name) => {
     const tr = document.createElement("tr");
     tr.innerHTML = `<td class="joint-name">${name}</td><td class="m">—</td>` +
@@ -797,8 +1141,10 @@ function refreshModelUI() {
   $("maeRidge7").parentElement.classList.toggle("is-current", state.model === "ridge7");
   $("maeGru7").parentElement.classList.toggle("is-current", state.model === "gru7");
 }
+let modelRequestSeq = 0;
 async function setModel(model) {
   if (!MODELS[model]) return;
+  const seq = ++modelRequestSeq;
   if (model === "gru7" && !gru.byId) {
     const btn = $("btnGru7");
     btn.classList.add("is-loading-model");
@@ -806,10 +1152,16 @@ async function setModel(model) {
     try {
       await loadGru();
       if (state.trial) setTrialKeepPos(state.trial);
+      // The user picked another model while GRU loaded: fill in its
+      // readouts, but do not yank the selection away from them.
+      if (seq !== modelRequestSeq) { refreshModelUI(); renderFrame(); return; }
     } catch (e) {
-      btn.textContent = "GRU v2 · unavailable";
-      $("modelNote").textContent =
-        "The v2 GRU predictions (data/v2-gru7.json) could not be loaded, so ridge stays selected.";
+      if (seq === modelRequestSeq) {
+        btn.textContent = "GRU v2 · unavailable";
+        $("modelNote").textContent =
+          "The v2 GRU predictions (data/v2-gru7.json) could not be loaded, so ridge stays selected. " +
+          "Select GRU again to retry.";
+      }
       return;
     } finally {
       btn.classList.remove("is-loading-model");
@@ -853,7 +1205,10 @@ function seekTo(pos) {
   state.endHoldUntil = 0;
   renderFrame();
 }
+let controlsWired = false;
 function wireControls() {
+  if (controlsWired) return;
+  controlsWired = true;
   $("playBtn").addEventListener("click", () => setPlaying(!state.playing));
   const scrub = $("scrub");
   scrub.addEventListener("pointerdown", () => { state.scrubbing = true; });
@@ -891,8 +1246,7 @@ function wireControls() {
     seekTo(clamp((e.clientX - rect.left - 4) / Math.max(1, rect.width - 8), 0, 1) *
       (state.trial.frames - 1));
   });
-  const retry = $("fallbackRetry");
-  if (retry) retry.addEventListener("click", () => location.reload());
+  ensureRetryWired();
   window.addEventListener("keydown", (e) => {
     const tag = document.activeElement && document.activeElement.tagName;
     if (/SELECT|TEXTAREA/.test(tag)) return;
@@ -939,125 +1293,23 @@ function wireControls() {
   applyMotion();
 }
 
-/* ---------------- boot ---------------- */
-let bootReady = false;
-function showFallback(reason, force) {
-  if (bootReady && !force) return;
-  bootReady = false;
-  document.body.classList.remove("is-loading");
-  document.body.classList.add("is-fallback");
-  const loading = $("loading");
-  if (loading) loading.hidden = true;
-  const fb = $("fallback");
-  if (fb) fb.hidden = false;
-  const gl = $("gl");
-  if (gl) gl.style.display = "none";
-  const reasonEl = $("fallbackReason");
-  if (reasonEl && reason) reasonEl.textContent =
-    `The interactive demo could not start (${reason}). Here is the corrected ` +
-    "launch video instead (recorded dev-participant EMG playback, not the held-out test set).";
-  const label = $("sourceLabel");
-  if (label) {
-    label.textContent = "Interactive demo unavailable — fallback video";
-    label.classList.add("is-synthetic");
-  }
-  if (window.console) console.warn("MyoGenesis fallback:", reason);
-}
-// Never sit on the loading state forever (audit 2026-12-20).
-setTimeout(() => { if (!bootReady) showFallback("boot timeout"); }, 12000);
-window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message || "script error"); });
-
-(async function boot() {
-  try {
-  if (typeof THREE === "undefined") throw new Error("Three.js failed to load");
-  // Probe WebGL before building the scene.
-  const probe = document.createElement("canvas");
-  if (!(probe.getContext("webgl2") || probe.getContext("webgl")))
-    throw new Error("WebGL unavailable");
-  initGL();
-  renderer.domElement.addEventListener("webglcontextlost", (e) => {
-    e.preventDefault();
-    showFallback("WebGL context lost", true);
-  });
-  wireControls();
-  buildJointLedger();
-  $("loadingText").textContent = "Loading recorded trials";
-  const { data, source } = await loadData();
-  if (!data || !data.trials || !data.trials.length)
-    throw new Error("recorded data failed to load");
-  state.data = data;
-  const synthetic = !source;
-  const label = $("sourceLabel");
-  label.textContent = synthetic
-    ? "Synthetic placeholder — no recorded data loaded"
-    : "Recorded dev trials · LOSO predictions";
-  label.title = synthetic ? "" :
-    "KIN-MUS UJI development participants, leave-one-subject-out predictions; " +
-    "median-error trial selection; not the held-out test set (" + source + ")";
-  label.classList.toggle("is-synthetic", synthetic);
-  $("footerHonest").textContent = synthetic
-    ? "Synthetic placeholder. Not recorded data. Not mind-reading. No clinical claim."
-    : "Recorded dev-participant EMG playback (LOSO, not the held-out test set). DIP joints derived. Not mind-reading. No clinical claim.";
-  if (synthetic) {
-    $("footerData").textContent = "placeholder motion · drop recorded trials at demo/data/demo.json";
-    $("btnGru7").disabled = true;
-    $("btnGru7").textContent = "GRU v2 · n/a";
-  }
-  const select = $("trialSelect");
-  data.trials.forEach((t, i) => {
-    const opt = document.createElement("option");
-    opt.value = i;
-    opt.textContent = t.synthetic
-      ? `${String(i + 1).padStart(2, "0")} · ${t.activity} (synthetic)`
-      : `${String(i + 1).padStart(2, "0")} · ${t.participant.replace(" (dev, LOSO)", "")} · ${t.activity} · ${(t.frames / t.fps).toFixed(1)} s`;
-    select.appendChild(opt);
-  });
-  // Optional URL params for QA / deep links:
-  // ?trial=1&model=gru7&frame=90   (legacy: &channels=7)
-  const q = new URLSearchParams(location.search);
-  const trialIdx = clamp(parseInt(q.get("trial") || "0", 10) || 0, 0, data.trials.length - 1);
-  select.value = trialIdx;
-  setTrial(data.trials[trialIdx]);
-  buildParticipantList();
-  const wanted = q.get("model") ||
-    (q.get("channels") === "7" ? "ridge7" : "ridge3");
-  await setModel(synthetic && wanted === "gru7" ? "ridge3" : wanted);
-  if (q.get("ghost") === "1") setGhost(true);
-  if (q.has("frame")) {
-    state.pos = clamp(parseFloat(q.get("frame")) || 0, 0, state.trial.frames - 1);
-    state.playing = false;
-    renderFrame();
-  }
-  setPlaying(state.playing);
-  renderFrame();
-  document.body.classList.remove("is-loading");
-  $("loading").hidden = true;
-  bootReady = true;
-  // Warm the GRU predictions in idle time so its trial error readout
-  // fills in and switching models is instant; never blocks first paint.
-  if (!synthetic) {
-    const warm = () => loadGru()
-      .then(() => { if (state.trial) { setTrialKeepPos(state.trial); refreshModelUI(); renderFrame(); } })
-      .catch(() => { /* GRU button reports unavailability on click */ });
-    if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 4000 });
-    else setTimeout(warm, 1200);
-  }
-  // QA / integration hook: deterministic frame, model and channel control.
-  window.__myogenesis = {
-    setFrame(f) { setPlaying(false); state.pos = f; renderFrame(); },
-    setGhost, seekTo,
-    setModel, setChannels, setPlaying,
-    get state() {
-      return { pos: state.pos, model: state.model, channels: state.channels,
-        maeRidge3: state.maeRidge3, maeRidge7: state.maeRidge7,
-        maeGru7: state.maeGru7, synthetic };
-    },
-  };
+/* ---------------- boot ----------------
+   Staged and reversible. Ridge (data/demo.json) is the readiness path;
+   a GRU deep link switches model after first paint instead of blocking
+   it. The soft deadline only swaps in the fallback video while boot
+   continues — hideFallback() swaps the demo back when it lands. */
+let bootDeadlineTimer = 0;
+let bootSlowTimer = 0;
+let loopStarted = false;
+function startLoop() {
+  if (loopStarted) return;
+  loopStarted = true;
   let last = performance.now();
   (function loop(now) {
     requestAnimationFrame(loop);
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (state.playing && state.trial && !state.scrubbing && bootReady &&
+        !fallbackVisible && !contextLost &&
         state.stageVisible && !document.hidden) {
       if (state.endHoldUntil) {
         if (now >= state.endHoldUntil) { state.endHoldUntil = 0; state.pos = 0; renderFrame(); }
@@ -1071,7 +1323,143 @@ window.addEventListener("error", (e) => { if (!bootReady) showFallback(e.message
       }
     }
   })(last);
+}
+async function boot() {
+  if (bootInProgress) return;
+  bootInProgress = true;
+  ensureRetryWired();
+  const bootStartedAt = performance.now();
+  clearTimeout(bootDeadlineTimer);
+  clearInterval(bootSlowTimer);
+  bootDeadlineTimer = setTimeout(() => {
+    if (!bootReady) showFallback(
+      `still loading after ${Math.round(BOOT_DEADLINE_MS / 1000)} s`, "pending");
+  }, BOOT_DEADLINE_MS);
+  bootSlowTimer = setInterval(() => {
+    if (bootReady || fallbackVisible) return;
+    const elapsed = performance.now() - bootStartedAt;
+    if (elapsed > 8000)
+      setLoadingStage(loadingStage || "Loading recorded trials",
+        "Slow connection — still loading. The demo starts as soon as the data arrives; " +
+        "nothing is uploaded.");
+  }, 1000);
+  try {
+    if (typeof THREE === "undefined") throw new Error("Three.js failed to load");
+    setLoadingStage("Starting graphics",
+      "Recorded EMG and joint angles, decoded in your browser. Nothing is uploaded.");
+    // No probe canvas: the renderer ladder is the WebGL test.
+    if (!renderer || contextLost) initGL(); else resizeGL();
+    wireControls();
+    buildJointLedger();
+    const { data, source } = await loadData();
+    if (!data || !data.trials || !data.trials.length)
+      throw new Error("recorded data failed to load");
+    setLoadingStage("Preparing trials");
+    state.data = data;
+    const synthetic = !source;
+    const label = $("sourceLabel");
+    label.textContent = synthetic
+      ? "Synthetic placeholder — no recorded data loaded"
+      : "Recorded dev trials · LOSO predictions";
+    label.title = synthetic ? "" :
+      "KIN-MUS UJI development participants, leave-one-subject-out predictions; " +
+      "median-error trial selection; not the held-out test set (" + source + ")";
+    label.classList.toggle("is-synthetic", synthetic);
+    // If the pending fallback is up, its saved label must restore to
+    // this real one, not the pre-boot "loading" text.
+    if (savedSourceLabel) savedSourceLabel = {
+      text: label.textContent, title: label.title, synthetic,
+    };
+    $("footerHonest").textContent = synthetic
+      ? "Synthetic placeholder. Not recorded data. Not mind-reading. No clinical claim."
+      : "Recorded dev-participant EMG playback (LOSO, not the held-out test set). DIP joints derived. Not mind-reading. No clinical claim.";
+    if (synthetic) {
+      $("footerData").textContent = "placeholder motion · drop recorded trials at demo/data/demo.json";
+      $("btnGru7").disabled = true;
+      $("btnGru7").textContent = "GRU v2 · n/a";
+    }
+    const select = $("trialSelect");
+    if (!select.children.length) {
+      data.trials.forEach((t, i) => {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = t.synthetic
+          ? `${String(i + 1).padStart(2, "0")} · ${t.activity} (synthetic)`
+          : `${String(i + 1).padStart(2, "0")} · ${t.participant.replace(" (dev, LOSO)", "")} · ${t.activity} · ${(t.frames / t.fps).toFixed(1)} s`;
+        select.appendChild(opt);
+      });
+    }
+    // Optional URL params for QA / deep links:
+    // ?trial=1&model=gru7&frame=90   (legacy: &channels=7)
+    const q = bootParams;
+    const trialIdx = clamp(parseInt(q.get("trial") || "0", 10) || 0, 0, data.trials.length - 1);
+    select.value = trialIdx;
+    setTrial(data.trials[trialIdx]);
+    buildParticipantList();
+    const wanted = q.get("model") ||
+      (q.get("channels") === "7" ? "ridge7" : "ridge3");
+    // Ridge first, always: readiness never waits on the GRU payload.
+    await setModel(wanted === "ridge7" ? "ridge7" : "ridge3");
+    if (q.get("ghost") === "1") setGhost(true);
+    if (q.has("frame")) {
+      state.pos = clamp(parseFloat(q.get("frame")) || 0, 0, state.trial.frames - 1);
+      state.playing = false;
+    }
+    setPlaying(state.playing);
+    bootReady = true;
+    clearTimeout(bootDeadlineTimer);
+    clearInterval(bootSlowTimer);
+    hideFallback();
+    document.body.classList.remove("is-loading");
+    $("loading").hidden = true;
+    renderFrame();
+    startLoop();
+    // QA / integration hook: deterministic frame, model and channel control.
+    window.__myogenesis = {
+      setFrame(f) { setPlaying(false); state.pos = f; renderFrame(); },
+      setGhost, seekTo,
+      setModel, setChannels, setPlaying,
+      get state() {
+        return { pos: state.pos, model: state.model, channels: state.channels,
+          maeRidge3: state.maeRidge3, maeRidge7: state.maeRidge7,
+          maeGru7: state.maeGru7, synthetic,
+          bootReady, fallbackVisible, contextLost, contextRebuilds,
+          gruLoaded: !!gru.byId, rendererInfo };
+      },
+    };
+    if (!synthetic && wanted === "gru7") {
+      // Deep link honoured after first paint; ridge stays on screen
+      // (and the page stays usable) until the GRU payload lands.
+      setModel("gru7");
+    } else if (!synthetic) {
+      // Warm the GRU predictions in idle time so its trial error readout
+      // fills in and switching models is instant; never blocks first paint.
+      const warm = () => loadGru()
+        .then(() => { if (state.trial) { setTrialKeepPos(state.trial); refreshModelUI(); renderFrame(); } })
+        .catch(() => { /* GRU button reports unavailability on click */ });
+      if ("requestIdleCallback" in window) requestIdleCallback(warm, { timeout: 4000 });
+      else setTimeout(warm, 1200);
+    }
   } catch (err) {
+    clearTimeout(bootDeadlineTimer);
+    clearInterval(bootSlowTimer);
     showFallback(err && err.message ? err.message : String(err));
+  } finally {
+    bootInProgress = false;
   }
-})();
+}
+/* Retry without a reload where possible: rebuild graphics if the demo
+   was live, re-run boot if it never got there, reload only if a boot
+   attempt is still in flight (user explicitly asking to start over). */
+retryHandler = () => {
+  if (bootInProgress) { location.reload(); return; }
+  if (bootReady && (contextLost || fallbackKind === "context")) {
+    contextLost = true; // rebuildRenderer keys off this
+    contextRebuilds = 0; // a manual retry earns a fresh ladder
+    rebuildRenderer();
+    return;
+  }
+  if (bootReady) { hideFallback(); return; }
+  boot();
+};
+boot();

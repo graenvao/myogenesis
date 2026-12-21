@@ -54,8 +54,9 @@ finger-flexion decoding accuracy at 7 vs 3 sEMG channels.
 - Skin shaved and cleaned; integral dry electrodes placed longitudinally
   on each spot; CyberGlove and EMG synchronised.
 - Angles filtered with a 2nd-order **two-way (zero-phase)** Butterworth —
-  targets contain future information, so offline decoding error is an
-  upper bound on real-time performance.
+  targets contain future information, so offline decoding error is
+  optimistic relative to a causal real-time system and does not
+  demonstrate real-time performance.
 - Processed EMG envelope: bandpass, rectification, low-pass + Gaussian
   smoothing (non-causal), and **normalisation per subject/spot by the
   maximum over 7 MVCs and all 26 ADLs**. That scaling uses every

@@ -4996,7 +4996,7 @@
     "GRU early-stops on one held-out training ADL excluded from gradient training; ridge/median use all train ADLs",
     "single trial per ADL per participant, fixed ascending ADL order: order/fatigue confounded with ADL identity",
     "held-out groups still share grasp primitives with train ADLs (e.g. other pinch tasks); this is unseen-activity, not unseen-grasp-family in an absolute sense",
-    "ground-truth angles zero-phase filtered upstream; offline numbers bound real-time performance"
+    "ground-truth angles zero-phase filtered upstream; offline numbers are optimistic relative to causal real-time performance and do not demonstrate it"
   ],
   "ridge_provenance": "ridge7/ridge3 sections merged from a --ridge-only run of this identical script/protocol (closed-form CPU ridge, deterministic; ridge feature file was not transferred to the GPU laptop). Median/GRU sections computed in this run; median values cross-checked identical between runs: False"
 }
