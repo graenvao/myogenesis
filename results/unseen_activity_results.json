@@ -87,33 +87,436 @@
   "grouping_basis": "ADL names from descriptor Table 1 (via Salatiello & Giese 2021, arXiv:2104.14049, Table I), grouped by grasp/task type before any model run; not tuned on results",
   "n_windows": 85465,
   "n_participants": 17,
-  "gru": {},
-  "gru_seeds": [],
+  "gru": {
+    "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+    "torch_version": "2.5.1+cu121",
+    "gru7_seed0": {
+      "folds": {
+        "pinch_small_objects": {
+          "test_adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "val_adl_early_stop": 4,
+          "epochs_run": 17,
+          "best_val_mae_deg": 18.73817253112793
+        },
+        "turn_torque": {
+          "test_adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 11,
+          "best_val_mae_deg": 11.090070724487305
+        },
+        "large_grasp_pour": {
+          "test_adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 18,
+          "best_val_mae_deg": 10.637739181518555
+        },
+        "dexterous_daily": {
+          "test_adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 9,
+          "best_val_mae_deg": 10.260748863220215
+        },
+        "common_grasp_misc": {
+          "test_adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 16,
+          "best_val_mae_deg": 10.760485649108887
+        }
+      },
+      "runtime_s": 156.80618453025818
+    },
+    "gru7_seed1": {
+      "folds": {
+        "pinch_small_objects": {
+          "test_adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "val_adl_early_stop": 4,
+          "epochs_run": 25,
+          "best_val_mae_deg": 18.340951919555664
+        },
+        "turn_torque": {
+          "test_adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 9,
+          "best_val_mae_deg": 10.63718318939209
+        },
+        "large_grasp_pour": {
+          "test_adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 14,
+          "best_val_mae_deg": 10.742134094238281
+        },
+        "dexterous_daily": {
+          "test_adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 15,
+          "best_val_mae_deg": 10.154972076416016
+        },
+        "common_grasp_misc": {
+          "test_adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 9,
+          "best_val_mae_deg": 11.069955825805664
+        }
+      },
+      "runtime_s": 154.87515878677368
+    },
+    "gru7_seed2": {
+      "folds": {
+        "pinch_small_objects": {
+          "test_adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "val_adl_early_stop": 4,
+          "epochs_run": 14,
+          "best_val_mae_deg": 18.161657333374023
+        },
+        "turn_torque": {
+          "test_adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 14,
+          "best_val_mae_deg": 11.012293815612793
+        },
+        "large_grasp_pour": {
+          "test_adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 10,
+          "best_val_mae_deg": 10.768012046813965
+        },
+        "dexterous_daily": {
+          "test_adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 11,
+          "best_val_mae_deg": 10.406761169433594
+        },
+        "common_grasp_misc": {
+          "test_adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 14,
+          "best_val_mae_deg": 10.872654914855957
+        }
+      },
+      "runtime_s": 143.21421575546265
+    },
+    "gru3_clean_seed0": {
+      "folds": {
+        "pinch_small_objects": {
+          "test_adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "val_adl_early_stop": 4,
+          "epochs_run": 13,
+          "best_val_mae_deg": 18.727266311645508
+        },
+        "turn_torque": {
+          "test_adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 10,
+          "best_val_mae_deg": 11.186637878417969
+        },
+        "large_grasp_pour": {
+          "test_adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 21,
+          "best_val_mae_deg": 10.699761390686035
+        },
+        "dexterous_daily": {
+          "test_adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 11,
+          "best_val_mae_deg": 10.63049602508545
+        },
+        "common_grasp_misc": {
+          "test_adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 18,
+          "best_val_mae_deg": 11.236268043518066
+        }
+      },
+      "runtime_s": 145.08488869667053
+    },
+    "gru3_clean_seed1": {
+      "folds": {
+        "pinch_small_objects": {
+          "test_adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "val_adl_early_stop": 4,
+          "epochs_run": 25,
+          "best_val_mae_deg": 19.151525497436523
+        },
+        "turn_torque": {
+          "test_adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 9,
+          "best_val_mae_deg": 11.154448509216309
+        },
+        "large_grasp_pour": {
+          "test_adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 30,
+          "best_val_mae_deg": 10.792099952697754
+        },
+        "dexterous_daily": {
+          "test_adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 22,
+          "best_val_mae_deg": 10.660844802856445
+        },
+        "common_grasp_misc": {
+          "test_adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 14,
+          "best_val_mae_deg": 11.197187423706055
+        }
+      },
+      "runtime_s": 200.08386635780334
+    },
+    "gru3_clean_seed2": {
+      "folds": {
+        "pinch_small_objects": {
+          "test_adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "val_adl_early_stop": 4,
+          "epochs_run": 10,
+          "best_val_mae_deg": 19.88570213317871
+        },
+        "turn_torque": {
+          "test_adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 19,
+          "best_val_mae_deg": 11.114838600158691
+        },
+        "large_grasp_pour": {
+          "test_adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 9,
+          "best_val_mae_deg": 10.922228813171387
+        },
+        "dexterous_daily": {
+          "test_adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 9,
+          "best_val_mae_deg": 10.768156051635742
+        },
+        "common_grasp_misc": {
+          "test_adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "val_adl_early_stop": 1,
+          "epochs_run": 10,
+          "best_val_mae_deg": 11.298856735229492
+        }
+      },
+      "runtime_s": 116.78919315338135
+    }
+  },
+  "gru_seeds": [
+    0,
+    1,
+    2
+  ],
   "leave_activity_group_out": {
     "median_pose": {
-      "macro_primary_mae_deg": 19.317842932308423,
+      "macro_primary_mae_deg": 19.317842595717487,
       "bootstrap95_participant": [
-        18.659572253507726,
-        20.03787352618049
+        18.659572365704705,
+        20.037873520570642
       ],
       "per_participant_mae_deg": {
-        "1": 20.484413146972656,
-        "2": 18.29047393798828,
+        "1": 20.484411239624023,
+        "2": 18.29047203063965,
         "3": 19.52942657470703,
-        "4": 17.93667984008789,
+        "4": 17.936681747436523,
         "6": 20.831531524658203,
-        "7": 16.367733001708984,
+        "7": 16.36773109436035,
         "8": 19.482851028442383,
         "9": 20.505739212036133,
-        "10": 19.600893020629883,
+        "10": 19.60089111328125,
         "11": 23.198585510253906,
         "12": 19.85209083557129,
         "13": 18.749229431152344,
         "16": 18.75587272644043,
         "17": 19.402591705322266,
         "19": 17.979904174804688,
-        "21": 17.775785446166992,
-        "22": 19.659528732299805
+        "21": 17.775787353515625,
+        "22": 19.659526824951172
       },
       "per_activity_group": {
         "pinch_small_objects": {
@@ -146,7 +549,7 @@
             22,
             23
           ],
-          "mae_deg_macro_over_participants": 19.855404461131375,
+          "mae_deg_macro_over_participants": 19.855404573328354,
           "n_windows": 16633
         },
         "dexterous_daily": {
@@ -157,7 +560,7 @@
             15,
             16
           ],
-          "mae_deg_macro_over_participants": 21.369463527903836,
+          "mae_deg_macro_over_participants": 21.36946341570686,
           "n_windows": 19764
         },
         "common_grasp_misc": {
@@ -169,7 +572,7 @@
             25,
             26
           ],
-          "mae_deg_macro_over_participants": 21.361389608944165,
+          "mae_deg_macro_over_participants": 21.361389496747186,
           "n_windows": 23853
         }
       },
@@ -308,7 +711,7 @@
       "per_joint": {
         "MCP2_F": {
           "mae_deg": 16.022594451904297,
-          "r2_macro": -0.17277286333196304
+          "r2_macro": -0.1727728545665741
         },
         "PIP2_F": {
           "mae_deg": 18.198801040649414,
@@ -316,27 +719,2091 @@
         },
         "MCP3_F": {
           "mae_deg": 19.602340698242188,
-          "r2_macro": -0.1461353862986845
+          "r2_macro": -0.1461353898048401
         },
         "PIP3_F": {
           "mae_deg": 16.47342872619629,
-          "r2_macro": -0.20525752796846278
+          "r2_macro": -0.20525753498077393
         },
         "MCP4_F": {
           "mae_deg": 20.34126091003418,
-          "r2_macro": -0.12899154775282917
+          "r2_macro": -0.12899154424667358
         },
         "PIP4_F": {
           "mae_deg": 20.169536590576172,
-          "r2_macro": -0.23261647364672491
+          "r2_macro": -0.23261648416519165
         },
         "MCP5_F": {
           "mae_deg": 22.2528076171875,
-          "r2_macro": -0.17340544392080867
+          "r2_macro": -0.1734054535627365
         },
         "PIP5_F": {
           "mae_deg": 21.481969833374023,
-          "r2_macro": -0.24224265182719512
+          "r2_macro": -0.24224264919757843
+        }
+      }
+    },
+    "gru7_seed0": {
+      "macro_primary_mae_deg": 16.639268706826602,
+      "bootstrap95_participant": [
+        16.15263989953434,
+        17.143628082555885
+      ],
+      "per_participant_mae_deg": {
+        "1": 18.056198120117188,
+        "2": 15.404133796691895,
+        "3": 17.170129776000977,
+        "4": 15.332819938659668,
+        "6": 16.695091247558594,
+        "7": 14.793390274047852,
+        "8": 16.427513122558594,
+        "9": 17.357133865356445,
+        "10": 15.80687141418457,
+        "11": 19.05093765258789,
+        "12": 17.1649169921875,
+        "13": 17.281902313232422,
+        "16": 16.811891555786133,
+        "17": 15.769631385803223,
+        "19": 17.015562057495117,
+        "21": 15.736383438110352,
+        "22": 16.993061065673828
+      },
+      "per_activity_group": {
+        "pinch_small_objects": {
+          "adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "mae_deg_macro_over_participants": 12.650038606980267,
+          "n_windows": 11122
+        },
+        "turn_torque": {
+          "adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "mae_deg_macro_over_participants": 15.209921107572669,
+          "n_windows": 14093
+        },
+        "large_grasp_pour": {
+          "adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "mae_deg_macro_over_participants": 17.22682997759651,
+          "n_windows": 16633
+        },
+        "dexterous_daily": {
+          "adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "mae_deg_macro_over_participants": 17.866740002351648,
+          "n_windows": 19764
+        },
+        "common_grasp_misc": {
+          "adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "mae_deg_macro_over_participants": 17.879585714901197,
+          "n_windows": 23853
+        }
+      },
+      "per_adl": {
+        "1": {
+          "adl_name": "Coin: from table to change purse",
+          "mae_deg_macro_over_participants": 11.445825464585248,
+          "n_participants": 17
+        },
+        "2": {
+          "adl_name": "Zip: open and close",
+          "mae_deg_macro_over_participants": 11.615353359895593,
+          "n_participants": 17
+        },
+        "3": {
+          "adl_name": "Coin: from change purse to table",
+          "mae_deg_macro_over_participants": 15.663451924043542,
+          "n_participants": 17
+        },
+        "4": {
+          "adl_name": "Wooden cube: pick and place (twice)",
+          "mae_deg_macro_over_participants": 19.878861595602597,
+          "n_participants": 17
+        },
+        "5": {
+          "adl_name": "Iron: pick and place",
+          "mae_deg_macro_over_participants": 15.756770863252527,
+          "n_participants": 17
+        },
+        "6": {
+          "adl_name": "Screwdriver: grasp and screw 360 deg",
+          "mae_deg_macro_over_participants": 14.115575958700742,
+          "n_participants": 17
+        },
+        "7": {
+          "adl_name": "Nut: grasp and screw onto bolt",
+          "mae_deg_macro_over_participants": 12.63571419435389,
+          "n_participants": 17
+        },
+        "8": {
+          "adl_name": "Key: grasp, insert into lock, and turn 180 deg",
+          "mae_deg_macro_over_participants": 12.455039641436409,
+          "n_participants": 17
+        },
+        "9": {
+          "adl_name": "Door handle: turn 30 deg",
+          "mae_deg_macro_over_participants": 15.80937385559082,
+          "n_participants": 17
+        },
+        "10": {
+          "adl_name": "Shoelaces: tie",
+          "mae_deg_macro_over_participants": 15.859915340647978,
+          "n_participants": 17
+        },
+        "11": {
+          "adl_name": "Jar lid: grasp, unscrew, and place (twice)",
+          "mae_deg_macro_over_participants": 20.908051154192755,
+          "n_participants": 17
+        },
+        "12": {
+          "adl_name": "Button: pass through buttonholes (twice)",
+          "mae_deg_macro_over_participants": 11.803480597103343,
+          "n_participants": 17
+        },
+        "13": {
+          "adl_name": "Compression stockings: apply to left arm",
+          "mae_deg_macro_over_participants": 14.970782728756175,
+          "n_participants": 17
+        },
+        "14": {
+          "adl_name": "Knife: cut piece of clay",
+          "mae_deg_macro_over_participants": 18.27270648058723,
+          "n_participants": 17
+        },
+        "15": {
+          "adl_name": "Spoon: bring to mouth (five times)",
+          "mae_deg_macro_over_participants": 19.880367783939136,
+          "n_participants": 17
+        },
+        "16": {
+          "adl_name": "Pen: pick, write own name, and place",
+          "mae_deg_macro_over_participants": 19.1979403776281,
+          "n_participants": 17
+        },
+        "17": {
+          "adl_name": "Paper sheet: fold and insert into envelope",
+          "mae_deg_macro_over_participants": 15.793865596546846,
+          "n_participants": 17
+        },
+        "18": {
+          "adl_name": "Paper clip: put on envelope",
+          "mae_deg_macro_over_participants": 12.734828444088206,
+          "n_participants": 17
+        },
+        "19": {
+          "adl_name": "Keyboard: type",
+          "mae_deg_macro_over_participants": 19.270331999834845,
+          "n_participants": 17
+        },
+        "20": {
+          "adl_name": "Phone: grasp, bring to ear, and place",
+          "mae_deg_macro_over_participants": 17.31306042390711,
+          "n_participants": 17
+        },
+        "21": {
+          "adl_name": "Milk carton: pour content into jug",
+          "mae_deg_macro_over_participants": 17.57200252308565,
+          "n_participants": 17
+        },
+        "22": {
+          "adl_name": "Jug: pour content into glass",
+          "mae_deg_macro_over_participants": 19.71394639856675,
+          "n_participants": 17
+        },
+        "23": {
+          "adl_name": "Glass: pour content into jug",
+          "mae_deg_macro_over_participants": 14.393476374009076,
+          "n_participants": 17
+        },
+        "24": {
+          "adl_name": "Toothpaste tube: squeeze content on toothbrush",
+          "mae_deg_macro_over_participants": 13.76585163789637,
+          "n_participants": 17
+        },
+        "25": {
+          "adl_name": "Spray bottle: spray content on table",
+          "mae_deg_macro_over_participants": 15.618503034114838,
+          "n_participants": 16
+        },
+        "26": {
+          "adl_name": "Cloth: wipe table (5 sec)",
+          "mae_deg_macro_over_participants": 23.722248245688046,
+          "n_participants": 17
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 14.830251693725586,
+          "r2_macro": -0.12497018277645111
+        },
+        "PIP2_F": {
+          "mae_deg": 17.366994857788086,
+          "r2_macro": -0.15335121750831604
+        },
+        "MCP3_F": {
+          "mae_deg": 17.450021743774414,
+          "r2_macro": -0.022512800991535187
+        },
+        "PIP3_F": {
+          "mae_deg": 13.446229934692383,
+          "r2_macro": 0.1405031830072403
+        },
+        "MCP4_F": {
+          "mae_deg": 16.657316207885742,
+          "r2_macro": 0.09245188534259796
+        },
+        "PIP4_F": {
+          "mae_deg": 16.667089462280273,
+          "r2_macro": 0.09202050417661667
+        },
+        "MCP5_F": {
+          "mae_deg": 18.28191566467285,
+          "r2_macro": 0.08938489109277725
+        },
+        "PIP5_F": {
+          "mae_deg": 18.414329528808594,
+          "r2_macro": -0.023283088579773903
+        }
+      }
+    },
+    "gru7_seed1": {
+      "macro_primary_mae_deg": 16.505903861101935,
+      "bootstrap95_participant": [
+        16.061951819588156,
+        17.009287135741292
+      ],
+      "per_participant_mae_deg": {
+        "1": 17.973485946655273,
+        "2": 15.829863548278809,
+        "3": 16.587173461914062,
+        "4": 15.309170722961426,
+        "6": 16.432132720947266,
+        "7": 14.966376304626465,
+        "8": 16.795019149780273,
+        "9": 17.15157699584961,
+        "10": 16.07069969177246,
+        "11": 19.25750732421875,
+        "12": 16.749727249145508,
+        "13": 16.40458106994629,
+        "16": 16.604354858398438,
+        "17": 15.508814811706543,
+        "19": 16.77329444885254,
+        "21": 15.42050838470459,
+        "22": 16.76607894897461
+      },
+      "per_activity_group": {
+        "pinch_small_objects": {
+          "adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "mae_deg_macro_over_participants": 12.801051027634564,
+          "n_windows": 11122
+        },
+        "turn_torque": {
+          "adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "mae_deg_macro_over_participants": 15.217914132510915,
+          "n_windows": 14093
+        },
+        "large_grasp_pour": {
+          "adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "mae_deg_macro_over_participants": 17.602163539213294,
+          "n_windows": 16633
+        },
+        "dexterous_daily": {
+          "adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "mae_deg_macro_over_participants": 16.562404295977423,
+          "n_windows": 19764
+        },
+        "common_grasp_misc": {
+          "adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "mae_deg_macro_over_participants": 18.122366063735065,
+          "n_windows": 23853
+        }
+      },
+      "per_adl": {
+        "1": {
+          "adl_name": "Coin: from table to change purse",
+          "mae_deg_macro_over_participants": 11.567936785080853,
+          "n_participants": 17
+        },
+        "2": {
+          "adl_name": "Zip: open and close",
+          "mae_deg_macro_over_participants": 11.52781738954432,
+          "n_participants": 17
+        },
+        "3": {
+          "adl_name": "Coin: from change purse to table",
+          "mae_deg_macro_over_participants": 15.719068022335277,
+          "n_participants": 17
+        },
+        "4": {
+          "adl_name": "Wooden cube: pick and place (twice)",
+          "mae_deg_macro_over_participants": 21.471680472878848,
+          "n_participants": 17
+        },
+        "5": {
+          "adl_name": "Iron: pick and place",
+          "mae_deg_macro_over_participants": 15.590766177457922,
+          "n_participants": 17
+        },
+        "6": {
+          "adl_name": "Screwdriver: grasp and screw 360 deg",
+          "mae_deg_macro_over_participants": 13.915955543518066,
+          "n_participants": 17
+        },
+        "7": {
+          "adl_name": "Nut: grasp and screw onto bolt",
+          "mae_deg_macro_over_participants": 12.600627506480498,
+          "n_participants": 17
+        },
+        "8": {
+          "adl_name": "Key: grasp, insert into lock, and turn 180 deg",
+          "mae_deg_macro_over_participants": 13.374800289378447,
+          "n_participants": 17
+        },
+        "9": {
+          "adl_name": "Door handle: turn 30 deg",
+          "mae_deg_macro_over_participants": 16.29722443748923,
+          "n_participants": 17
+        },
+        "10": {
+          "adl_name": "Shoelaces: tie",
+          "mae_deg_macro_over_participants": 15.613379927242503,
+          "n_participants": 17
+        },
+        "11": {
+          "adl_name": "Jar lid: grasp, unscrew, and place (twice)",
+          "mae_deg_macro_over_participants": 20.366924902972052,
+          "n_participants": 17
+        },
+        "12": {
+          "adl_name": "Button: pass through buttonholes (twice)",
+          "mae_deg_macro_over_participants": 12.003648589639102,
+          "n_participants": 17
+        },
+        "13": {
+          "adl_name": "Compression stockings: apply to left arm",
+          "mae_deg_macro_over_participants": 14.509486591114717,
+          "n_participants": 17
+        },
+        "14": {
+          "adl_name": "Knife: cut piece of clay",
+          "mae_deg_macro_over_participants": 16.842780842500574,
+          "n_participants": 17
+        },
+        "15": {
+          "adl_name": "Spoon: bring to mouth (five times)",
+          "mae_deg_macro_over_participants": 17.638355255126953,
+          "n_participants": 17
+        },
+        "16": {
+          "adl_name": "Pen: pick, write own name, and place",
+          "mae_deg_macro_over_participants": 17.39986453336828,
+          "n_participants": 17
+        },
+        "17": {
+          "adl_name": "Paper sheet: fold and insert into envelope",
+          "mae_deg_macro_over_participants": 16.03440419365378,
+          "n_participants": 17
+        },
+        "18": {
+          "adl_name": "Paper clip: put on envelope",
+          "mae_deg_macro_over_participants": 13.187930443707634,
+          "n_participants": 17
+        },
+        "19": {
+          "adl_name": "Keyboard: type",
+          "mae_deg_macro_over_participants": 18.744152293485755,
+          "n_participants": 17
+        },
+        "20": {
+          "adl_name": "Phone: grasp, bring to ear, and place",
+          "mae_deg_macro_over_participants": 16.959126135882208,
+          "n_participants": 17
+        },
+        "21": {
+          "adl_name": "Milk carton: pour content into jug",
+          "mae_deg_macro_over_participants": 19.18434440388399,
+          "n_participants": 17
+        },
+        "22": {
+          "adl_name": "Jug: pour content into glass",
+          "mae_deg_macro_over_participants": 18.335173887365006,
+          "n_participants": 17
+        },
+        "23": {
+          "adl_name": "Glass: pour content into jug",
+          "mae_deg_macro_over_participants": 14.461630260243135,
+          "n_participants": 17
+        },
+        "24": {
+          "adl_name": "Toothpaste tube: squeeze content on toothbrush",
+          "mae_deg_macro_over_participants": 13.573632969575769,
+          "n_participants": 17
+        },
+        "25": {
+          "adl_name": "Spray bottle: spray content on table",
+          "mae_deg_macro_over_participants": 15.468274712562561,
+          "n_participants": 16
+        },
+        "26": {
+          "adl_name": "Cloth: wipe table (5 sec)",
+          "mae_deg_macro_over_participants": 25.258429527282715,
+          "n_participants": 17
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 14.627263069152832,
+          "r2_macro": -0.1130053922533989
+        },
+        "PIP2_F": {
+          "mae_deg": 17.085250854492188,
+          "r2_macro": -0.11175861209630966
+        },
+        "MCP3_F": {
+          "mae_deg": 17.30622100830078,
+          "r2_macro": -0.011050995439291
+        },
+        "PIP3_F": {
+          "mae_deg": 13.53190803527832,
+          "r2_macro": 0.13516083359718323
+        },
+        "MCP4_F": {
+          "mae_deg": 16.615232467651367,
+          "r2_macro": 0.0916237086057663
+        },
+        "PIP4_F": {
+          "mae_deg": 16.584861755371094,
+          "r2_macro": 0.1031358391046524
+        },
+        "MCP5_F": {
+          "mae_deg": 18.096790313720703,
+          "r2_macro": 0.10634151101112366
+        },
+        "PIP5_F": {
+          "mae_deg": 18.199705123901367,
+          "r2_macro": -0.001935618813149631
+        }
+      }
+    },
+    "gru7_seed2": {
+      "macro_primary_mae_deg": 16.40852872063132,
+      "bootstrap95_participant": [
+        15.957111043088576,
+        16.892978968339808
+      ],
+      "per_participant_mae_deg": {
+        "1": 17.989965438842773,
+        "2": 15.284212112426758,
+        "3": 16.606224060058594,
+        "4": 15.36933422088623,
+        "6": 16.534635543823242,
+        "7": 14.72079086303711,
+        "8": 16.580242156982422,
+        "9": 16.693031311035156,
+        "10": 15.950069427490234,
+        "11": 18.748937606811523,
+        "12": 16.66193962097168,
+        "13": 16.702369689941406,
+        "16": 16.61071014404297,
+        "17": 15.25519847869873,
+        "19": 17.025861740112305,
+        "21": 15.505678176879883,
+        "22": 16.705787658691406
+      },
+      "per_activity_group": {
+        "pinch_small_objects": {
+          "adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "mae_deg_macro_over_participants": 12.625404133516199,
+          "n_windows": 11122
+        },
+        "turn_torque": {
+          "adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "mae_deg_macro_over_participants": 14.940403938293457,
+          "n_windows": 14093
+        },
+        "large_grasp_pour": {
+          "adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "mae_deg_macro_over_participants": 17.305433048921472,
+          "n_windows": 16633
+        },
+        "dexterous_daily": {
+          "adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "mae_deg_macro_over_participants": 16.787543409010944,
+          "n_windows": 19764
+        },
+        "common_grasp_misc": {
+          "adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "mae_deg_macro_over_participants": 18.049005340127383,
+          "n_windows": 23853
+        }
+      },
+      "per_adl": {
+        "1": {
+          "adl_name": "Coin: from table to change purse",
+          "mae_deg_macro_over_participants": 11.10864818797392,
+          "n_participants": 17
+        },
+        "2": {
+          "adl_name": "Zip: open and close",
+          "mae_deg_macro_over_participants": 11.686485178330365,
+          "n_participants": 17
+        },
+        "3": {
+          "adl_name": "Coin: from change purse to table",
+          "mae_deg_macro_over_participants": 15.765842718236586,
+          "n_participants": 17
+        },
+        "4": {
+          "adl_name": "Wooden cube: pick and place (twice)",
+          "mae_deg_macro_over_participants": 20.35338873021743,
+          "n_participants": 17
+        },
+        "5": {
+          "adl_name": "Iron: pick and place",
+          "mae_deg_macro_over_participants": 15.162531796623679,
+          "n_participants": 17
+        },
+        "6": {
+          "adl_name": "Screwdriver: grasp and screw 360 deg",
+          "mae_deg_macro_over_participants": 14.025052912095013,
+          "n_participants": 17
+        },
+        "7": {
+          "adl_name": "Nut: grasp and screw onto bolt",
+          "mae_deg_macro_over_participants": 12.957404136657715,
+          "n_participants": 17
+        },
+        "8": {
+          "adl_name": "Key: grasp, insert into lock, and turn 180 deg",
+          "mae_deg_macro_over_participants": 12.283129467683679,
+          "n_participants": 17
+        },
+        "9": {
+          "adl_name": "Door handle: turn 30 deg",
+          "mae_deg_macro_over_participants": 15.666597702923942,
+          "n_participants": 17
+        },
+        "10": {
+          "adl_name": "Shoelaces: tie",
+          "mae_deg_macro_over_participants": 15.587782859802246,
+          "n_participants": 17
+        },
+        "11": {
+          "adl_name": "Jar lid: grasp, unscrew, and place (twice)",
+          "mae_deg_macro_over_participants": 19.694207415861243,
+          "n_participants": 17
+        },
+        "12": {
+          "adl_name": "Button: pass through buttonholes (twice)",
+          "mae_deg_macro_over_participants": 11.854101349325742,
+          "n_participants": 17
+        },
+        "13": {
+          "adl_name": "Compression stockings: apply to left arm",
+          "mae_deg_macro_over_participants": 14.13723227557014,
+          "n_participants": 17
+        },
+        "14": {
+          "adl_name": "Knife: cut piece of clay",
+          "mae_deg_macro_over_participants": 16.47695047715131,
+          "n_participants": 17
+        },
+        "15": {
+          "adl_name": "Spoon: bring to mouth (five times)",
+          "mae_deg_macro_over_participants": 19.294282352223117,
+          "n_participants": 17
+        },
+        "16": {
+          "adl_name": "Pen: pick, write own name, and place",
+          "mae_deg_macro_over_participants": 17.057816898121555,
+          "n_participants": 17
+        },
+        "17": {
+          "adl_name": "Paper sheet: fold and insert into envelope",
+          "mae_deg_macro_over_participants": 15.7797191844267,
+          "n_participants": 17
+        },
+        "18": {
+          "adl_name": "Paper clip: put on envelope",
+          "mae_deg_macro_over_participants": 12.658630932078642,
+          "n_participants": 17
+        },
+        "19": {
+          "adl_name": "Keyboard: type",
+          "mae_deg_macro_over_participants": 19.45112710840562,
+          "n_participants": 17
+        },
+        "20": {
+          "adl_name": "Phone: grasp, bring to ear, and place",
+          "mae_deg_macro_over_participants": 17.67013987372903,
+          "n_participants": 17
+        },
+        "21": {
+          "adl_name": "Milk carton: pour content into jug",
+          "mae_deg_macro_over_participants": 17.39555325227625,
+          "n_participants": 17
+        },
+        "22": {
+          "adl_name": "Jug: pour content into glass",
+          "mae_deg_macro_over_participants": 20.716198023627786,
+          "n_participants": 17
+        },
+        "23": {
+          "adl_name": "Glass: pour content into jug",
+          "mae_deg_macro_over_participants": 14.157117563135484,
+          "n_participants": 17
+        },
+        "24": {
+          "adl_name": "Toothpaste tube: squeeze content on toothbrush",
+          "mae_deg_macro_over_participants": 13.707534790039062,
+          "n_participants": 17
+        },
+        "25": {
+          "adl_name": "Spray bottle: spray content on table",
+          "mae_deg_macro_over_participants": 15.16279798746109,
+          "n_participants": 16
+        },
+        "26": {
+          "adl_name": "Cloth: wipe table (5 sec)",
+          "mae_deg_macro_over_participants": 24.646835888133328,
+          "n_participants": 17
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 14.532846450805664,
+          "r2_macro": -0.08029165863990784
+        },
+        "PIP2_F": {
+          "mae_deg": 17.184492111206055,
+          "r2_macro": -0.11933012306690216
+        },
+        "MCP3_F": {
+          "mae_deg": 17.234161376953125,
+          "r2_macro": 0.00808433536440134
+        },
+        "PIP3_F": {
+          "mae_deg": 13.481754302978516,
+          "r2_macro": 0.1365869790315628
+        },
+        "MCP4_F": {
+          "mae_deg": 16.444900512695312,
+          "r2_macro": 0.10950921475887299
+        },
+        "PIP4_F": {
+          "mae_deg": 16.457178115844727,
+          "r2_macro": 0.11830955743789673
+        },
+        "MCP5_F": {
+          "mae_deg": 17.91808319091797,
+          "r2_macro": 0.12014441192150116
+        },
+        "PIP5_F": {
+          "mae_deg": 18.014816284179688,
+          "r2_macro": 0.019281812012195587
+        }
+      }
+    },
+    "gru3_clean_seed0": {
+      "macro_primary_mae_deg": 16.613077949075137,
+      "bootstrap95_participant": [
+        16.149442843829885,
+        17.105781939450434
+      ],
+      "per_participant_mae_deg": {
+        "1": 17.059711456298828,
+        "2": 15.583723068237305,
+        "3": 16.847291946411133,
+        "4": 15.589914321899414,
+        "6": 16.37417221069336,
+        "7": 15.136001586914062,
+        "8": 16.200885772705078,
+        "9": 16.310274124145508,
+        "10": 15.931634902954102,
+        "11": 18.960002899169922,
+        "12": 17.68178367614746,
+        "13": 17.15591812133789,
+        "16": 17.77020263671875,
+        "17": 16.580411911010742,
+        "19": 15.987407684326172,
+        "21": 15.450210571289062,
+        "22": 17.802778244018555
+      },
+      "per_activity_group": {
+        "pinch_small_objects": {
+          "adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "mae_deg_macro_over_participants": 12.884543362785788,
+          "n_windows": 11122
+        },
+        "turn_torque": {
+          "adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "mae_deg_macro_over_participants": 15.608800046584186,
+          "n_windows": 14093
+        },
+        "large_grasp_pour": {
+          "adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "mae_deg_macro_over_participants": 16.73788272633272,
+          "n_windows": 16633
+        },
+        "dexterous_daily": {
+          "adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "mae_deg_macro_over_participants": 17.358559440164004,
+          "n_windows": 19764
+        },
+        "common_grasp_misc": {
+          "adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "mae_deg_macro_over_participants": 18.217471403234146,
+          "n_windows": 23853
+        }
+      },
+      "per_adl": {
+        "1": {
+          "adl_name": "Coin: from table to change purse",
+          "mae_deg_macro_over_participants": 11.32079303965849,
+          "n_participants": 17
+        },
+        "2": {
+          "adl_name": "Zip: open and close",
+          "mae_deg_macro_over_participants": 12.671584129333496,
+          "n_participants": 17
+        },
+        "3": {
+          "adl_name": "Coin: from change purse to table",
+          "mae_deg_macro_over_participants": 15.012110541848575,
+          "n_participants": 17
+        },
+        "4": {
+          "adl_name": "Wooden cube: pick and place (twice)",
+          "mae_deg_macro_over_participants": 19.880653213052188,
+          "n_participants": 17
+        },
+        "5": {
+          "adl_name": "Iron: pick and place",
+          "mae_deg_macro_over_participants": 14.569675613852109,
+          "n_participants": 17
+        },
+        "6": {
+          "adl_name": "Screwdriver: grasp and screw 360 deg",
+          "mae_deg_macro_over_participants": 13.945235476774329,
+          "n_participants": 17
+        },
+        "7": {
+          "adl_name": "Nut: grasp and screw onto bolt",
+          "mae_deg_macro_over_participants": 12.079794547137093,
+          "n_participants": 17
+        },
+        "8": {
+          "adl_name": "Key: grasp, insert into lock, and turn 180 deg",
+          "mae_deg_macro_over_participants": 13.95618595796473,
+          "n_participants": 17
+        },
+        "9": {
+          "adl_name": "Door handle: turn 30 deg",
+          "mae_deg_macro_over_participants": 15.758361031027402,
+          "n_participants": 17
+        },
+        "10": {
+          "adl_name": "Shoelaces: tie",
+          "mae_deg_macro_over_participants": 15.819642010857077,
+          "n_participants": 17
+        },
+        "11": {
+          "adl_name": "Jar lid: grasp, unscrew, and place (twice)",
+          "mae_deg_macro_over_participants": 22.327609230490292,
+          "n_participants": 17
+        },
+        "12": {
+          "adl_name": "Button: pass through buttonholes (twice)",
+          "mae_deg_macro_over_participants": 12.07184051064884,
+          "n_participants": 17
+        },
+        "13": {
+          "adl_name": "Compression stockings: apply to left arm",
+          "mae_deg_macro_over_participants": 14.561877418966855,
+          "n_participants": 17
+        },
+        "14": {
+          "adl_name": "Knife: cut piece of clay",
+          "mae_deg_macro_over_participants": 17.769889270558078,
+          "n_participants": 17
+        },
+        "15": {
+          "adl_name": "Spoon: bring to mouth (five times)",
+          "mae_deg_macro_over_participants": 19.108157326193417,
+          "n_participants": 17
+        },
+        "16": {
+          "adl_name": "Pen: pick, write own name, and place",
+          "mae_deg_macro_over_participants": 18.501877504236557,
+          "n_participants": 17
+        },
+        "17": {
+          "adl_name": "Paper sheet: fold and insert into envelope",
+          "mae_deg_macro_over_participants": 15.862517076380113,
+          "n_participants": 17
+        },
+        "18": {
+          "adl_name": "Paper clip: put on envelope",
+          "mae_deg_macro_over_participants": 13.325565843021169,
+          "n_participants": 17
+        },
+        "19": {
+          "adl_name": "Keyboard: type",
+          "mae_deg_macro_over_participants": 19.923376083374023,
+          "n_participants": 17
+        },
+        "20": {
+          "adl_name": "Phone: grasp, bring to ear, and place",
+          "mae_deg_macro_over_participants": 17.370018173666562,
+          "n_participants": 17
+        },
+        "21": {
+          "adl_name": "Milk carton: pour content into jug",
+          "mae_deg_macro_over_participants": 16.300689809462604,
+          "n_participants": 17
+        },
+        "22": {
+          "adl_name": "Jug: pour content into glass",
+          "mae_deg_macro_over_participants": 20.659321504480697,
+          "n_participants": 17
+        },
+        "23": {
+          "adl_name": "Glass: pour content into jug",
+          "mae_deg_macro_over_participants": 14.269326771006865,
+          "n_participants": 17
+        },
+        "24": {
+          "adl_name": "Toothpaste tube: squeeze content on toothbrush",
+          "mae_deg_macro_over_participants": 14.783988503848805,
+          "n_participants": 17
+        },
+        "25": {
+          "adl_name": "Spray bottle: spray content on table",
+          "mae_deg_macro_over_participants": 14.97594940662384,
+          "n_participants": 16
+        },
+        "26": {
+          "adl_name": "Cloth: wipe table (5 sec)",
+          "mae_deg_macro_over_participants": 24.476847536423627,
+          "n_participants": 17
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 15.059381484985352,
+          "r2_macro": -0.16054025292396545
+        },
+        "PIP2_F": {
+          "mae_deg": 16.603227615356445,
+          "r2_macro": -0.03537030890583992
+        },
+        "MCP3_F": {
+          "mae_deg": 17.47593116760254,
+          "r2_macro": -0.0249799732118845
+        },
+        "PIP3_F": {
+          "mae_deg": 13.639945030212402,
+          "r2_macro": 0.1235453262925148
+        },
+        "MCP4_F": {
+          "mae_deg": 16.334213256835938,
+          "r2_macro": 0.11215394735336304
+        },
+        "PIP4_F": {
+          "mae_deg": 17.00105094909668,
+          "r2_macro": 0.07621113955974579
+        },
+        "MCP5_F": {
+          "mae_deg": 17.929428100585938,
+          "r2_macro": 0.1256254017353058
+        },
+        "PIP5_F": {
+          "mae_deg": 18.8614444732666,
+          "r2_macro": -0.054500315338373184
+        }
+      }
+    },
+    "gru3_clean_seed1": {
+      "macro_primary_mae_deg": 16.607212964226218,
+      "bootstrap95_participant": [
+        16.161044718237484,
+        17.09567132697386
+      ],
+      "per_participant_mae_deg": {
+        "1": 17.102548599243164,
+        "2": 15.707266807556152,
+        "3": 16.755023956298828,
+        "4": 15.572669982910156,
+        "6": 16.57442283630371,
+        "7": 15.139959335327148,
+        "8": 16.179609298706055,
+        "9": 16.211698532104492,
+        "10": 15.929286003112793,
+        "11": 19.02825927734375,
+        "12": 17.893779754638672,
+        "13": 17.077682495117188,
+        "16": 17.653520584106445,
+        "17": 16.509872436523438,
+        "19": 16.011947631835938,
+        "21": 15.551233291625977,
+        "22": 17.423839569091797
+      },
+      "per_activity_group": {
+        "pinch_small_objects": {
+          "adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "mae_deg_macro_over_participants": 12.951832154217888,
+          "n_windows": 11122
+        },
+        "turn_torque": {
+          "adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "mae_deg_macro_over_participants": 15.943355392007266,
+          "n_windows": 14093
+        },
+        "large_grasp_pour": {
+          "adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "mae_deg_macro_over_participants": 16.85540429283591,
+          "n_windows": 16633
+        },
+        "dexterous_daily": {
+          "adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "mae_deg_macro_over_participants": 16.857348834767063,
+          "n_windows": 19764
+        },
+        "common_grasp_misc": {
+          "adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "mae_deg_macro_over_participants": 18.294365658479578,
+          "n_windows": 23853
+        }
+      },
+      "per_adl": {
+        "1": {
+          "adl_name": "Coin: from table to change purse",
+          "mae_deg_macro_over_participants": 11.632054609410902,
+          "n_participants": 17
+        },
+        "2": {
+          "adl_name": "Zip: open and close",
+          "mae_deg_macro_over_participants": 12.26174752852496,
+          "n_participants": 17
+        },
+        "3": {
+          "adl_name": "Coin: from change purse to table",
+          "mae_deg_macro_over_participants": 15.571572864756865,
+          "n_participants": 17
+        },
+        "4": {
+          "adl_name": "Wooden cube: pick and place (twice)",
+          "mae_deg_macro_over_participants": 19.823004442102768,
+          "n_participants": 17
+        },
+        "5": {
+          "adl_name": "Iron: pick and place",
+          "mae_deg_macro_over_participants": 14.428131215712604,
+          "n_participants": 17
+        },
+        "6": {
+          "adl_name": "Screwdriver: grasp and screw 360 deg",
+          "mae_deg_macro_over_participants": 14.28412914276123,
+          "n_participants": 17
+        },
+        "7": {
+          "adl_name": "Nut: grasp and screw onto bolt",
+          "mae_deg_macro_over_participants": 12.649760919458727,
+          "n_participants": 17
+        },
+        "8": {
+          "adl_name": "Key: grasp, insert into lock, and turn 180 deg",
+          "mae_deg_macro_over_participants": 14.931201037238626,
+          "n_participants": 17
+        },
+        "9": {
+          "adl_name": "Door handle: turn 30 deg",
+          "mae_deg_macro_over_participants": 16.835234698127298,
+          "n_participants": 17
+        },
+        "10": {
+          "adl_name": "Shoelaces: tie",
+          "mae_deg_macro_over_participants": 15.951346229104434,
+          "n_participants": 17
+        },
+        "11": {
+          "adl_name": "Jar lid: grasp, unscrew, and place (twice)",
+          "mae_deg_macro_over_participants": 21.650651987861185,
+          "n_participants": 17
+        },
+        "12": {
+          "adl_name": "Button: pass through buttonholes (twice)",
+          "mae_deg_macro_over_participants": 12.0374636369593,
+          "n_participants": 17
+        },
+        "13": {
+          "adl_name": "Compression stockings: apply to left arm",
+          "mae_deg_macro_over_participants": 14.106254072750316,
+          "n_participants": 17
+        },
+        "14": {
+          "adl_name": "Knife: cut piece of clay",
+          "mae_deg_macro_over_participants": 17.275778826545267,
+          "n_participants": 17
+        },
+        "15": {
+          "adl_name": "Spoon: bring to mouth (five times)",
+          "mae_deg_macro_over_participants": 18.148255348205566,
+          "n_participants": 17
+        },
+        "16": {
+          "adl_name": "Pen: pick, write own name, and place",
+          "mae_deg_macro_over_participants": 17.77663253335392,
+          "n_participants": 17
+        },
+        "17": {
+          "adl_name": "Paper sheet: fold and insert into envelope",
+          "mae_deg_macro_over_participants": 15.784011896918802,
+          "n_participants": 17
+        },
+        "18": {
+          "adl_name": "Paper clip: put on envelope",
+          "mae_deg_macro_over_participants": 13.291287534377155,
+          "n_participants": 17
+        },
+        "19": {
+          "adl_name": "Keyboard: type",
+          "mae_deg_macro_over_participants": 20.06446916916791,
+          "n_participants": 17
+        },
+        "20": {
+          "adl_name": "Phone: grasp, bring to ear, and place",
+          "mae_deg_macro_over_participants": 17.70892283495735,
+          "n_participants": 17
+        },
+        "21": {
+          "adl_name": "Milk carton: pour content into jug",
+          "mae_deg_macro_over_participants": 16.50762513104607,
+          "n_participants": 17
+        },
+        "22": {
+          "adl_name": "Jug: pour content into glass",
+          "mae_deg_macro_over_participants": 20.914640370537253,
+          "n_participants": 17
+        },
+        "23": {
+          "adl_name": "Glass: pour content into jug",
+          "mae_deg_macro_over_participants": 13.982056842130774,
+          "n_participants": 17
+        },
+        "24": {
+          "adl_name": "Toothpaste tube: squeeze content on toothbrush",
+          "mae_deg_macro_over_participants": 14.665345360251035,
+          "n_participants": 17
+        },
+        "25": {
+          "adl_name": "Spray bottle: spray content on table",
+          "mae_deg_macro_over_participants": 15.082880675792694,
+          "n_participants": 16
+        },
+        "26": {
+          "adl_name": "Cloth: wipe table (5 sec)",
+          "mae_deg_macro_over_participants": 25.021114012774298,
+          "n_participants": 17
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 15.019301414489746,
+          "r2_macro": -0.1551455557346344
+        },
+        "PIP2_F": {
+          "mae_deg": 16.70389747619629,
+          "r2_macro": -0.054076794534921646
+        },
+        "MCP3_F": {
+          "mae_deg": 17.503616333007812,
+          "r2_macro": -0.022271594032645226
+        },
+        "PIP3_F": {
+          "mae_deg": 13.708577156066895,
+          "r2_macro": 0.11474880576133728
+        },
+        "MCP4_F": {
+          "mae_deg": 16.436397552490234,
+          "r2_macro": 0.10606998950242996
+        },
+        "PIP4_F": {
+          "mae_deg": 16.848649978637695,
+          "r2_macro": 0.0885978639125824
+        },
+        "MCP5_F": {
+          "mae_deg": 17.894678115844727,
+          "r2_macro": 0.13410596549510956
+        },
+        "PIP5_F": {
+          "mae_deg": 18.742584228515625,
+          "r2_macro": -0.03707561269402504
+        }
+      }
+    },
+    "gru3_clean_seed2": {
+      "macro_primary_mae_deg": 16.81755032258875,
+      "bootstrap95_participant": [
+        16.333013211979587,
+        17.35000553972581
+      ],
+      "per_participant_mae_deg": {
+        "1": 17.61807632446289,
+        "2": 15.490915298461914,
+        "3": 17.401578903198242,
+        "4": 15.805986404418945,
+        "6": 17.054397583007812,
+        "7": 15.430334091186523,
+        "8": 16.162755966186523,
+        "9": 16.593412399291992,
+        "10": 16.021839141845703,
+        "11": 19.540956497192383,
+        "12": 17.67416000366211,
+        "13": 17.062334060668945,
+        "16": 17.73650360107422,
+        "17": 16.949583053588867,
+        "19": 15.974945068359375,
+        "21": 15.602697372436523,
+        "22": 17.77787971496582
+      },
+      "per_activity_group": {
+        "pinch_small_objects": {
+          "adls": [
+            1,
+            2,
+            3,
+            12,
+            18
+          ],
+          "mae_deg_macro_over_participants": 12.90993875615737,
+          "n_windows": 11122
+        },
+        "turn_torque": {
+          "adls": [
+            6,
+            7,
+            8,
+            9,
+            11
+          ],
+          "mae_deg_macro_over_participants": 15.608408423031078,
+          "n_windows": 14093
+        },
+        "large_grasp_pour": {
+          "adls": [
+            5,
+            20,
+            21,
+            22,
+            23
+          ],
+          "mae_deg_macro_over_participants": 16.838013144100415,
+          "n_windows": 16633
+        },
+        "dexterous_daily": {
+          "adls": [
+            10,
+            13,
+            14,
+            15,
+            16
+          ],
+          "mae_deg_macro_over_participants": 18.26280756557689,
+          "n_windows": 19764
+        },
+        "common_grasp_misc": {
+          "adls": [
+            4,
+            17,
+            19,
+            24,
+            25,
+            26
+          ],
+          "mae_deg_macro_over_participants": 18.105777235592114,
+          "n_windows": 23853
+        }
+      },
+      "per_adl": {
+        "1": {
+          "adl_name": "Coin: from table to change purse",
+          "mae_deg_macro_over_participants": 11.362595782560462,
+          "n_participants": 17
+        },
+        "2": {
+          "adl_name": "Zip: open and close",
+          "mae_deg_macro_over_participants": 12.679376209483427,
+          "n_participants": 17
+        },
+        "3": {
+          "adl_name": "Coin: from change purse to table",
+          "mae_deg_macro_over_participants": 15.203101999619427,
+          "n_participants": 17
+        },
+        "4": {
+          "adl_name": "Wooden cube: pick and place (twice)",
+          "mae_deg_macro_over_participants": 20.574684816248276,
+          "n_participants": 17
+        },
+        "5": {
+          "adl_name": "Iron: pick and place",
+          "mae_deg_macro_over_participants": 14.25527151893167,
+          "n_participants": 17
+        },
+        "6": {
+          "adl_name": "Screwdriver: grasp and screw 360 deg",
+          "mae_deg_macro_over_participants": 14.28678669649012,
+          "n_participants": 17
+        },
+        "7": {
+          "adl_name": "Nut: grasp and screw onto bolt",
+          "mae_deg_macro_over_participants": 12.70439624786377,
+          "n_participants": 17
+        },
+        "8": {
+          "adl_name": "Key: grasp, insert into lock, and turn 180 deg",
+          "mae_deg_macro_over_participants": 14.072192248176126,
+          "n_participants": 17
+        },
+        "9": {
+          "adl_name": "Door handle: turn 30 deg",
+          "mae_deg_macro_over_participants": 15.751131843118106,
+          "n_participants": 17
+        },
+        "10": {
+          "adl_name": "Shoelaces: tie",
+          "mae_deg_macro_over_participants": 15.952431061688591,
+          "n_participants": 17
+        },
+        "11": {
+          "adl_name": "Jar lid: grasp, unscrew, and place (twice)",
+          "mae_deg_macro_over_participants": 21.19960930768181,
+          "n_participants": 17
+        },
+        "12": {
+          "adl_name": "Button: pass through buttonholes (twice)",
+          "mae_deg_macro_over_participants": 12.017538912156049,
+          "n_participants": 17
+        },
+        "13": {
+          "adl_name": "Compression stockings: apply to left arm",
+          "mae_deg_macro_over_participants": 14.799620852750891,
+          "n_participants": 17
+        },
+        "14": {
+          "adl_name": "Knife: cut piece of clay",
+          "mae_deg_macro_over_participants": 19.328720765955307,
+          "n_participants": 17
+        },
+        "15": {
+          "adl_name": "Spoon: bring to mouth (five times)",
+          "mae_deg_macro_over_participants": 19.890005953171674,
+          "n_participants": 17
+        },
+        "16": {
+          "adl_name": "Pen: pick, write own name, and place",
+          "mae_deg_macro_over_participants": 20.03453596900491,
+          "n_participants": 17
+        },
+        "17": {
+          "adl_name": "Paper sheet: fold and insert into envelope",
+          "mae_deg_macro_over_participants": 15.861113211687874,
+          "n_participants": 17
+        },
+        "18": {
+          "adl_name": "Paper clip: put on envelope",
+          "mae_deg_macro_over_participants": 13.3001267489265,
+          "n_participants": 17
+        },
+        "19": {
+          "adl_name": "Keyboard: type",
+          "mae_deg_macro_over_participants": 19.473654186024387,
+          "n_participants": 17
+        },
+        "20": {
+          "adl_name": "Phone: grasp, bring to ear, and place",
+          "mae_deg_macro_over_participants": 17.9383627947639,
+          "n_participants": 17
+        },
+        "21": {
+          "adl_name": "Milk carton: pour content into jug",
+          "mae_deg_macro_over_participants": 16.321497019599466,
+          "n_participants": 17
+        },
+        "22": {
+          "adl_name": "Jug: pour content into glass",
+          "mae_deg_macro_over_participants": 20.789739159976733,
+          "n_participants": 17
+        },
+        "23": {
+          "adl_name": "Glass: pour content into jug",
+          "mae_deg_macro_over_participants": 14.316192739150104,
+          "n_participants": 17
+        },
+        "24": {
+          "adl_name": "Toothpaste tube: squeeze content on toothbrush",
+          "mae_deg_macro_over_participants": 14.394235835355872,
+          "n_participants": 17
+        },
+        "25": {
+          "adl_name": "Spray bottle: spray content on table",
+          "mae_deg_macro_over_participants": 14.95982450246811,
+          "n_participants": 16
+        },
+        "26": {
+          "adl_name": "Cloth: wipe table (5 sec)",
+          "mae_deg_macro_over_participants": 24.337930230533374,
+          "n_participants": 17
+        }
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 15.208296775817871,
+          "r2_macro": -0.14548155665397644
+        },
+        "PIP2_F": {
+          "mae_deg": 16.527950286865234,
+          "r2_macro": -0.0027530088555067778
+        },
+        "MCP3_F": {
+          "mae_deg": 17.58263397216797,
+          "r2_macro": -0.01752997189760208
+        },
+        "PIP3_F": {
+          "mae_deg": 13.884149551391602,
+          "r2_macro": 0.10399734973907471
+        },
+        "MCP4_F": {
+          "mae_deg": 16.689468383789062,
+          "r2_macro": 0.10195095092058182
+        },
+        "PIP4_F": {
+          "mae_deg": 17.43068504333496,
+          "r2_macro": 0.043955884873867035
+        },
+        "MCP5_F": {
+          "mae_deg": 18.100746154785156,
+          "r2_macro": 0.12270323187112808
+        },
+        "PIP5_F": {
+          "mae_deg": 19.116470336914062,
+          "r2_macro": -0.06974342465400696
+        }
+      }
+    },
+    "gru7": {
+      "macro_primary_mae_deg_mean_over_seeds": 16.517900429519955,
+      "macro_primary_mae_deg_std_over_seeds": 0.11583684020080068,
+      "macro_primary_mae_deg_per_seed": [
+        16.639268706826602,
+        16.505903861101935,
+        16.40852872063132
+      ],
+      "per_participant_mae_deg_mean_over_seeds": {
+        "1": 18.006549835205078,
+        "2": 15.506069819132486,
+        "3": 16.78784243265788,
+        "4": 15.337108294169107,
+        "6": 16.553953170776367,
+        "7": 14.826852480570475,
+        "8": 16.600924809773762,
+        "9": 17.06724739074707,
+        "10": 15.942546844482422,
+        "11": 19.019127527872723,
+        "12": 16.858861287434895,
+        "13": 16.796284357706707,
+        "16": 16.675652186075848,
+        "17": 15.511214892069498,
+        "19": 16.938239415486652,
+        "21": 15.554189999898275,
+        "22": 16.82164255777995
+      },
+      "bootstrap95_participant_macro_mean_over_seeds": [
+        16.05595687464172,
+        17.018420885590945
+      ],
+      "seed_ensemble_of_predictions": {
+        "macro_primary_mae_deg": 16.243876962100757,
+        "bootstrap95_participant": [
+          15.77702831661,
+          16.725631488070768
+        ],
+        "per_participant_mae_deg": {
+          "1": 17.68033790588379,
+          "2": 15.234819412231445,
+          "3": 16.493101119995117,
+          "4": 15.068296432495117,
+          "6": 16.276737213134766,
+          "7": 14.555901527404785,
+          "8": 16.33521842956543,
+          "9": 16.820772171020508,
+          "10": 15.697330474853516,
+          "11": 18.755718231201172,
+          "12": 16.510725021362305,
+          "13": 16.53025245666504,
+          "16": 16.362977981567383,
+          "17": 15.22783374786377,
+          "19": 16.751995086669922,
+          "21": 15.333625793457031,
+          "22": 16.510265350341797
+        },
+        "per_activity_group": {
+          "pinch_small_objects": {
+            "adls": [
+              1,
+              2,
+              3,
+              12,
+              18
+            ],
+            "mae_deg_macro_over_participants": 12.359111393199248,
+            "n_windows": 11122
+          },
+          "turn_torque": {
+            "adls": [
+              6,
+              7,
+              8,
+              9,
+              11
+            ],
+            "mae_deg_macro_over_participants": 14.813664829029756,
+            "n_windows": 14093
+          },
+          "large_grasp_pour": {
+            "adls": [
+              5,
+              20,
+              21,
+              22,
+              23
+            ],
+            "mae_deg_macro_over_participants": 17.0971336925731,
+            "n_windows": 16633
+          },
+          "dexterous_daily": {
+            "adls": [
+              10,
+              13,
+              14,
+              15,
+              16
+            ],
+            "mae_deg_macro_over_participants": 16.809774286606732,
+            "n_windows": 19764
+          },
+          "common_grasp_misc": {
+            "adls": [
+              4,
+              17,
+              19,
+              24,
+              25,
+              26
+            ],
+            "mae_deg_macro_over_participants": 17.78635524300968,
+            "n_windows": 23853
+          }
+        },
+        "per_adl": {
+          "1": {
+            "adl_name": "Coin: from table to change purse",
+            "mae_deg_macro_over_participants": 11.025457718793083,
+            "n_participants": 17
+          },
+          "2": {
+            "adl_name": "Zip: open and close",
+            "mae_deg_macro_over_participants": 11.318979936487535,
+            "n_participants": 17
+          },
+          "3": {
+            "adl_name": "Coin: from change purse to table",
+            "mae_deg_macro_over_participants": 15.342445541830624,
+            "n_participants": 17
+          },
+          "4": {
+            "adl_name": "Wooden cube: pick and place (twice)",
+            "mae_deg_macro_over_participants": 20.36806319741642,
+            "n_participants": 17
+          },
+          "5": {
+            "adl_name": "Iron: pick and place",
+            "mae_deg_macro_over_participants": 15.275305916281308,
+            "n_participants": 17
+          },
+          "6": {
+            "adl_name": "Screwdriver: grasp and screw 360 deg",
+            "mae_deg_macro_over_participants": 13.627609140732709,
+            "n_participants": 17
+          },
+          "7": {
+            "adl_name": "Nut: grasp and screw onto bolt",
+            "mae_deg_macro_over_participants": 12.434291334713206,
+            "n_participants": 17
+          },
+          "8": {
+            "adl_name": "Key: grasp, insert into lock, and turn 180 deg",
+            "mae_deg_macro_over_participants": 12.414822578430176,
+            "n_participants": 17
+          },
+          "9": {
+            "adl_name": "Door handle: turn 30 deg",
+            "mae_deg_macro_over_participants": 15.614507338579964,
+            "n_participants": 17
+          },
+          "10": {
+            "adl_name": "Shoelaces: tie",
+            "mae_deg_macro_over_participants": 15.443676050971536,
+            "n_participants": 17
+          },
+          "11": {
+            "adl_name": "Jar lid: grasp, unscrew, and place (twice)",
+            "mae_deg_macro_over_participants": 20.08365485247444,
+            "n_participants": 17
+          },
+          "12": {
+            "adl_name": "Button: pass through buttonholes (twice)",
+            "mae_deg_macro_over_participants": 11.543235947104062,
+            "n_participants": 17
+          },
+          "13": {
+            "adl_name": "Compression stockings: apply to left arm",
+            "mae_deg_macro_over_participants": 14.230898071737851,
+            "n_participants": 17
+          },
+          "14": {
+            "adl_name": "Knife: cut piece of clay",
+            "mae_deg_macro_over_participants": 16.840004864860983,
+            "n_participants": 17
+          },
+          "15": {
+            "adl_name": "Spoon: bring to mouth (five times)",
+            "mae_deg_macro_over_participants": 18.768301571116726,
+            "n_participants": 17
+          },
+          "16": {
+            "adl_name": "Pen: pick, write own name, and place",
+            "mae_deg_macro_over_participants": 17.647467837614172,
+            "n_participants": 17
+          },
+          "17": {
+            "adl_name": "Paper sheet: fold and insert into envelope",
+            "mae_deg_macro_over_participants": 15.644619212431067,
+            "n_participants": 17
+          },
+          "18": {
+            "adl_name": "Paper clip: put on envelope",
+            "mae_deg_macro_over_participants": 12.561806005590102,
+            "n_participants": 17
+          },
+          "19": {
+            "adl_name": "Keyboard: type",
+            "mae_deg_macro_over_participants": 18.95017500484691,
+            "n_participants": 17
+          },
+          "20": {
+            "adl_name": "Phone: grasp, bring to ear, and place",
+            "mae_deg_macro_over_participants": 16.973296614254224,
+            "n_participants": 17
+          },
+          "21": {
+            "adl_name": "Milk carton: pour content into jug",
+            "mae_deg_macro_over_participants": 17.73351994682761,
+            "n_participants": 17
+          },
+          "22": {
+            "adl_name": "Jug: pour content into glass",
+            "mae_deg_macro_over_participants": 19.45618175057804,
+            "n_participants": 17
+          },
+          "23": {
+            "adl_name": "Glass: pour content into jug",
+            "mae_deg_macro_over_participants": 13.986665333018584,
+            "n_participants": 17
+          },
+          "24": {
+            "adl_name": "Toothpaste tube: squeeze content on toothbrush",
+            "mae_deg_macro_over_participants": 13.294954356025247,
+            "n_participants": 17
+          },
+          "25": {
+            "adl_name": "Spray bottle: spray content on table",
+            "mae_deg_macro_over_participants": 15.131126046180725,
+            "n_participants": 16
+          },
+          "26": {
+            "adl_name": "Cloth: wipe table (5 sec)",
+            "mae_deg_macro_over_participants": 24.4208262387444,
+            "n_participants": 17
+          }
+        },
+        "per_joint": {
+          "MCP2_F": {
+            "mae_deg": 14.401626586914062,
+            "r2_macro": -0.06580454111099243
+          },
+          "PIP2_F": {
+            "mae_deg": 16.97013282775879,
+            "r2_macro": -0.0933011993765831
+          },
+          "MCP3_F": {
+            "mae_deg": 17.02005958557129,
+            "r2_macro": 0.028964050114154816
+          },
+          "PIP3_F": {
+            "mae_deg": 13.274499893188477,
+            "r2_macro": 0.1639869660139084
+          },
+          "MCP4_F": {
+            "mae_deg": 16.27056312561035,
+            "r2_macro": 0.1350562572479248
+          },
+          "PIP4_F": {
+            "mae_deg": 16.302358627319336,
+            "r2_macro": 0.13376207649707794
+          },
+          "MCP5_F": {
+            "mae_deg": 17.77552032470703,
+            "r2_macro": 0.14422021806240082
+          },
+          "PIP5_F": {
+            "mae_deg": 17.936262130737305,
+            "r2_macro": 0.030253466218709946
+          }
+        }
+      }
+    },
+    "gru3_clean": {
+      "macro_primary_mae_deg_mean_over_seeds": 16.67928041196337,
+      "macro_primary_mae_deg_std_over_seeds": 0.11978115732486033,
+      "macro_primary_mae_deg_per_seed": [
+        16.613077949075137,
+        16.607212964226218,
+        16.81755032258875
+      ],
+      "per_participant_mae_deg_mean_over_seeds": {
+        "1": 17.260112126668293,
+        "2": 15.593968391418457,
+        "3": 17.001298268636067,
+        "4": 15.656190236409506,
+        "6": 16.66766421000163,
+        "7": 15.235431671142578,
+        "8": 16.18108367919922,
+        "9": 16.371795018513996,
+        "10": 15.960920015970865,
+        "11": 19.176406224568684,
+        "12": 17.749907811482746,
+        "13": 17.098644892374676,
+        "16": 17.720075607299805,
+        "17": 16.679955800374348,
+        "19": 15.991433461507162,
+        "21": 15.534713745117188,
+        "22": 17.66816584269206
+      },
+      "bootstrap95_participant_macro_mean_over_seeds": [
+        16.228501548954082,
+        17.175389351096804
+      ],
+      "seed_ensemble_of_predictions": {
+        "macro_primary_mae_deg": 16.46425370609059,
+        "bootstrap95_participant": [
+          16.007022342962376,
+          16.960418329519385
+        ],
+        "per_participant_mae_deg": {
+          "1": 17.063417434692383,
+          "2": 15.33029842376709,
+          "3": 16.753585815429688,
+          "4": 15.4169282913208,
+          "6": 16.467361450195312,
+          "7": 14.997686386108398,
+          "8": 16.003286361694336,
+          "9": 16.117725372314453,
+          "10": 15.744003295898438,
+          "11": 18.951868057250977,
+          "12": 17.500703811645508,
+          "13": 16.92441177368164,
+          "16": 17.524343490600586,
+          "17": 16.455432891845703,
+          "19": 15.811861991882324,
+          "21": 15.358935356140137,
+          "22": 17.470462799072266
+        },
+        "per_activity_group": {
+          "pinch_small_objects": {
+            "adls": [
+              1,
+              2,
+              3,
+              12,
+              18
+            ],
+            "mae_deg_macro_over_participants": 12.663821725284352,
+            "n_windows": 11122
+          },
+          "turn_torque": {
+            "adls": [
+              6,
+              7,
+              8,
+              9,
+              11
+            ],
+            "mae_deg_macro_over_participants": 15.497392542221966,
+            "n_windows": 14093
+          },
+          "large_grasp_pour": {
+            "adls": [
+              5,
+              20,
+              21,
+              22,
+              23
+            ],
+            "mae_deg_macro_over_participants": 16.488188182606418,
+            "n_windows": 16633
+          },
+          "dexterous_daily": {
+            "adls": [
+              10,
+              13,
+              14,
+              15,
+              16
+            ],
+            "mae_deg_macro_over_participants": 17.268541055567123,
+            "n_windows": 19764
+          },
+          "common_grasp_misc": {
+            "adls": [
+              4,
+              17,
+              19,
+              24,
+              25,
+              26
+            ],
+            "mae_deg_macro_over_participants": 18.09583147834329,
+            "n_windows": 23853
+          }
+        },
+        "per_adl": {
+          "1": {
+            "adl_name": "Coin: from table to change purse",
+            "mae_deg_macro_over_participants": 11.170664001913632,
+            "n_participants": 17
+          },
+          "2": {
+            "adl_name": "Zip: open and close",
+            "mae_deg_macro_over_participants": 12.296146953807158,
+            "n_participants": 17
+          },
+          "3": {
+            "adl_name": "Coin: from change purse to table",
+            "mae_deg_macro_over_participants": 14.952366772819968,
+            "n_participants": 17
+          },
+          "4": {
+            "adl_name": "Wooden cube: pick and place (twice)",
+            "mae_deg_macro_over_participants": 19.99226261587704,
+            "n_participants": 17
+          },
+          "5": {
+            "adl_name": "Iron: pick and place",
+            "mae_deg_macro_over_participants": 14.109879213220934,
+            "n_participants": 17
+          },
+          "6": {
+            "adl_name": "Screwdriver: grasp and screw 360 deg",
+            "mae_deg_macro_over_participants": 13.903081220739027,
+            "n_participants": 17
+          },
+          "7": {
+            "adl_name": "Nut: grasp and screw onto bolt",
+            "mae_deg_macro_over_participants": 12.2424638411578,
+            "n_participants": 17
+          },
+          "8": {
+            "adl_name": "Key: grasp, insert into lock, and turn 180 deg",
+            "mae_deg_macro_over_participants": 14.125790259417366,
+            "n_participants": 17
+          },
+          "9": {
+            "adl_name": "Door handle: turn 30 deg",
+            "mae_deg_macro_over_participants": 15.884703523972455,
+            "n_participants": 17
+          },
+          "10": {
+            "adl_name": "Shoelaces: tie",
+            "mae_deg_macro_over_participants": 15.708098804249483,
+            "n_participants": 17
+          },
+          "11": {
+            "adl_name": "Jar lid: grasp, unscrew, and place (twice)",
+            "mae_deg_macro_over_participants": 21.546460207770853,
+            "n_participants": 17
+          },
+          "12": {
+            "adl_name": "Button: pass through buttonholes (twice)",
+            "mae_deg_macro_over_participants": 11.805027288549086,
+            "n_participants": 17
+          },
+          "13": {
+            "adl_name": "Compression stockings: apply to left arm",
+            "mae_deg_macro_over_participants": 14.228069866404814,
+            "n_participants": 17
+          },
+          "14": {
+            "adl_name": "Knife: cut piece of clay",
+            "mae_deg_macro_over_participants": 17.82148759505328,
+            "n_participants": 17
+          },
+          "15": {
+            "adl_name": "Spoon: bring to mouth (five times)",
+            "mae_deg_macro_over_participants": 18.894948903252097,
+            "n_participants": 17
+          },
+          "16": {
+            "adl_name": "Pen: pick, write own name, and place",
+            "mae_deg_macro_over_participants": 18.563043538261862,
+            "n_participants": 17
+          },
+          "17": {
+            "adl_name": "Paper sheet: fold and insert into envelope",
+            "mae_deg_macro_over_participants": 15.717648450066061,
+            "n_participants": 17
+          },
+          "18": {
+            "adl_name": "Paper clip: put on envelope",
+            "mae_deg_macro_over_participants": 13.097523857565488,
+            "n_participants": 17
+          },
+          "19": {
+            "adl_name": "Keyboard: type",
+            "mae_deg_macro_over_participants": 19.73123281142291,
+            "n_participants": 17
+          },
+          "20": {
+            "adl_name": "Phone: grasp, bring to ear, and place",
+            "mae_deg_macro_over_participants": 17.33943125780891,
+            "n_participants": 17
+          },
+          "21": {
+            "adl_name": "Milk carton: pour content into jug",
+            "mae_deg_macro_over_participants": 15.979266447179457,
+            "n_participants": 17
+          },
+          "22": {
+            "adl_name": "Jug: pour content into glass",
+            "mae_deg_macro_over_participants": 20.652264875524185,
+            "n_participants": 17
+          },
+          "23": {
+            "adl_name": "Glass: pour content into jug",
+            "mae_deg_macro_over_participants": 13.829328032100902,
+            "n_participants": 17
+          },
+          "24": {
+            "adl_name": "Toothpaste tube: squeeze content on toothbrush",
+            "mae_deg_macro_over_participants": 14.454414031084847,
+            "n_participants": 17
+          },
+          "25": {
+            "adl_name": "Spray bottle: spray content on table",
+            "mae_deg_macro_over_participants": 14.853763461112976,
+            "n_participants": 16
+          },
+          "26": {
+            "adl_name": "Cloth: wipe table (5 sec)",
+            "mae_deg_macro_over_participants": 24.55965737735524,
+            "n_participants": 17
+          }
+        },
+        "per_joint": {
+          "MCP2_F": {
+            "mae_deg": 14.928372383117676,
+            "r2_macro": -0.12630914151668549
+          },
+          "PIP2_F": {
+            "mae_deg": 16.441627502441406,
+            "r2_macro": -0.008840056136250496
+          },
+          "MCP3_F": {
+            "mae_deg": 17.280590057373047,
+            "r2_macro": 0.006955844350159168
+          },
+          "PIP3_F": {
+            "mae_deg": 13.540939331054688,
+            "r2_macro": 0.13809016346931458
+          },
+          "MCP4_F": {
+            "mae_deg": 16.237884521484375,
+            "r2_macro": 0.13498741388320923
+          },
+          "PIP4_F": {
+            "mae_deg": 16.85740852355957,
+            "r2_macro": 0.09544698894023895
+          },
+          "MCP5_F": {
+            "mae_deg": 17.73735237121582,
+            "r2_macro": 0.15448527038097382
+          },
+          "PIP5_F": {
+            "mae_deg": 18.689855575561523,
+            "r2_macro": -0.025887927040457726
+          }
         }
       }
     },
@@ -842,6 +3309,90 @@
     }
   },
   "paired_comparisons_group_out": {
+    "gru7_minus_median_pose": {
+      "mean_diff_deg": -2.7999421661975332,
+      "bootstrap95_participant": [
+        -3.2124388877083274,
+        -2.3831969466863896
+      ],
+      "per_participant_diff_deg": {
+        "1": -2.4778614044189453,
+        "2": -2.784402211507162,
+        "3": -2.7415841420491525,
+        "4": -2.599573453267416,
+        "6": -4.277578353881836,
+        "7": -1.540878613789877,
+        "8": -2.881926218668621,
+        "9": -3.4384918212890625,
+        "10": -3.658344268798828,
+        "11": -4.179457982381184,
+        "12": -2.9932295481363944,
+        "13": -1.9529450734456368,
+        "16": -2.080220540364582,
+        "17": -3.8913768132527675,
+        "19": -1.041664759318035,
+        "21": -2.2215973536173497,
+        "22": -2.8378842671712228
+      },
+      "better_participants": 17,
+      "n_participants": 17
+    },
+    "gru3_clean_minus_median_pose": {
+      "mean_diff_deg": -2.638562183754117,
+      "bootstrap95_participant": [
+        -3.102835306466795,
+        -2.1800963789808985
+      ],
+      "per_participant_diff_deg": {
+        "1": -3.2242991129557304,
+        "2": -2.6965036392211914,
+        "3": -2.5281283060709647,
+        "4": -2.2804915110270176,
+        "6": -4.163867314656574,
+        "7": -1.1322994232177734,
+        "8": -3.301767349243164,
+        "9": -4.133944193522137,
+        "10": -3.6399710973103847,
+        "11": -4.0221792856852225,
+        "12": -2.102183024088543,
+        "13": -1.650584538777668,
+        "16": -1.035797119140625,
+        "17": -2.722635904947918,
+        "19": -1.9884707132975254,
+        "21": -2.2410736083984375,
+        "22": -1.9913609822591134
+      },
+      "better_participants": 17,
+      "n_participants": 17
+    },
+    "gru3_clean_minus_gru7": {
+      "mean_diff_deg": 0.16137998244341661,
+      "bootstrap95_participant": [
+        -0.12556449665742767,
+        0.4383535721722766
+      ],
+      "per_participant_diff_deg": {
+        "1": -0.746437708536785,
+        "2": 0.08789857228597064,
+        "3": 0.21345583597818774,
+        "4": 0.3190819422403983,
+        "6": 0.1137110392252616,
+        "7": 0.40857919057210346,
+        "8": -0.4198411305745431,
+        "9": -0.6954523722330741,
+        "10": 0.01837317148844342,
+        "11": 0.15727869669596117,
+        "12": 0.8910465240478516,
+        "13": 0.30236053466796875,
+        "16": 1.0444234212239571,
+        "17": 1.1687409083048497,
+        "19": -0.9468059539794904,
+        "21": -0.01947625478108783,
+        "22": 0.8465232849121094
+      },
+      "better_participants": 5,
+      "n_participants": 17
+    },
     "ridge7_minus_median_pose": {
       "mean_diff_deg": -1.7871465682983398,
       "bootstrap95_participant": [
@@ -929,26 +3480,26 @@
   },
   "leave_one_adl_out_ridge_median": {
     "median_pose": {
-      "macro_primary_mae_deg": 18.869545543895047,
+      "macro_primary_mae_deg": 18.869545599993536,
       "bootstrap95_participant": [
-        18.181793072644403,
-        19.589874006720148
+        18.20383620963377,
+        19.579487172295064
       ],
       "per_participant_mae_deg": {
         "1": 19.918197631835938,
-        "2": 17.830551147460938,
-        "3": 19.085289001464844,
+        "2": 17.830549240112305,
+        "3": 19.085290908813477,
         "4": 17.612010955810547,
         "6": 20.541582107543945,
-        "7": 15.929780960083008,
+        "7": 15.929780006408691,
         "8": 19.02194595336914,
-        "9": 20.123882293701172,
+        "9": 20.123884201049805,
         "10": 19.001131057739258,
         "11": 22.68117332458496,
         "12": 19.35602378845215,
-        "13": 18.24919319152832,
+        "13": 18.249191284179688,
         "16": 18.10978889465332,
-        "17": 18.985803604125977,
+        "17": 18.98580551147461,
         "19": 17.672748565673828,
         "21": 17.374950408935547,
         "22": 19.28822135925293
@@ -973,7 +3524,7 @@
             9,
             11
           ],
-          "mae_deg_macro_over_participants": 16.63994385214413,
+          "mae_deg_macro_over_participants": 16.63994373994715,
           "n_windows": 14093
         },
         "large_grasp_pour": {
@@ -995,7 +3546,7 @@
             15,
             16
           ],
-          "mae_deg_macro_over_participants": 19.98672608768239,
+          "mae_deg_macro_over_participants": 19.98672586328843,
           "n_windows": 19764
         },
         "common_grasp_misc": {
@@ -1007,7 +3558,7 @@
             25,
             26
           ],
-          "mae_deg_macro_over_participants": 20.56208902246812,
+          "mae_deg_macro_over_participants": 20.562089134665097,
           "n_windows": 23853
         }
       },
@@ -1146,35 +3697,35 @@
       "per_joint": {
         "MCP2_F": {
           "mae_deg": 15.84353256225586,
-          "r2_macro": -0.15974079160129323
+          "r2_macro": -0.15974079072475433
         },
         "PIP2_F": {
           "mae_deg": 18.000041961669922,
-          "r2_macro": -0.10446788282955394
+          "r2_macro": -0.10446788370609283
         },
         "MCP3_F": {
           "mae_deg": 19.458276748657227,
-          "r2_macro": -0.13558472605312571
+          "r2_macro": -0.13558471202850342
         },
         "PIP3_F": {
           "mae_deg": 15.894105911254883,
-          "r2_macro": -0.12555576773250804
+          "r2_macro": -0.12555576860904694
         },
         "MCP4_F": {
           "mae_deg": 20.283185958862305,
-          "r2_macro": -0.10756684752071605
+          "r2_macro": -0.10756684839725494
         },
         "PIP4_F": {
           "mae_deg": 19.27781105041504,
-          "r2_macro": -0.12515434798072367
+          "r2_macro": -0.12515436112880707
         },
         "MCP5_F": {
           "mae_deg": 21.874862670898438,
-          "r2_macro": -0.1185235346064848
+          "r2_macro": -0.11852353811264038
         },
         "PIP5_F": {
           "mae_deg": 20.32455062866211,
-          "r2_macro": -0.10435403094572179
+          "r2_macro": -0.10435403138399124
         }
       }
     },
@@ -1681,29 +4232,29 @@
   },
   "double_holdout_loso_x_group_ridge_median": {
     "median_pose": {
-      "macro_primary_mae_deg": 19.378927118637982,
+      "macro_primary_mae_deg": 19.378926782047046,
       "bootstrap95_participant": [
-        18.71157586995293,
-        20.091870352801152
+        18.705517530441284,
+        20.103746714311487
       ],
       "per_participant_mae_deg": {
         "1": 20.507299423217773,
-        "2": 18.338937759399414,
+        "2": 18.33893585205078,
         "3": 19.57087516784668,
         "4": 17.949472427368164,
-        "6": 20.853334426879883,
+        "6": 20.85333251953125,
         "7": 16.492332458496094,
         "8": 19.529926300048828,
-        "9": 20.533679962158203,
-        "10": 19.59503173828125,
+        "9": 20.533681869506836,
+        "10": 19.595029830932617,
         "11": 23.208839416503906,
         "12": 19.952924728393555,
-        "13": 18.843338012695312,
-        "16": 18.775646209716797,
+        "13": 18.84333610534668,
+        "16": 18.775644302368164,
         "17": 19.71923828125,
         "19": 18.001609802246094,
         "21": 17.842424392700195,
-        "22": 19.726850509643555
+        "22": 19.726852416992188
       },
       "per_activity_group": {
         "pinch_small_objects": {
@@ -1759,7 +4310,7 @@
             25,
             26
           ],
-          "mae_deg_macro_over_participants": 21.421399172614603,
+          "mae_deg_macro_over_participants": 21.421399060417624,
           "n_windows": 23853
         }
       },
@@ -1898,31 +4449,31 @@
       "per_joint": {
         "MCP2_F": {
           "mae_deg": 16.106847763061523,
-          "r2_macro": -0.18750382170957677
+          "r2_macro": -0.18750381469726562
         },
         "PIP2_F": {
           "mae_deg": 18.26858901977539,
-          "r2_macro": -0.13051270036136403
+          "r2_macro": -0.13051268458366394
         },
         "MCP3_F": {
           "mae_deg": 19.666746139526367,
-          "r2_macro": -0.15774994036730597
+          "r2_macro": -0.1577499359846115
         },
         "PIP3_F": {
           "mae_deg": 16.559221267700195,
-          "r2_macro": -0.21915728204390583
+          "r2_macro": -0.21915727853775024
         },
         "MCP4_F": {
           "mae_deg": 20.359315872192383,
-          "r2_macro": -0.13278778861550725
+          "r2_macro": -0.1327877938747406
         },
         "PIP4_F": {
           "mae_deg": 20.257537841796875,
-          "r2_macro": -0.24533365754520192
+          "r2_macro": -0.24533367156982422
         },
         "MCP5_F": {
           "mae_deg": 22.26749610900879,
-          "r2_macro": -0.17603568469776826
+          "r2_macro": -0.17603568732738495
         },
         "PIP5_F": {
           "mae_deg": 21.54566192626953,
@@ -2439,12 +4990,13 @@
     "gru7_loso_single_seed_deg": 15.485043357400333,
     "gru3_clean_loso_mean_over_seeds_deg": 15.718420458774942
   },
-  "runtime_s_total": 20.29872179031372,
+  "runtime_s_total": 939.3467693328857,
   "limits": [
     "participants are SEEN (on other ADLs) in group-out and LOAO; only double holdout tests unseen participant + unseen activity, and only for ridge/median",
     "GRU early-stops on one held-out training ADL excluded from gradient training; ridge/median use all train ADLs",
     "single trial per ADL per participant, fixed ascending ADL order: order/fatigue confounded with ADL identity",
     "held-out groups still share grasp primitives with train ADLs (e.g. other pinch tasks); this is unseen-activity, not unseen-grasp-family in an absolute sense",
     "ground-truth angles zero-phase filtered upstream; offline numbers bound real-time performance"
-  ]
+  ],
+  "ridge_provenance": "ridge7/ridge3 sections merged from a --ridge-only run of this identical script/protocol (closed-form CPU ridge, deterministic; ridge feature file was not transferred to the GPU laptop). Median/GRU sections computed in this run; median values cross-checked identical between runs: False"
 }

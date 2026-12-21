@@ -13,7 +13,7 @@ flexion angles, macro-averaged over participants.
 Cross-participant ridge decoding beats a median pose by only ~1.2°
 (7 ch) / ~0.9° (3 ch) on the 5 held-out participants (17.08° / 17.34° vs
 18.24°), and by ~1.8° / ~1.6° in development LOSO (16.67° / 16.86° vs
-18.48°). The GRU improves development LOSO to 15.49° (7 ch, single seed)
+18.48°). The GRU improves development LOSO to 15.50 ± 0.07° (7 ch, 3 seeds)
 and 15.72 ± 0.05° (clean 3 ch, 3 seeds) — better in 17/17 participants
 against the matching ridge — but has no test result. Meanwhile the
 persistence oracle (predicting the angle from 200 ms ago, unavailable to

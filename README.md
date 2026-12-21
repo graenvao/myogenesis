@@ -9,7 +9,7 @@ seven EMG channels to three — on people the model has never seen?
 **Short answer, with the caveats attached:** on 5 held-out participants, a
 ridge decoder went from **17.08°** mean absolute error (7 channels) to
 **17.34°** (best 3 channels), a cost of **+0.26°**. A GRU model does better
-in development cross-validation (15.49° at 7 channels, 15.72° at 3), but it
+in development cross-validation (15.50 ± 0.07° at 7 channels, 15.72 ± 0.05° at 3, 3 seeds each), but it
 has **no held-out test result** and is not claimed to. The gain over simply
 predicting a median pose is modest, several joints are not decoded at all,
 and nothing here is real-time, clinical, or calibration-free. Read
@@ -64,14 +64,14 @@ breakdowns: [`docs/ERROR_ANALYSIS.md`](docs/ERROR_ANALYSIS.md).
 | Median pose (baseline) | 18.48 | mean pose / shuffled-EMG control: 18.51 / 18.51 |
 | Ridge, 7 channels (v1) | 16.67 | 95% participant-bootstrap CI [16.15, 17.23] |
 | Ridge, best 3 channels (v1) | 16.86 | CI [16.39, 17.39]; best of 35 triplets, so selection pressure applies |
-| GRU, 7 channels (v2) | **15.49** | single seed; −1.19° vs ridge 7 ch, better in 17/17 participants |
+| GRU, 7 channels (v2) | **15.50 ± 0.07** | 3 seeds (15.45–15.58); −1.16° vs ridge 7 ch, better in 17/17 participants |
 | GRU, clean 3 channels (v2) | **15.72 ± 0.05** | 3 seeds (15.68–15.77); −1.14° vs ridge 3 ch, better in 17/17 |
 | Persistence (oracle reference) | 4.08 | not available to a real decoder |
 
-Clean v2 cost of dropping 7 → 3 channels: **+0.23°** (participant-bootstrap
-95% CI [+0.10, +0.38]; 3 channels better for 4 of 17 participants). The
-7-channel GRU is a single seed, so that CI does not include 7-channel seed
-variance. **No held-out test claim is made for either v2 configuration.**
+Clean v2 cost of dropping 7 → 3 channels, seed-matched over 3 seeds each:
+**+0.21°** (participant-bootstrap 95% CI [+0.06, +0.37]; 3 channels better
+for 4 of 17 participants). **No held-out test claim is made for either v2
+configuration.**
 
 > **Correction / withdrawn result.** The first v2 3-channel run
 > (2026-12-19) reported 15.79°. That number is **withdrawn and invalid**:
@@ -86,17 +86,22 @@ variance. **No held-out test claim is made for either v2 configuration.**
 
 Source files for every number above: `results/dev_results.json`,
 `results/test_results.json`, `results/v2_dev_results.json`,
-`results/v2_3ch_clean_results.json`. A test
+`results/v2_3ch_clean_results.json`,
+`results/v2_7ch_multiseed_results.json`, `results/unseen_activity_results.json`. A test
 (`tests/test_docs_consistency.py`) checks that the headline numbers in
 this README and the docs still match those files.
 
 ### Generalisation, latency, error structure (2026-12-20)
 
-- **Unseen activities (ridge, participants seen):** leave-activity-group-out
-  ridge 7ch **17.53°** vs median pose 19.32°; ridge 3ch 17.69° (cost
-  +0.16°). Double holdout (unseen participant × unseen activity group)
-  ridge 7ch **17.80°** vs median 19.38°. Gain over median is preserved;
-  absolute error rises ~0.9° vs LOSO. GRU unseen-activity run pending.
+- **Unseen activities (participants seen on other activities):**
+  leave-activity-group-out GRU 7ch **16.52 ± 0.12°** (3 seeds) and clean
+  GRU 3ch **16.68 ± 0.12°** (cost +0.16°, 3ch better for 5 of 17) vs
+  median pose 19.32° and ridge 7ch 17.53° / ridge 3ch 17.69°. Both GRUs
+  beat the median pose for all 17 participants. Double holdout (unseen
+  participant × unseen activity group, ridge/median only) ridge 7ch
+  **17.80°** vs median 19.38°. Absolute error rises ~1.0° vs LOSO, so
+  generalisation to new activities is real but partial; held-out groups
+  still share grasp primitives with training activities.
   Source: `results/unseen_activity_results.json`.
 - **Latency:** end-to-end raw window → 8 angles, GRU 7ch 7.61 ms CPU /
   5.46 ms RTX 4050; ridge 7ch 0.115 ms CPU. Compute fits the 50 ms stride,
@@ -106,9 +111,9 @@ this README and the docs still match those files.
   R² ≈ 0 / negative even for GRU 7ch; predictions compressed (SD ratio
   0.59–0.74); only 26% of windows under 10° mean error.
   Source: `results/error_analysis.json`, `docs/ERROR_ANALYSIS.md`.
-- **Pending:** GRU 7ch multi-seed (3 seeds) script ready
-  (`scripts/train_v2_7ch_multiseed_loso.py`), awaiting laptop GPU;
-  7ch remains single-seed until then.
+- **Seed variance:** both v2 configurations now run 3 seeds; seed SD is
+  small (0.07° at 7ch, 0.05° at 3ch) but estimated from only 3 seeds, so
+  it is itself noisy.
 
 ## Limitations (read this before quoting any number)
 

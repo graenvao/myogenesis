@@ -64,7 +64,7 @@ of daily living (ADLs), and measure what is lost when the input drops from
 | Held-out test (n = 5, once) | Ridge 3 ch (spots 3+4+7) | **17.34** (+0.26) |
 | Development LOSO (n = 17) | Median pose | 18.48 |
 | Development LOSO (n = 17) | Ridge 7 ch / best 3 ch | 16.67 / 16.86 |
-| Development LOSO (n = 17) | GRU 7 ch, single seed | **15.49** |
+| Development LOSO (n = 17) | GRU 7 ch, 3 seeds | **15.50 ± 0.07** |
 | Development LOSO (n = 17) | GRU clean 3 ch, 3 seeds | **15.72 ± 0.05** |
 
 Withdrawn and invalid: the first v2 3-channel GRU run (15.79°) leaked

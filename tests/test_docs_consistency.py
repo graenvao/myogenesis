@@ -33,8 +33,8 @@ def _text(path):
 def test_headline_numbers_match_result_files():
     test = _load("test_results.json")
     dev = _load("dev_results.json")
-    v2 = _load("v2_dev_results.json")
     clean = _load("v2_3ch_clean_results.json")
+    multi = _load("v2_7ch_multiseed_results.json")
 
     expected = {
         # Held-out test, v1 ridge, n=5, evaluated once.
@@ -47,7 +47,8 @@ def test_headline_numbers_match_result_files():
         f"{dev['models']['ridge3_best']['macro_primary_mae_deg']:.2f}",  # 16.86
         f"{dev['models']['median_pose']['macro_primary_mae_deg']:.2f}",  # 18.48
         # v2 GRU development LOSO only.
-        f"{v2['configs']['gru_riem_7ch']['macro_primary_mae_deg']:.2f}",  # 15.49
+        f"{multi['macro_primary_mae_deg_mean_over_seeds']:.2f}",  # 15.50
+        f"{multi['macro_primary_mae_deg_std_over_seeds']:.2f}",   # 0.07
         f"{clean['macro_primary_mae_deg_mean_over_seeds']:.2f}",      # 15.72
         f"{clean['macro_primary_mae_deg_std_over_seeds']:.2f}",       # 0.05
     }
@@ -66,8 +67,12 @@ def test_clean_3ch_seed_spread_and_paired_cost_quoted():
     readme = _text(ROOT / "README.md")
     assert f"{min(per_seed):.2f}" in readme  # 15.68
     assert f"{max(per_seed):.2f}" in readme  # 15.77
-    paired = clean["paired_vs_gru_7ch"]["mean_over_seeds"]["mean_diff_deg"]
-    assert f"+{paired:.2f}" in readme  # +0.23 clean 7->3 cost
+    multi = _load("v2_7ch_multiseed_results.json")
+    paired = multi["paired_clean3ch_minus_7ch"]["seed_matched_mean_over_seeds"]["mean_diff_deg"]
+    assert f"+{paired:.2f}" in readme  # +0.21 seed-matched clean 7->3 cost
+    unseen = _load("unseen_activity_results.json")["leave_activity_group_out"]
+    assert f"{unseen['gru7']['macro_primary_mae_deg_mean_over_seeds']:.2f}" in readme  # 16.52
+    assert f"{unseen['gru3_clean']['macro_primary_mae_deg_mean_over_seeds']:.2f}" in readme  # 16.68
 
 
 def test_withdrawn_number_only_with_withdrawal_context():

@@ -11,7 +11,7 @@ real-time system.
 | Input | Raw sEMG, trailing 200 ms windows every 50 ms, 100 ms lag; per-channel RMS, mean absolute value, log waveform length (21 features at 7 ch, 9 at 3 ch) | Raw sEMG as 8 × 25 ms subwindow sequences; per subwindow, causal 20–60 / 60–150 / 150–450 Hz band covariance (trace-normalised upper triangle + log trace) + log RMS/MAV/WL |
 | Output | 18 anatomical angles (primary metric uses the 8 non-thumb MCP/PIP flexion angles) | 8 primary MCP/PIP flexion angles only |
 | Training | Multi-output ridge, closed form, alpha 100; feature normalisation fit on training participants only | GRU, Huber loss, dropout 0.25, early stop on a held-out development participant per fold |
-| Channel sets | 7 channels, and best 3 (spots 3+4+7; 0-based [2, 3, 6]), retrained per set, never zero-masked | 7 channels (single seed); clean 3 channels spots 3+4+7 (3 seeds), features recomputed from the 3 channels only |
+| Channel sets | 7 channels, and best 3 (spots 3+4+7; 0-based [2, 3, 6]), retrained per set, never zero-masked | 7 channels (3 seeds); clean 3 channels spots 3+4+7 (3 seeds), features recomputed from the 3 channels only |
 | Evaluation | Development LOSO (17 participants) + one frozen held-out test run (5 participants) | Development LOSO only (17 participants); test participants never loaded |
 
 ## Intended use
@@ -78,7 +78,7 @@ macro-averaged over participants. Full definition in
 | Held-out test, n = 5, evaluated once | Ridge 3 ch (spots 3+4+7) | **17.34** (+0.26 vs 7 ch) |
 | Development LOSO, n = 17 | Median pose baseline | 18.48 |
 | Development LOSO, n = 17 | Ridge 7 ch / best 3 ch | 16.67 / 16.86 |
-| Development LOSO, n = 17 | GRU 7 ch (single seed) | **15.49** |
+| Development LOSO, n = 17 | GRU 7 ch (3 seeds) | **15.50 ± 0.07** |
 | Development LOSO, n = 17 | GRU clean 3 ch (3 seeds) | **15.72 ± 0.05** |
 
 Interpretation limits that travel with these numbers:
@@ -91,9 +91,10 @@ Interpretation limits that travel with these numbers:
 - The 3-channel set is the best of 35 triplets on development data, so it
   carries selection pressure; all 35 development scores are in
   `results/dev_results.json`.
-- The GRU's 7-channel result is a single seed; the clean 3-channel result
-  is 3 seeds. The +0.23° paired difference CI is a participant bootstrap
-  and excludes 7-channel seed variance. GRU folds train on 15 participants
+- Both GRU configurations run 3 seeds (7ch 15.50 ± 0.07°, clean 3ch
+  15.72 ± 0.05°); the seed-matched +0.21° paired difference CI is a
+  participant bootstrap over seed-averaged per-participant differences.
+  GRU folds train on 15 participants
   (early-stop participant excluded) vs ridge's 16.
 - The GRU feature set is Riemannian-*inspired* (trace-normalised covariance
   upper triangle), not full tangent-space mapping; do not describe it as

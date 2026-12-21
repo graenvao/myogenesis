@@ -75,9 +75,9 @@ on the test participants under this protocol.
 - v1 ridge is closed-form; given the same data files and library versions
   it is deterministic up to floating-point associativity.
 - v2 GRU clean 3-channel: seeds 0, 1, 2 → 15.77 / 15.68 / 15.70°
-  (mean 15.72 ± 0.05). v2 GRU 7-channel: single seed — its seed variance
-  is unmeasured, which is why paired CIs against it are participant
-  bootstraps only.
+  (mean 15.72 ± 0.05). v2 GRU 7-channel: seeds 0, 1, 2 → 15.49 / 15.45 /
+  15.58° (mean 15.50 ± 0.07), recorded in
+  `results/v2_7ch_multiseed_results.json`.
 - GPU training is not bit-deterministic across hardware/library versions;
   expect small run-to-run variation around the reported v2 means, not
   exact equality. The clean 3-channel feature file used for the reported

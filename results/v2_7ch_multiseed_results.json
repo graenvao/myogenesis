@@ -1,0 +1,598 @@
+{
+  "protocol": "v2 7ch GRU dev LOSO only (17 participants), 3 seeds matching the clean 3ch protocol exactly; test [5,14,15,18,20] never loaded/evaluated",
+  "channels_0based": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "feature_provenance": "data/v2_dev_features.npz: 3 bands x (28 upper-tri 7x7 covariance normalised by 7ch trace + log10 7ch trace) + log RMS/MAV/WL of 7 channels = 108/subwindow",
+  "n_features_per_subwindow": 108,
+  "n_subwindows": 8,
+  "n_windows": 85465,
+  "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "torch_version": "2.5.1+cu121",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "per_seed": {
+    "0": {
+      "macro_primary_mae_deg": 15.485038308536305,
+      "per_participant_mae_deg": {
+        "1": 16.00440788269043,
+        "2": 14.361468315124512,
+        "3": 15.993035316467285,
+        "4": 14.910506248474121,
+        "6": 15.616926193237305,
+        "7": 14.752464294433594,
+        "8": 14.519247055053711,
+        "9": 15.380623817443848,
+        "10": 14.566983222961426,
+        "11": 17.139551162719727,
+        "12": 16.730728149414062,
+        "13": 15.286001205444336,
+        "16": 15.393061637878418,
+        "17": 16.927629470825195,
+        "19": 14.934530258178711,
+        "21": 14.357227325439453,
+        "22": 16.371259689331055
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 13.977824211120605,
+          "r2_macro": -0.013589487411081791
+        },
+        "PIP2_F": {
+          "mae_deg": 16.420148849487305,
+          "r2_macro": -0.036581408232450485
+        },
+        "MCP3_F": {
+          "mae_deg": 16.303680419921875,
+          "r2_macro": 0.10243970155715942
+        },
+        "PIP3_F": {
+          "mae_deg": 13.419610977172852,
+          "r2_macro": 0.13407224416732788
+        },
+        "MCP4_F": {
+          "mae_deg": 15.298864364624023,
+          "r2_macro": 0.20047377049922943
+        },
+        "PIP4_F": {
+          "mae_deg": 15.50175952911377,
+          "r2_macro": 0.191671222448349
+        },
+        "MCP5_F": {
+          "mae_deg": 16.566543579101562,
+          "r2_macro": 0.22111600637435913
+        },
+        "PIP5_F": {
+          "mae_deg": 16.391876220703125,
+          "r2_macro": 0.1578066200017929
+        }
+      },
+      "folds": {
+        "1": {
+          "val_participant": 2,
+          "epochs_run": 12,
+          "best_val_mae_deg": 14.401856422424316
+        },
+        "2": {
+          "val_participant": 3,
+          "epochs_run": 17,
+          "best_val_mae_deg": 15.280537605285645
+        },
+        "3": {
+          "val_participant": 4,
+          "epochs_run": 22,
+          "best_val_mae_deg": 14.603117942810059
+        },
+        "4": {
+          "val_participant": 6,
+          "epochs_run": 11,
+          "best_val_mae_deg": 15.107839584350586
+        },
+        "6": {
+          "val_participant": 7,
+          "epochs_run": 18,
+          "best_val_mae_deg": 14.788508415222168
+        },
+        "7": {
+          "val_participant": 8,
+          "epochs_run": 14,
+          "best_val_mae_deg": 14.048439025878906
+        },
+        "8": {
+          "val_participant": 9,
+          "epochs_run": 12,
+          "best_val_mae_deg": 14.339642524719238
+        },
+        "9": {
+          "val_participant": 10,
+          "epochs_run": 9,
+          "best_val_mae_deg": 14.236615180969238
+        },
+        "10": {
+          "val_participant": 11,
+          "epochs_run": 10,
+          "best_val_mae_deg": 17.32177734375
+        },
+        "11": {
+          "val_participant": 12,
+          "epochs_run": 9,
+          "best_val_mae_deg": 16.40161895751953
+        },
+        "12": {
+          "val_participant": 13,
+          "epochs_run": 19,
+          "best_val_mae_deg": 14.685876846313477
+        },
+        "13": {
+          "val_participant": 16,
+          "epochs_run": 14,
+          "best_val_mae_deg": 15.475604057312012
+        },
+        "16": {
+          "val_participant": 17,
+          "epochs_run": 10,
+          "best_val_mae_deg": 16.87811851501465
+        },
+        "17": {
+          "val_participant": 19,
+          "epochs_run": 23,
+          "best_val_mae_deg": 14.719817161560059
+        },
+        "19": {
+          "val_participant": 21,
+          "epochs_run": 13,
+          "best_val_mae_deg": 14.141446113586426
+        },
+        "21": {
+          "val_participant": 22,
+          "epochs_run": 14,
+          "best_val_mae_deg": 16.04441261291504
+        },
+        "22": {
+          "val_participant": 1,
+          "epochs_run": 14,
+          "best_val_mae_deg": 15.489897727966309
+        }
+      },
+      "runtime_s": 142203.78734016418
+    },
+    "1": {
+      "macro_primary_mae_deg": 15.448379909290987,
+      "per_participant_mae_deg": {
+        "1": 16.17734146118164,
+        "2": 14.523433685302734,
+        "3": 15.593186378479004,
+        "4": 15.039111137390137,
+        "6": 15.815234184265137,
+        "7": 14.790019989013672,
+        "8": 14.260833740234375,
+        "9": 14.43669605255127,
+        "10": 14.544855117797852,
+        "11": 17.033620834350586,
+        "12": 16.888973236083984,
+        "13": 14.80319881439209,
+        "16": 15.886969566345215,
+        "17": 17.019737243652344,
+        "19": 15.195417404174805,
+        "21": 14.30544376373291,
+        "22": 16.308385848999023
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 14.023120880126953,
+          "r2_macro": -0.021678535267710686
+        },
+        "PIP2_F": {
+          "mae_deg": 16.440185546875,
+          "r2_macro": -0.04456174373626709
+        },
+        "MCP3_F": {
+          "mae_deg": 16.278152465820312,
+          "r2_macro": 0.08746100962162018
+        },
+        "PIP3_F": {
+          "mae_deg": 13.441062927246094,
+          "r2_macro": 0.12975317239761353
+        },
+        "MCP4_F": {
+          "mae_deg": 15.2354736328125,
+          "r2_macro": 0.20584101974964142
+        },
+        "PIP4_F": {
+          "mae_deg": 15.523527145385742,
+          "r2_macro": 0.18832920491695404
+        },
+        "MCP5_F": {
+          "mae_deg": 16.34724998474121,
+          "r2_macro": 0.24676717817783356
+        },
+        "PIP5_F": {
+          "mae_deg": 16.298263549804688,
+          "r2_macro": 0.1589008867740631
+        }
+      },
+      "folds": {
+        "1": {
+          "val_participant": 2,
+          "epochs_run": 13,
+          "best_val_mae_deg": 14.37996768951416
+        },
+        "2": {
+          "val_participant": 3,
+          "epochs_run": 13,
+          "best_val_mae_deg": 15.069074630737305
+        },
+        "3": {
+          "val_participant": 4,
+          "epochs_run": 10,
+          "best_val_mae_deg": 14.718445777893066
+        },
+        "4": {
+          "val_participant": 6,
+          "epochs_run": 12,
+          "best_val_mae_deg": 15.398937225341797
+        },
+        "6": {
+          "val_participant": 7,
+          "epochs_run": 15,
+          "best_val_mae_deg": 14.756447792053223
+        },
+        "7": {
+          "val_participant": 8,
+          "epochs_run": 16,
+          "best_val_mae_deg": 13.926383018493652
+        },
+        "8": {
+          "val_participant": 9,
+          "epochs_run": 20,
+          "best_val_mae_deg": 14.297491073608398
+        },
+        "9": {
+          "val_participant": 10,
+          "epochs_run": 14,
+          "best_val_mae_deg": 14.167365074157715
+        },
+        "10": {
+          "val_participant": 11,
+          "epochs_run": 16,
+          "best_val_mae_deg": 17.480558395385742
+        },
+        "11": {
+          "val_participant": 12,
+          "epochs_run": 27,
+          "best_val_mae_deg": 16.37122344970703
+        },
+        "12": {
+          "val_participant": 13,
+          "epochs_run": 22,
+          "best_val_mae_deg": 14.6383056640625
+        },
+        "13": {
+          "val_participant": 16,
+          "epochs_run": 14,
+          "best_val_mae_deg": 15.314737319946289
+        },
+        "16": {
+          "val_participant": 17,
+          "epochs_run": 9,
+          "best_val_mae_deg": 17.0423526763916
+        },
+        "17": {
+          "val_participant": 19,
+          "epochs_run": 17,
+          "best_val_mae_deg": 15.026723861694336
+        },
+        "19": {
+          "val_participant": 21,
+          "epochs_run": 10,
+          "best_val_mae_deg": 14.267477989196777
+        },
+        "21": {
+          "val_participant": 22,
+          "epochs_run": 11,
+          "best_val_mae_deg": 15.970379829406738
+        },
+        "22": {
+          "val_participant": 1,
+          "epochs_run": 22,
+          "best_val_mae_deg": 15.206788063049316
+        }
+      },
+      "runtime_s": 640.0297758579254
+    },
+    "2": {
+      "macro_primary_mae_deg": 15.578582314883962,
+      "per_participant_mae_deg": {
+        "1": 15.724248886108398,
+        "2": 14.364044189453125,
+        "3": 15.7806396484375,
+        "4": 14.2847318649292,
+        "6": 16.121313095092773,
+        "7": 15.04109001159668,
+        "8": 14.402392387390137,
+        "9": 15.547136306762695,
+        "10": 14.927539825439453,
+        "11": 17.211549758911133,
+        "12": 16.94109535217285,
+        "13": 15.174525260925293,
+        "16": 15.873282432556152,
+        "17": 17.008787155151367,
+        "19": 15.597805976867676,
+        "21": 14.024630546569824,
+        "22": 16.811086654663086
+      },
+      "per_joint": {
+        "MCP2_F": {
+          "mae_deg": 13.997156143188477,
+          "r2_macro": -0.02934955433011055
+        },
+        "PIP2_F": {
+          "mae_deg": 16.480195999145508,
+          "r2_macro": -0.037318360060453415
+        },
+        "MCP3_F": {
+          "mae_deg": 16.512060165405273,
+          "r2_macro": 0.07473596185445786
+        },
+        "PIP3_F": {
+          "mae_deg": 13.532919883728027,
+          "r2_macro": 0.10931352525949478
+        },
+        "MCP4_F": {
+          "mae_deg": 15.428759574890137,
+          "r2_macro": 0.19685886800289154
+        },
+        "PIP4_F": {
+          "mae_deg": 15.61455249786377,
+          "r2_macro": 0.1713951677083969
+        },
+        "MCP5_F": {
+          "mae_deg": 16.720230102539062,
+          "r2_macro": 0.2114340364933014
+        },
+        "PIP5_F": {
+          "mae_deg": 16.342790603637695,
+          "r2_macro": 0.15377168357372284
+        }
+      },
+      "folds": {
+        "1": {
+          "val_participant": 2,
+          "epochs_run": 22,
+          "best_val_mae_deg": 14.539376258850098
+        },
+        "2": {
+          "val_participant": 3,
+          "epochs_run": 11,
+          "best_val_mae_deg": 14.859488487243652
+        },
+        "3": {
+          "val_participant": 4,
+          "epochs_run": 9,
+          "best_val_mae_deg": 14.576393127441406
+        },
+        "4": {
+          "val_participant": 6,
+          "epochs_run": 10,
+          "best_val_mae_deg": 15.274110794067383
+        },
+        "6": {
+          "val_participant": 7,
+          "epochs_run": 17,
+          "best_val_mae_deg": 14.736197471618652
+        },
+        "7": {
+          "val_participant": 8,
+          "epochs_run": 12,
+          "best_val_mae_deg": 14.128783226013184
+        },
+        "8": {
+          "val_participant": 9,
+          "epochs_run": 16,
+          "best_val_mae_deg": 14.321904182434082
+        },
+        "9": {
+          "val_participant": 10,
+          "epochs_run": 9,
+          "best_val_mae_deg": 14.205609321594238
+        },
+        "10": {
+          "val_participant": 11,
+          "epochs_run": 17,
+          "best_val_mae_deg": 17.459566116333008
+        },
+        "11": {
+          "val_participant": 12,
+          "epochs_run": 17,
+          "best_val_mae_deg": 15.924673080444336
+        },
+        "12": {
+          "val_participant": 13,
+          "epochs_run": 20,
+          "best_val_mae_deg": 14.688824653625488
+        },
+        "13": {
+          "val_participant": 16,
+          "epochs_run": 13,
+          "best_val_mae_deg": 15.344549179077148
+        },
+        "16": {
+          "val_participant": 17,
+          "epochs_run": 11,
+          "best_val_mae_deg": 16.96630859375
+        },
+        "17": {
+          "val_participant": 19,
+          "epochs_run": 18,
+          "best_val_mae_deg": 14.93673038482666
+        },
+        "19": {
+          "val_participant": 21,
+          "epochs_run": 9,
+          "best_val_mae_deg": 14.182924270629883
+        },
+        "21": {
+          "val_participant": 22,
+          "epochs_run": 16,
+          "best_val_mae_deg": 16.165552139282227
+        },
+        "22": {
+          "val_participant": 1,
+          "epochs_run": 31,
+          "best_val_mae_deg": 15.137343406677246
+        }
+      },
+      "runtime_s": 637.9855194091797
+    }
+  },
+  "macro_primary_mae_deg_mean_over_seeds": 15.504000177570418,
+  "macro_primary_mae_deg_std_over_seeds": 0.06714038250933273,
+  "macro_primary_mae_deg_per_seed": [
+    15.485038308536305,
+    15.448379909290987,
+    15.578582314883962
+  ],
+  "per_participant_mae_deg_mean_over_seeds": {
+    "1": 15.968666076660156,
+    "2": 14.416315396626791,
+    "3": 15.78895378112793,
+    "4": 14.744783083597818,
+    "6": 15.851157824198404,
+    "7": 14.861191431681315,
+    "8": 14.394157727559408,
+    "9": 15.121485392252604,
+    "10": 14.679792722066244,
+    "11": 17.12824058532715,
+    "12": 16.853598912556965,
+    "13": 15.087908426920572,
+    "16": 15.717771212259928,
+    "17": 16.985384623209637,
+    "19": 15.242584546407064,
+    "21": 14.229100545247396,
+    "22": 16.496910730997723
+  },
+  "bootstrap95_participant_macro_mean_over_seeds": [
+    15.094867241616344,
+    15.95012687655056
+  ],
+  "previous_single_seed_7ch": {
+    "macro_primary_mae_deg": 15.485043357400333,
+    "note": "v2_dev_results.json gru_riem_7ch, seed 0 only; seed 0 here reruns the identical protocol, any difference is GPU nondeterminism, not a protocol change",
+    "seed0_rerun_macro_primary_mae_deg": 15.485038308536305
+  },
+  "paired_clean3ch_minus_7ch": {
+    "comparator": "v2 clean 3ch GRU, seeds 0/1/2, dev LOSO",
+    "comparator_macro_primary_mae_deg_mean_over_seeds": 15.718420458774942,
+    "comparator_macro_primary_mae_deg_std_over_seeds": 0.047734447857015035,
+    "seed_matched_mean_over_seeds": {
+      "mean_diff_deg": 0.2144202812045228,
+      "bootstrap95_participant": [
+        0.06316872578041227,
+        0.3706888937482647
+      ],
+      "per_participant_diff_deg": {
+        "1": -0.0901323954264323,
+        "2": 0.13237984975179037,
+        "3": 0.43026097615559894,
+        "4": 0.9778207143147787,
+        "6": -0.010910987854003906,
+        "7": 0.2725944519042969,
+        "8": 0.013945579528808594,
+        "9": 0.1934986114501953,
+        "10": -0.03695456186930338,
+        "11": 0.15077845255533853,
+        "12": 0.2896607716878255,
+        "13": 0.5605802536010742,
+        "16": 0.5296354293823242,
+        "17": 0.21501986185709634,
+        "19": -0.5277907053629557,
+        "21": 0.2828521728515625,
+        "22": 0.26190630594889325
+      },
+      "participants_where_3ch_better": 4,
+      "n_participants": 17,
+      "note": "positive = dropping 7->3 channels costs MAE; participant-bootstrap CI does not include residual seed variance beyond the 3 matched seeds averaged per participant"
+    },
+    "mean_over_seeds_unmatched": {
+      "mean_diff_deg": 0.21442028120452264,
+      "bootstrap95_participant": [
+        0.06267566961400609,
+        0.3612152660594267
+      ],
+      "per_participant_diff_deg": {
+        "1": -0.0901323954264317,
+        "2": 0.13237984975178918,
+        "3": 0.4302609761555978,
+        "4": 0.9778207143147792,
+        "6": -0.010910987854003906,
+        "7": 0.2725944519042969,
+        "8": 0.013945579528808594,
+        "9": 0.1934986114501953,
+        "10": -0.03695456186930457,
+        "11": 0.15077845255533973,
+        "12": 0.2896607716878279,
+        "13": 0.5605802536010742,
+        "16": 0.529635429382326,
+        "17": 0.21501986185709399,
+        "19": -0.5277907053629569,
+        "21": 0.2828521728515625,
+        "22": 0.26190630594889086
+      },
+      "better_participants": 4,
+      "n_participants": 17
+    },
+    "per_seed_mean_diff_deg": {
+      "0": 0.28670372682459216,
+      "1": 0.23128907820757696,
+      "2": 0.12526803858139934
+    }
+  },
+  "paired_vs_ridge_7ch": {
+    "comparator_macro_primary_mae_deg": 16.666758237730335,
+    "comparator_note": "v1 ridge 7ch, dev LOSO",
+    "mean_over_seeds": {
+      "mean_diff_deg": -1.1627580601599132,
+      "bootstrap95_participant": [
+        -1.4973040758870972,
+        -0.8452027548289102
+      ],
+      "per_participant_diff_deg": {
+        "1": -1.0666437811774259,
+        "2": -1.1592328486110919,
+        "3": -0.8469991011746245,
+        "4": -0.6629853250501032,
+        "6": -1.1896563423339206,
+        "7": -0.32118604611394197,
+        "8": -1.3752826095315456,
+        "9": -1.9592266224597825,
+        "10": -1.5196108973634654,
+        "11": -2.6608609380167607,
+        "12": -0.15495100823651953,
+        "13": -1.4674578685904525,
+        "16": -0.9352691415651488,
+        "17": -0.10822477475284131,
+        "19": -2.280949868797764,
+        "21": -0.6004264645556123,
+        "22": -1.4579233843875237
+      },
+      "better_participants": 17,
+      "n_participants": 17
+    }
+  },
+  "runtime_s_total": 143482.17332673073,
+  "limits": [
+    "dev LOSO only; no test claim (test already spent on v1)",
+    "early-stop val participant excluded from fold training (15 train participants per fold, as in clean 3ch)",
+    "covariance trace-normalised upper triangle, not full Riemannian tangent-space mapping",
+    "3 seeds quantify seed variance coarsely; std over 3 seeds is itself noisy"
+  ]
+}
