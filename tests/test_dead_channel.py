@@ -187,10 +187,17 @@ def test_window_features_nan_does_not_poison_later_windows():
     pred = np.array([1.0, 4.0])
     X_clean, _ = window_features(raw, t, pred)
     raw_nan = raw.copy()
-    raw_nan[850:950, 2] = np.nan   # inside first window only
-    X, valid, mask = window_features(raw_nan, t, pred, dead_channel=True)
-    assert mask[0, 2] and not mask[1].any()
+    raw_nan[850:950, 2] = np.nan   # inside first window only (100/200 ms)
+    X, valid, mask, partial, frac = window_features(
+        raw_nan, t, pred, dead_channel=True, return_partial=True)
+    # Partial handling: 50% dead is live-sample territory, not imputed.
+    assert partial[0, 2] and not partial[1].any()
+    assert not mask.any() and _approx(frac[0, 2], 0.5)
     assert valid.all() and np.isfinite(X).all()
+    # Legacy whole-window path flags + imputes the same window.
+    _Xl, _vl, mask_l = window_features(
+        raw_nan, t, pred, dead_channel=True, dead_partial=False)
+    assert mask_l[0, 2] and not mask_l[1].any()
     # later clean window unaffected (cumsum float assoc. may differ ulps)
     assert np.allclose(X[1], X_clean[1], rtol=0, atol=1e-12)
 
@@ -266,3 +273,119 @@ def test_window_features_sensor_channels_scope():
         sensor_channels=[2, 3, 6])
     for b in range(3):
         assert np.allclose(feats[:, b * 7 + 2], feats2[:, b * 7 + 2])
+
+
+# ------------------------------------------------- intermittent dropouts
+def test_dead_sample_mask_exact_for_pinned_bursts():
+    from dead_channel import dead_sample_mask
+    raw = clean_raw(m=10000)
+    raw[1003:1053, 2] = 0.0        # 50 ms, odd phase
+    raw[2000:2150, 3] = 0.02       # 150 ms flat offset
+    raw[3000:3100, 6] = np.nan     # 100 ms NaN
+    raw[4000:4100, 1] = 1.0        # 100 ms pinned at rail
+    mask = dead_sample_mask(raw)
+    for c, a, b in [(2, 1003, 1053), (3, 2000, 2150),
+                    (6, 3000, 3100), (1, 4000, 4100)]:
+        assert mask[a:b, c].all()
+        assert mask[:, c].sum() == b - a  # exact, no edge bleed
+    assert not mask[:, [0, 4, 5]].any()
+
+
+def test_dead_sample_mask_run_threshold_and_clean():
+    from dead_channel import dead_sample_mask
+    raw = clean_raw(m=10000)
+    assert not dead_sample_mask(raw).any()
+    raw[1000:1020, 2] = 0.0        # 20 ms constant run: quantised rest
+    assert not dead_sample_mask(raw)[:, 2].any()
+    raw[2000:2025, 2] = 0.0        # 25 ms: at threshold, masked
+    mask = dead_sample_mask(raw)
+    assert mask[2000:2025, 2].all() and mask[:, 2].sum() == 25
+
+
+def test_dead_sample_mask_attenuated_block():
+    from dead_channel import dead_sample_mask
+    raw = clean_raw(m=10000, sd=0.05)
+    raw[1000:1100, 4] *= 0.001     # near-zero noise, not pinned
+    mask = dead_sample_mask(raw)
+    # Full 25 ms blocks inside the burst are flagged; edges may not be.
+    assert mask[1025:1075, 4].all()
+    assert not mask[:, [0, 1, 2, 3, 5, 6]].any()
+
+
+def test_window_features_partial_live_sample_math():
+    raw = clean_raw(m=10000)
+    t = np.arange(1, 10001) / 1000.0
+    pred = np.array([2.0])         # window samples 1800..1999
+    X_clean, _ = window_features(raw, t, pred)
+    raw_dead = raw.copy()
+    raw_dead[1850:1950, 3] = 0.0   # 100 ms dropout inside window
+    X, valid, mask, partial, frac = window_features(
+        raw_dead, t, pred, dead_channel=True, return_partial=True)
+    assert valid.all() and partial[0, 3] and not mask.any()
+    assert _approx(frac[0, 3], 0.5)
+    # Live-sample RMS/MAV/WL computed by hand over the live remainder.
+    seg = raw[1800:2000, 3]
+    live = np.ones(200, bool); live[50:150] = False
+    rms = np.sqrt((seg[live] ** 2).mean())
+    mav = np.abs(seg[live]).mean()
+    pairs = live[1:] & live[:-1]
+    wl = np.abs(np.diff(seg))[pairs].mean()
+    assert _approx(X[0, 3], np.log10(rms + EPS), 1e-12)
+    assert _approx(X[0, 10], np.log10(mav + EPS), 1e-12)
+    assert _approx(X[0, 17], np.log10(wl + EPS), 1e-12)
+    # Other channels bit-identical to clean; legacy path differs
+    # (whole-window detector cannot see this dropout at all).
+    others = [c for c in range(21) if c % 7 != 3]
+    assert np.array_equal(X[0, others], X_clean[0, others])
+    X_leg, _, mask_leg = window_features(
+        raw_dead, t, pred, dead_channel=True, dead_partial=False)
+    assert not mask_leg.any()
+    assert X_leg[0, 3] < X[0, 3] - 0.1  # diluted RMS, unhandled
+
+
+def test_window_features_partial_impute_threshold():
+    raw = clean_raw(m=10000)
+    t = np.arange(1, 10001) / 1000.0
+    pred = np.array([2.0])         # window 1800..1999
+    raw_dead = raw.copy()
+    raw_dead[1800:1960, 3] = 0.0   # 160/200 = 80% dead -> impute
+    X, valid, mask, partial, frac = window_features(
+        raw_dead, t, pred, dead_channel=True, return_partial=True)
+    assert mask[0, 3] and partial[0, 3] and _approx(frac[0, 3], 0.8)
+    assert valid.all() and X[0, 3] > -3  # imputed, not floor
+
+
+def test_window_features_partial_sensor_scope():
+    raw = clean_raw(m=10000)
+    raw[1850:1950, 2] = 0.0        # dead sensor burst
+    raw[1850:1950, 0] = 0.0        # dead non-sensor burst: ignored
+    t = np.arange(1, 10001) / 1000.0
+    pred = np.array([2.0])
+    X, valid, mask, partial, frac = window_features(
+        raw, t, pred, dead_channel=True, sensor_channels=[2, 3, 6],
+        return_partial=True)
+    assert partial[0, 2] and not partial[0, [0, 1, 4, 5]].any()
+    # Corrupting non-sensors must not change the sensor features.
+    raw2 = raw.copy(); raw2[:, [0, 1, 4, 5]] = 100.0
+    X2, _, _, _, _ = window_features(
+        raw2, t, pred, dead_channel=True, sensor_channels=[2, 3, 6],
+        return_partial=True)
+    for b in range(3):
+        assert _approx(X[0, b * 7 + 2], X2[0, b * 7 + 2], 1e-12)
+
+
+def test_build_dataset_partial_keys():
+    from loader import Recording
+    raw = clean_raw(m=20000)
+    raw[5000:5100, 6] = 0.0        # one 100 ms burst
+    kin_t = np.arange(1, 2001) / 100.0
+    rec = Recording(subject=1, adl=1, kin_time=kin_t,
+                    angles=np.zeros((2000, 18)), phases=np.ones(2000),
+                    raw_time=np.arange(1, 20001) / 1000.0, raw_emg=raw)
+    ds = build_dataset([rec], dead_channel=True)
+    assert ds["partial_dead_mask"].shape == (len(ds["X"]), 7)
+    assert ds["dead_fraction"].shape == (len(ds["X"]), 7)
+    hit = ds["partial_dead_mask"][:, 6]
+    assert hit.any() and not ds["dead_mask"][:, 6].any()
+    assert (ds["dead_fraction"][hit, 6] > 0).all()
+    assert not ds["partial_dead_mask"][:, :6].any()

@@ -44,6 +44,24 @@ the log floor and the all-True mask is the signal to drop the window
 
 Nothing here is fitted on data, so there is no train/test leakage
 surface; thresholds are fixed constants chosen against dev margins.
+
+Intermittent (partial-window) dropouts, round 11: the whole-window
+detector above cannot see a 50-150 ms dropout inside a 200 ms window
+(the live remainder keeps SD/RMS above every threshold, except the
+nonfinite and saturation arms). `dead_sample_mask` therefore also
+masks dead SAMPLES: any nonfinite sample; any constant-value run of
+>= min_run_ms (25 ms; pinned-at-zero/offset/rail dropouts are exact
+constant runs, and the longest clean constant run observed in dev
+recordings is ~20 ms -- raw sEMG is quantised, exact-zero runs up to
+~16 ms occur naturally, which is why the run threshold is not
+smaller); and any 25 ms block flagged flat / near-zero /
+majority-saturated. The saturation arm at block level requires a
+majority of the block at the rail: at 25 ms the whole-window 2%
+fraction is a single sample, and single large spikes are live EMG
+(clean dev max |x| ~1.45), whereas a pinned-rail dropout saturates
+the whole block. `window_features` (src/features.py) uses the sample
+mask to compute a partially-dead channel's features over its live
+samples only, imputing only when >75% of the window is dead.
 """
 import warnings
 from dataclasses import dataclass
@@ -303,3 +321,117 @@ def impute_dead_features_subset(feats, dead_mask, channels, eps=EPS):
     out[:, sub_cols] = impute_dead_features(
         feats[:, sub_cols], dead_mask[:, sensors], eps=eps)
     return out
+
+
+def _constant_run_mask(x, min_run):
+    """Samples belonging to a run of >= min_run exactly-equal values.
+    x (m, ch) finite (nonfinite handled by caller). Vectorised per
+    channel via run-boundary indices."""
+    m, ch = x.shape
+    out = np.zeros((m, ch), dtype=bool)
+    if m == 0 or min_run <= 1:
+        return np.ones((m, ch), dtype=bool) if min_run <= 1 else out
+    for c in range(ch):
+        col = x[:, c]
+        change = np.flatnonzero(col[1:] != col[:-1]) + 1
+        starts = np.concatenate([[0], change])
+        ends = np.concatenate([change, [m]])
+        long = (ends - starts) >= min_run
+        if long.any():
+            # Mark via difference array over the long runs.
+            diff = np.zeros(m + 1, dtype=int)
+            np.add.at(diff, starts[long], 1)
+            np.add.at(diff, ends[long], -1)
+            out[:, c] = np.cumsum(diff[:m]) > 0
+    return out
+
+
+def dead_sample_mask(raw_emg, config=DEFAULT_CONFIG, block_ms=25,
+                     min_run_ms=25):
+    """Per-sample dead mask (m, ch) for intermittent dropouts.
+
+    A sample is masked if ANY of:
+    - it is nonfinite (NaN/Inf samples are unusable individually);
+    - it belongs to a constant-value run of >= min_run_ms samples
+      (pinned zero / offset / rail; exact mask regardless of phase);
+    - its non-overlapping block_ms block is flat (SD <= flat_std_abs),
+      near-zero (same arms as whole-window detection, relative arm
+      against the median RMS across the channels GIVEN -- pass only
+      the physical sensor set for a scoped deployment), or
+      majority-saturated (>= 50% of block samples at/above the rail;
+      see module docstring for why block saturation is stricter than
+      the whole-window 2% arm).
+
+    Thresholds are the same fixed heuristics as whole-window
+    detection; nothing is fitted. Clean dev recordings produce a
+    small false-positive sample rate (measured in
+    results/intermittent_dropout_validation.json), dominated by
+    naturally quiet/quantised stretches; masking a few clean samples
+    only shortens the live-sample feature estimate slightly.
+    """
+    x = np.asarray(raw_emg, dtype=float)
+    if x.ndim != 2:
+        raise ValueError(f"raw_emg must be 2-D (m, ch), got {x.shape}")
+    m, ch = x.shape
+    if m == 0 or ch == 0:
+        return np.zeros((m, ch), dtype=bool)
+    if int(block_ms) < 1 or int(min_run_ms) < 1:
+        raise ValueError("block_ms and min_run_ms must be >= 1")
+    finite = np.isfinite(x)
+    mask = ~finite
+    # Constant runs on finite samples; nonfinite samples break runs
+    # because the sanitised 0.0 placeholder differs from neighbours
+    # only sometimes -- force breaks by masking them out afterwards
+    # and requiring run samples to be finite.
+    xf = np.where(finite, x, 0.0)
+    mask |= _constant_run_mask(xf, int(min_run_ms)) & finite
+    # Block arms. Tail shorter than one block is its own block.
+    b = int(block_ms)
+    n_full = m // b
+    blocks = []
+    if n_full:
+        blocks.append(x[:n_full * b].reshape(n_full, b, ch))
+    if m > n_full * b:
+        blocks.append(x[n_full * b:][None, :, :])
+    offset = 0
+    for blk in blocks:
+        nb, bl, _ = blk.shape
+        fin = np.isfinite(blk)
+        bf = np.where(fin, blk, 0.0)
+        count = fin.sum(axis=1).astype(float)          # (nb, ch)
+        safe = np.maximum(count, 1.0)
+        mean = bf.sum(axis=1) / safe
+        var = (bf ** 2).sum(axis=1) / safe - mean ** 2
+        rms = np.sqrt(np.maximum((bf ** 2).sum(axis=1) / safe, 0.0))
+        median_rms = np.median(rms, axis=1, keepdims=True)
+        flat = np.sqrt(np.maximum(var, 0.0)) <= config.flat_std_abs
+        near_zero = (rms <= config.near_zero_rms_abs) | (
+            (rms <= config.relative_rms_factor * median_rms)
+            & (rms <= config.relative_rms_abs_ceiling))
+        if config.saturation_abs is None:
+            saturated = np.zeros_like(flat)
+        else:
+            saturated = ((fin & (np.abs(blk) >= config.saturation_abs))
+                         .sum(axis=1) / float(bl)) >= 0.5
+        flagged = flat | near_zero | saturated          # (nb, ch)
+        if flagged.any():
+            mask[offset:offset + nb * bl] |= np.repeat(
+                flagged, bl, axis=0)
+        offset += nb * bl
+    return mask
+
+
+def dead_fraction_windows(sample_mask, end_idx, window_samples):
+    """Fraction of dead samples per window: sample_mask (m, ch),
+    end_idx (n,) inclusive, window = last window_samples samples.
+    Returns (n, ch) float in [0, 1]. Indices clipped like
+    detect_dead_windows; callers pass in-range windows."""
+    sm = np.asarray(sample_mask, dtype=bool)
+    if sm.ndim != 2:
+        raise ValueError(f"sample_mask must be 2-D (m, ch), got {sm.shape}")
+    m, ch = sm.shape
+    w = int(window_samples)
+    end = np.clip(np.asarray(end_idx, dtype=int), 0, m - 1)
+    start = np.clip(end - w + 1, 0, m - 1)
+    cs = np.vstack([np.zeros((1, ch)), np.cumsum(sm, axis=0)])
+    return (cs[end + 1] - cs[start]) / float(w)

@@ -64,6 +64,26 @@ features/valid are bit-identical to the original path** (unit-tested,
 `tests/test_dead_channel.py`). Existing callers and frozen results are
 unaffected unless they opt in.
 
+Intermittent dropouts (round 11): whole-window statistics cannot see
+a 50–150 ms dropout inside a 200 ms window, so `dead_sample_mask`
+also masks dead **samples** — any nonfinite sample, any
+constant-value run of ≥25 ms (pinned zero/offset/rail; the longest
+clean constant run in dev recordings is ~20 ms, because raw sEMG is
+quantised and exact-zero runs up to ~16 ms occur naturally), and any
+25 ms block flagged flat / near-zero / majority-saturated (block
+saturation requires a majority at the rail: at 25 ms the
+whole-window 2% arm is a single sample, and single spikes are live
+EMG). With `dead_partial=True` (default when `dead_channel=True`) a
+partially-dead channel's features are computed over its live samples
+only (RMS/MAV over live samples, WL over live adjacent pairs), and
+imputation is reserved for windows >75% dead (<50 ms live), which
+includes every whole-session failure mode. `dead_mask` then flags
+imputed channels; `partial_dead_mask` / `dead_fraction` (via
+`return_partial=True` or `build_dataset`) report any dead sample.
+`dead_partial=False` reproduces the round-9/10 whole-window
+behaviour exactly, and channels with no dead sample in a window keep
+bit-identical features either way.
+
 ## Robustness rerun protocol
 
 Cached dev features only (`data/v1_dev_ridge_features.npz`); test
@@ -165,11 +185,59 @@ was designed for, not field failures (drift, crackle, mains hum are
 not in this dataset); thresholds were chosen against dev clean
 margins, so the clean FP rate is in-sample for the thresholds.
 
+## Intermittent dropout validation (round 11, dev only)
+
+Script: `scripts/intermittent_dropout_validation.py`; full numbers:
+`results/intermittent_dropout_validation.json`. Periodic bursts
+(50/100/150 ms, period 1000 ms, odd deterministic phase) injected
+into one raw channel ([2, 3, 6] only; ridge7 aggregates are over
+these three channels, not all seven), modes zero / flat offset /
+NaN / saturated / attenuated (×0.01 gain, no exact signature).
+Arms: raw (no handling), legacy (whole-window, `dead_partial=False`),
+new (sample mask + live-sample features). LOSO ridge as above,
+participant-macro primary MAE, delta vs clean-with-new-handling
+(ridge7 16.667°, ridge3 16.857°; clean partial false-positive rate
+0.002% / <0.001% of channel-windows, clean sample false-positive
+rate 0.011%).
+
+| mode, 150 ms bursts | ridge7 raw | legacy | new | ridge3 raw | legacy | new |
+|---|---|---|---|---|---|---|
+| zero | +0.253 | +0.255 | **+0.018** | +0.385 | +0.386 | **+0.019** |
+| flat offset | +1.380 | +1.381 | **+0.016** | +1.533 | +1.534 | **+0.017** |
+| NaN | +25.621 | +0.153 | **+0.018** | +29.599 | +0.191 | **+0.020** |
+| saturated | +8.369 | +0.173 | **+0.032** | +9.108 | +0.218 | **+0.037** |
+| attenuated ×0.01 | +0.240 | +0.242 | **+0.045** | +0.364 | +0.365 | **+0.103** |
+
+50/100 ms bursts scale down roughly with duty cycle (full table in
+the JSON; worst new-handling delta at 50 ms is +0.016°). Reading:
+
+- The legacy whole-window detector is blind to zero / flat-offset /
+  attenuated bursts (window recall ≈ 0, MAE identical to raw) and
+  over-reacts to NaN / saturated bursts by imputing the whole
+  channel for every affected window. The new sample mask flags
+  100% of burst-affected windows for pinned modes (attenuated:
+  68–87% depending on model/duration). Live-sample features beat
+  both legacy behaviours: residual cost ≤ +0.02° for pinned modes
+  even at 15% duty cycle. On burst-affected windows only, 150 ms
+  flat-offset bursts cost 20.67° / 21.31° raw vs 16.76° / 16.97°
+  handled (ridge7 / ridge3).
+- Sample-level detection (channel 2): recall ≥ 0.999 for pinned
+  modes and 1.000 for NaN at all durations; precision ≥ 0.994
+  except saturated (0.90–0.96), where majority-saturated blocks
+  straddling burst edges also mask up to ~12 live samples per edge —
+  discarding live samples, not corrupting features.
+- Attenuated bursts are the hard case: sample recall only
+  0.50 / 0.71 / 0.77 at 50/100/150 ms (a ×0.01 channel is not always
+  below the near-zero arms), yet MAE still improves ~3–5× over raw
+  because the flagged blocks remove most of the attenuated samples.
+  A gain-tracking detector could do better; not claimed here.
+
 ## Caveats
 
-- Simulated, feature-level, one channel, whole session, clean
-  training, no recalibration. Intermittent dropout, multiple dead
-  channels, and dead-during-training are not measured.
+- Simulated, one channel, clean training, no recalibration.
+  Whole-session (feature-level) and intermittent periodic bursts
+  (raw-level) are measured; multiple simultaneous dead channels,
+  aperiodic/longer dropouts, and dead-during-training are not.
 - Detection thresholds are heuristics in device units, validated
   end to end only against simulated failures on recorded signal,
   never on a real dead electrode; the saturation arm's default rail

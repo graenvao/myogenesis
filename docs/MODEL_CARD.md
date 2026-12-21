@@ -32,8 +32,11 @@ real-time system.
   for amputees, stroke patients, or any clinical population.
 - **No real-time or closed-loop control claims.** No live sensor or
   closed-loop measurement exists in this project; the latency figures in
-  `results/latency_results.json` are an offline compute benchmark on
-  recorded windows only. Offline error against zero-phase-filtered targets
+  `results/latency_results.json` and `results/e2e_latency.json`
+  (streaming-style replay of the frozen models on recorded windows,
+  median compute ≤3.10 ms/window vs the 50 ms stride, on top of the
+  200 ms window + 100 ms algorithmic lag) are offline compute
+  benchmarks only. Offline error against zero-phase-filtered targets
   is optimistic relative to a causal real-time system.
 - **No intent/thought decoding.** The models map muscle electrical activity
   to joint angles; they do not read neural signals or intent.

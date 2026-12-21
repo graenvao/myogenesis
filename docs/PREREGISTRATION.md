@@ -99,7 +99,7 @@ log entry invalidates the freeze.
 |---|---|
 | `results/frozen_config.json` | `46bc7345222a6f3655c6b86dd80404e938824cbf2d7c0eedf34dd152e7d3b2ec` |
 | `src/config.py` | `a1437d4f9e47836ecba11fdddbe68eefe6b5452c698baf10ed6601c4434035a0` |
-| `src/features.py` | `3431fe7c708e617281db474645225a5071debc5e7b2ded318bed8d17bc090e63` |
+| `src/features.py` | `0c352819dd56c77e9ed4da7be03040e76ee47ea6b948deab18d23f4a649bee14` |
 | `src/decoder.py` | `81f048455447a7c5fa0182e650466f5abef67bc37f89b6bcc70a21984f799259` |
 | `src/loader.py` | `d78451876a0b84bae5b2ae20c66233c29310c6464dc4eb47e0da4cea5c321459` |
 | `scripts/run_dev.py` | `fc4ec86a3f1e5ec3fab4086994d6812f10752edecbdc54354da1abcab1dbb082` |
@@ -553,3 +553,4 @@ offline compute timing, if measured, is reported as such.
 | 2026-12-22 | Median-pose vector extracted and archived (`results/median_pose.json`, hashes in Section 4.1); index within-activity dev diagnostic added | Closes the Section 4.1 extraction item; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
 | 2026-12-22 | Round 9: `src/features.py` hash updated; optional dead-channel detection+imputation added default-off (bit-identical when off), release provenance gate, index latency<=150ms dev analysis | Deployment robustness; frozen pipeline unchanged unless flag explicitly enabled and recorded; no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
 | 2026-12-22 | Round 10: `src/features.py` hash updated; `sensor_channels` scoping added so dead-channel detection+imputation for the 3-sensor model reads only channels [2, 3, 6] (previous ridge3 imputation leaked the four non-sensor channels; those numbers withdrawn and rerun sensor-only, docs/DEAD_CHANNEL.md); automatic detection validated end to end on raw dev recordings | Correctness fix to an opt-in, default-off path; frozen pipeline bit-identical with the flag off (unit-tested); no hypothesis/endpoint/margin change; still unregistered, no data collected | — |
+| 2026-12-22 | Round 11: `src/features.py` hash updated; intermittent-dropout handling added to the opt-in dead-channel path (sample-level mask + live-sample features, imputation only >75% dead; `dead_partial=False` reproduces round-9/10 behaviour), intermittent dropout validation (50-150 ms bursts) and streaming-style end-to-end latency replay of the frozen models added as dev analyses | Deployment robustness; frozen pipeline bit-identical with `dead_channel=False` (unit-tested); no hypothesis/endpoint/margin change; still unregistered, no data collected | — |

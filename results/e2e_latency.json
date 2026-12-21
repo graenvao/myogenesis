@@ -1,0 +1,627 @@
+{
+  "generated_at": "2026-12-21T18:52:13.724355+00:00",
+  "protocol": [
+    "batch=1 streaming-style replay: one 200 ms window at a time, 50 ms stride (20 Hz), raw segment -> 8 primary joint angles, timed with time.perf_counter_ns around the full pipeline call",
+    "1000 windows per pipeline after 50 warmup windows (warmup reuses the first windows of the sequence and is not timed); pipelines are interleaved in rotating blocks of 50 windows over the same window sequence, so shared-VM contention bursts are spread across pipelines rather than landing on one",
+    "data: real recorded raw EMG, one dev subject (1), evenly spaced windows over that subject's recordings",
+    "frozen weights throughout: models/frozen_ridge7.npz, frozen_ridge3.npz (primary-8 slice), models/final_gru/gru7_seed{0,1,2}.npz and gru3_clean_seed{0,1,2}.npz; ensemble = unweighted 3-seed mean per results/final_gru_freeze.json, features extracted once per window",
+    "numpy GRU forward (no torch on this VM): standardise, Linear(d_in,96), exact-erf GELU, 1-layer GRU(96,96) over 8 timesteps with PyTorch gate order r/z/n, Linear(96,8) on last hidden state, de-standardise; dropout off",
+    "GRU features copied from scripts/latency_benchmark.py gru_feats: naive per-window re-filtering (3 causal Butterworth bandpasses, sosfilt from zero state over the 200 samples), 8x25 ms covariance/log-trace + log RMS/MAV/WL; 3ch sliced before filtering",
+    "ridge pipelines include dead-channel detection cost: whole-window detect_dead_segment plus intermittent dead_sample_mask, scoped to the model's sensors (segment-local; a stream implementation would carry constant-run state across windows); GRU pipelines do not include it",
+    "filter coefficients, covariance index arrays and transposed weights precomputed once at load, not timed; model/data load time excluded from per-window timing",
+    "backlog simulation: windows arrive every 50 ms, single FIFO server, measured compute times replayed in sequence",
+    "Python garbage collection left enabled during timing (deployment-realistic jitter, not a tuned benchmark)",
+    "supplementary p10 / best-block-median estimators are reported alongside the full distribution because this shared VM's tail is dominated by CPU-quota and neighbour contention stalls, not pipeline cost; deadline-miss and backlog figures under contention are upper bounds for this VM, not intrinsic pipeline properties - rerun on a quiet machine for the tail"
+  ],
+  "caveats": [
+    "NOT a real-time or hardware claim: no sensor acquisition, transport, OS scheduling, or rendering latency is included; this is offline compute timing only",
+    "VM shared CPU with a numpy GRU forward, not Revo's laptop and not torch; absolute ms will differ elsewhere and p99/max include neighbour noise on the shared VM",
+    "algorithmic latency dominates: 200 ms trailing window + 100 ms lag; compute fitting the 50 ms stride does not make the prediction describe the present instant (see latency_budget_ms definitions per pipeline)",
+    "naive per-window re-filtering from zero state is an upper bound on GRU feature cost and differs from training-time extraction (filter state carried over the recording); a streaming filter-state implementation would be cheaper and would change the features slightly",
+    "dead-channel detection cost is included in the ridge pipelines but imputation is not timed; on clean windows imputation is a no-op copy, on dead windows it would add a small feature-level cost not measured here",
+    "GRU pipelines include no dead-channel detection or handling; their robustness to a dead channel is a separate question from their latency",
+    "one dev subject's recordings, one run; rotating-block interleaving mitigates but does not eliminate contention/cache/order effects on this shared VM",
+    "output sanity checks finiteness and plausible angle range only; no accuracy is measured or claimed, and offline MAE (zero-phase-filtered ground truth upstream) does not demonstrate real-time MAE",
+    "stride quantisation (waiting up to 50 ms for the next window end) and any downstream smoothing are excluded from the latency budget"
+  ],
+  "algorithmic_latency": {
+    "window_ms": 200,
+    "lag_ms": 100,
+    "stride_ms": 50,
+    "note": "prediction timestamped t uses EMG from [t-300ms, t-100ms]; compute must fit the 50 ms stride to sustain 20 Hz without backlog"
+  },
+  "hardware": {
+    "platform": "Linux-7.0.0-58-generic-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64",
+    "cpu_model": "AMD EPYC 9D25 126-Core Processor",
+    "cpu_count_logical": 4,
+    "cpu_affinity_count": 4,
+    "load_average_at_start": [
+      1.279296875,
+      4.68359375,
+      3.56591796875
+    ],
+    "python_version": "3.12.3",
+    "numpy_version": "1.26.4",
+    "scipy_version": "1.11.4",
+    "torch": "not installed on this VM; numpy forward only",
+    "thread_env": {
+      "OMP_NUM_THREADS": null,
+      "OPENBLAS_NUM_THREADS": null,
+      "MKL_NUM_THREADS": null,
+      "NUMEXPR_NUM_THREADS": null,
+      "VECLIB_MAXIMUM_THREADS": null
+    },
+    "threadpool_info": null,
+    "note": "shared VM CPU, not Revo's laptop (RTX 4050); absolute ms are machine-specific and subject to neighbour noise, ratios and deadline headroom are the portable part",
+    "load_average_at_end": [
+      1.41015625,
+      4.29638671875,
+      3.48193359375
+    ]
+  },
+  "data_source": {
+    "type": "real_recorded_dev_raw_emg",
+    "subject": 1,
+    "subject_is_dev": true,
+    "test_subjects_loaded": false,
+    "n_recordings": 26,
+    "total_windows_available_at_stride": 5505,
+    "window_selection": "evenly spaced over all of the subject's recordings in recording order, 50 ms stride, windows never cross a recording boundary",
+    "raw_emg_sd_device_units": 0.060804308816477866,
+    "raw_emg_mean_device_units": -0.0011549408634548399,
+    "load_time_s_excluded_from_timing": 9.64545697299991
+  },
+  "n_windows_per_pipeline": 1000,
+  "warmup_windows_per_pipeline": 50,
+  "sanity_checks": {
+    "gru_math_self_check": {
+      "passed": true,
+      "max_abs_diff_deg_vs_naive_float64": 6.310608346993263e-08,
+      "note": "random small weights (d_in=5, hidden=4); verifies gate order r/z/n, exact-erf GELU, standardisation and the precomputed input-projection indexing. Not a torch cross-check (no torch on this VM)."
+    }
+  },
+  "pipelines": {
+    "ridge7": {
+      "description": "frozen ridge, 7ch, whole-window + intermittent sample-level dead detection on 200x7 included",
+      "compute_ms": {
+        "mean_ms": 0.8978239579999999,
+        "p50_ms": 0.3620095,
+        "p95_ms": 0.7004205,
+        "p99_ms": 3.1048621899999946,
+        "max_ms": 58.865151,
+        "min_ms": 0.329435,
+        "jitter_p95_minus_p50_ms": 0.338411,
+        "n_windows": 1000,
+        "p10_ms": 0.3381831,
+        "best_block_median_ms": 0.34803300000000004,
+        "median_block_median_ms": 0.35920025
+      },
+      "deadline": {
+        "stride_ms": 50,
+        "compute_miss_rate": 0.007,
+        "compute_misses": 7,
+        "headroom_p95_ms": 49.2995795
+      },
+      "sustained_throughput_windows_per_sec_at_mean_compute": 1113.804093875606,
+      "backlog_simulation": {
+        "arrival_stride_ms": 50,
+        "server": "single FIFO, one window at a time, no dropping",
+        "max_backlog_wait_ms": 8.86515099999815,
+        "mean_backlog_wait_ms": 0.02995879799999466,
+        "windows_that_waited": 7,
+        "max_completion_delay_ms": 58.86515099999815,
+        "final_backlog_wait_ms": 0.0,
+        "backlog_grows_unboundedly": false,
+        "simulated_deadline_miss_rate": 0.007,
+        "note": "deadline = result ready before the next window arrives (arrival + 50 ms), queueing included"
+      },
+      "latency_budget_ms": {
+        "window_ms": 200,
+        "lag_ms": 100,
+        "algorithmic_window_plus_lag_ms": 300,
+        "compute_p50_ms": 0.3620095,
+        "compute_p95_ms": 0.7004205,
+        "effective_delay_p50_ms": 300.3620095,
+        "effective_delay_p95_ms": 300.7004205,
+        "newest_sample_age_at_result_p95_ms": 100.7004205,
+        "ready_relative_to_described_timestamp_p95_ms": -99.2995795,
+        "definitions": "effective_delay = window + lag + compute (age of the oldest EMG sample in the window when the result is ready, compute starting when the newest sample arrives). The result describes the angle timestamped lag_ms after the newest sample, so it is ready (lag - compute) ms before that timestamp when compute < lag; ready_relative_to_described_timestamp is negative in that case. Stride quantisation (up to 50 ms waiting for the next window end) is not included."
+      },
+      "dead_channel_detection_included": true,
+      "dead_windows_observed": 3,
+      "output_sanity": {
+        "all_finite": true,
+        "min_deg": -23.991166954969746,
+        "max_deg": 80.0137398667352,
+        "mean_deg": 35.02767474671817,
+        "fraction_within_minus20_to_120_deg": 0.999625,
+        "first_window_angles_deg": [
+          18.208040687795318,
+          27.52200299217992,
+          26.512968700932177,
+          32.996788122262764,
+          12.885315090089087,
+          38.17424307110682,
+          12.586829824120489,
+          30.42121404681793
+        ],
+        "note": "sanity only (finite, plausible range); no accuracy measured or claimed"
+      }
+    },
+    "ridge3": {
+      "description": "frozen ridge, channels [2,3,6], whole-window + intermittent sample-level dead detection scoped to its 3 sensors",
+      "compute_ms": {
+        "mean_ms": 1.013344061,
+        "p50_ms": 0.28288,
+        "p95_ms": 0.8894455999999987,
+        "p99_ms": 42.67699437999998,
+        "max_ms": 56.817824,
+        "min_ms": 0.257136,
+        "jitter_p95_minus_p50_ms": 0.6065655999999987,
+        "n_windows": 1000,
+        "p10_ms": 0.2629539,
+        "best_block_median_ms": 0.27247449999999995,
+        "median_block_median_ms": 0.28091725
+      },
+      "deadline": {
+        "stride_ms": 50,
+        "compute_miss_rate": 0.007,
+        "compute_misses": 7,
+        "headroom_p95_ms": 49.1105544
+      },
+      "sustained_throughput_windows_per_sec_at_mean_compute": 986.8316581568242,
+      "backlog_simulation": {
+        "arrival_stride_ms": 50,
+        "server": "single FIFO, one window at a time, no dropping",
+        "max_backlog_wait_ms": 6.817823999999746,
+        "mean_backlog_wait_ms": 0.029673790000000734,
+        "windows_that_waited": 7,
+        "max_completion_delay_ms": 56.817823999999746,
+        "final_backlog_wait_ms": 0.0,
+        "backlog_grows_unboundedly": false,
+        "simulated_deadline_miss_rate": 0.007,
+        "note": "deadline = result ready before the next window arrives (arrival + 50 ms), queueing included"
+      },
+      "latency_budget_ms": {
+        "window_ms": 200,
+        "lag_ms": 100,
+        "algorithmic_window_plus_lag_ms": 300,
+        "compute_p50_ms": 0.28288,
+        "compute_p95_ms": 0.8894455999999987,
+        "effective_delay_p50_ms": 300.28288,
+        "effective_delay_p95_ms": 300.8894456,
+        "newest_sample_age_at_result_p95_ms": 100.8894456,
+        "ready_relative_to_described_timestamp_p95_ms": -99.1105544,
+        "definitions": "effective_delay = window + lag + compute (age of the oldest EMG sample in the window when the result is ready, compute starting when the newest sample arrives). The result describes the angle timestamped lag_ms after the newest sample, so it is ready (lag - compute) ms before that timestamp when compute < lag; ready_relative_to_described_timestamp is negative in that case. Stride quantisation (up to 50 ms waiting for the next window end) is not included."
+      },
+      "dead_channel_detection_included": true,
+      "dead_windows_observed": 0,
+      "output_sanity": {
+        "all_finite": true,
+        "min_deg": -22.5139448912014,
+        "max_deg": 75.93079348785614,
+        "mean_deg": 35.87238142710592,
+        "fraction_within_minus20_to_120_deg": 0.99975,
+        "first_window_angles_deg": [
+          24.659868119451126,
+          32.5763572616749,
+          31.025767974153823,
+          38.39044230089918,
+          19.549844458724486,
+          43.80536999085982,
+          17.625583536088634,
+          39.64050353327701
+        ],
+        "note": "sanity only (finite, plausible range); no accuracy measured or claimed"
+      }
+    },
+    "gru7_seed0": {
+      "description": "frozen final GRU 7ch seed 0, numpy forward, d_in=108",
+      "compute_ms": {
+        "mean_ms": 4.590321387,
+        "p50_ms": 1.95925,
+        "p95_ms": 5.665885149999971,
+        "p99_ms": 57.01993379,
+        "max_ms": 63.484245,
+        "min_ms": 1.815068,
+        "jitter_p95_minus_p50_ms": 3.706635149999971,
+        "n_windows": 1000,
+        "p10_ms": 1.8485979,
+        "best_block_median_ms": 1.8689149999999999,
+        "median_block_median_ms": 1.9570945
+      },
+      "deadline": {
+        "stride_ms": 50,
+        "compute_miss_rate": 0.037,
+        "compute_misses": 37,
+        "headroom_p95_ms": 44.33411485000003
+      },
+      "sustained_throughput_windows_per_sec_at_mean_compute": 217.84967014119005,
+      "backlog_simulation": {
+        "arrival_stride_ms": 50,
+        "server": "single FIFO, one window at a time, no dropping",
+        "max_backlog_wait_ms": 13.484244999999646,
+        "mean_backlog_wait_ms": 0.19309129100000325,
+        "windows_that_waited": 37,
+        "max_completion_delay_ms": 63.484244999999646,
+        "final_backlog_wait_ms": 0.0,
+        "backlog_grows_unboundedly": false,
+        "simulated_deadline_miss_rate": 0.037,
+        "note": "deadline = result ready before the next window arrives (arrival + 50 ms), queueing included"
+      },
+      "latency_budget_ms": {
+        "window_ms": 200,
+        "lag_ms": 100,
+        "algorithmic_window_plus_lag_ms": 300,
+        "compute_p50_ms": 1.95925,
+        "compute_p95_ms": 5.665885149999971,
+        "effective_delay_p50_ms": 301.95925,
+        "effective_delay_p95_ms": 305.66588514999995,
+        "newest_sample_age_at_result_p95_ms": 105.66588514999997,
+        "ready_relative_to_described_timestamp_p95_ms": -94.33411485000003,
+        "definitions": "effective_delay = window + lag + compute (age of the oldest EMG sample in the window when the result is ready, compute starting when the newest sample arrives). The result describes the angle timestamped lag_ms after the newest sample, so it is ready (lag - compute) ms before that timestamp when compute < lag; ready_relative_to_described_timestamp is negative in that case. Stride quantisation (up to 50 ms waiting for the next window end) is not included."
+      },
+      "dead_channel_detection_included": false,
+      "dead_windows_observed": null,
+      "output_sanity": {
+        "all_finite": true,
+        "min_deg": -19.931434631347656,
+        "max_deg": 92.35678100585938,
+        "mean_deg": 34.738520092010496,
+        "fraction_within_minus20_to_120_deg": 1.0,
+        "first_window_angles_deg": [
+          18.741994857788086,
+          36.77783966064453,
+          28.593116760253906,
+          44.60823440551758,
+          14.40556526184082,
+          48.53117370605469,
+          15.706192016601562,
+          39.57884216308594
+        ],
+        "note": "sanity only (finite, plausible range); no accuracy measured or claimed"
+      }
+    },
+    "gru7_ensemble3": {
+      "description": "frozen prediction: mean of gru7 seeds 0/1/2, features extracted once, d_in=108",
+      "compute_ms": {
+        "mean_ms": 7.2235779110000005,
+        "p50_ms": 3.1043315,
+        "p95_ms": 52.76469559999998,
+        "p99_ms": 60.011371000000004,
+        "max_ms": 66.929324,
+        "min_ms": 2.855593,
+        "jitter_p95_minus_p50_ms": 49.66036409999998,
+        "n_windows": 1000,
+        "p10_ms": 2.914158,
+        "best_block_median_ms": 2.932779,
+        "median_block_median_ms": 3.1751977499999997
+      },
+      "deadline": {
+        "stride_ms": 50,
+        "compute_miss_rate": 0.064,
+        "compute_misses": 64,
+        "headroom_p95_ms": -2.764695599999982
+      },
+      "sustained_throughput_windows_per_sec_at_mean_compute": 138.43555261959713,
+      "backlog_simulation": {
+        "arrival_stride_ms": 50,
+        "server": "single FIFO, one window at a time, no dropping",
+        "max_backlog_wait_ms": 16.929324000000634,
+        "mean_backlog_wait_ms": 0.41676962199997986,
+        "windows_that_waited": 64,
+        "max_completion_delay_ms": 66.92932400000063,
+        "final_backlog_wait_ms": 0.0,
+        "backlog_grows_unboundedly": false,
+        "simulated_deadline_miss_rate": 0.064,
+        "note": "deadline = result ready before the next window arrives (arrival + 50 ms), queueing included"
+      },
+      "latency_budget_ms": {
+        "window_ms": 200,
+        "lag_ms": 100,
+        "algorithmic_window_plus_lag_ms": 300,
+        "compute_p50_ms": 3.1043315,
+        "compute_p95_ms": 52.76469559999998,
+        "effective_delay_p50_ms": 303.1043315,
+        "effective_delay_p95_ms": 352.7646956,
+        "newest_sample_age_at_result_p95_ms": 152.76469559999998,
+        "ready_relative_to_described_timestamp_p95_ms": -47.23530440000002,
+        "definitions": "effective_delay = window + lag + compute (age of the oldest EMG sample in the window when the result is ready, compute starting when the newest sample arrives). The result describes the angle timestamped lag_ms after the newest sample, so it is ready (lag - compute) ms before that timestamp when compute < lag; ready_relative_to_described_timestamp is negative in that case. Stride quantisation (up to 50 ms waiting for the next window end) is not included."
+      },
+      "dead_channel_detection_included": false,
+      "dead_windows_observed": null,
+      "output_sanity": {
+        "all_finite": true,
+        "min_deg": -13.971943855285645,
+        "max_deg": 87.93341064453125,
+        "mean_deg": 35.276472332702745,
+        "fraction_within_minus20_to_120_deg": 1.0,
+        "first_window_angles_deg": [
+          19.1556339263916,
+          36.906219482421875,
+          29.214019775390625,
+          43.54325485229492,
+          15.326027870178223,
+          48.3228874206543,
+          16.212080001831055,
+          40.34952926635742
+        ],
+        "note": "sanity only (finite, plausible range); no accuracy measured or claimed"
+      }
+    },
+    "gru3_clean_seed0": {
+      "description": "frozen final GRU clean 3ch [2,3,6] seed 0, numpy forward, d_in=30, channels sliced before filtering",
+      "compute_ms": {
+        "mean_ms": 4.069797626,
+        "p50_ms": 1.8049635,
+        "p95_ms": 4.6484235499999995,
+        "p99_ms": 56.14476893,
+        "max_ms": 61.344458,
+        "min_ms": 1.690922,
+        "jitter_p95_minus_p50_ms": 2.8434600499999996,
+        "n_windows": 1000,
+        "p10_ms": 1.7332018999999999,
+        "best_block_median_ms": 1.751999,
+        "median_block_median_ms": 1.7980530000000001
+      },
+      "deadline": {
+        "stride_ms": 50,
+        "compute_miss_rate": 0.035,
+        "compute_misses": 35,
+        "headroom_p95_ms": 45.35157645
+      },
+      "sustained_throughput_windows_per_sec_at_mean_compute": 245.71246334497715,
+      "backlog_simulation": {
+        "arrival_stride_ms": 50,
+        "server": "single FIFO, one window at a time, no dropping",
+        "max_backlog_wait_ms": 11.344457999999577,
+        "mean_backlog_wait_ms": 0.15105756099998188,
+        "windows_that_waited": 35,
+        "max_completion_delay_ms": 61.34445799999958,
+        "final_backlog_wait_ms": 0.0,
+        "backlog_grows_unboundedly": false,
+        "simulated_deadline_miss_rate": 0.035,
+        "note": "deadline = result ready before the next window arrives (arrival + 50 ms), queueing included"
+      },
+      "latency_budget_ms": {
+        "window_ms": 200,
+        "lag_ms": 100,
+        "algorithmic_window_plus_lag_ms": 300,
+        "compute_p50_ms": 1.8049635,
+        "compute_p95_ms": 4.6484235499999995,
+        "effective_delay_p50_ms": 301.8049635,
+        "effective_delay_p95_ms": 304.64842355,
+        "newest_sample_age_at_result_p95_ms": 104.64842355,
+        "ready_relative_to_described_timestamp_p95_ms": -95.35157645,
+        "definitions": "effective_delay = window + lag + compute (age of the oldest EMG sample in the window when the result is ready, compute starting when the newest sample arrives). The result describes the angle timestamped lag_ms after the newest sample, so it is ready (lag - compute) ms before that timestamp when compute < lag; ready_relative_to_described_timestamp is negative in that case. Stride quantisation (up to 50 ms waiting for the next window end) is not included."
+      },
+      "dead_channel_detection_included": false,
+      "dead_windows_observed": null,
+      "output_sanity": {
+        "all_finite": true,
+        "min_deg": -7.749467849731445,
+        "max_deg": 77.27958679199219,
+        "mean_deg": 35.859655964016916,
+        "fraction_within_minus20_to_120_deg": 1.0,
+        "first_window_angles_deg": [
+          21.81929588317871,
+          40.91197204589844,
+          32.87797164916992,
+          46.61009979248047,
+          19.032764434814453,
+          52.016578674316406,
+          17.909900665283203,
+          44.28061294555664
+        ],
+        "note": "sanity only (finite, plausible range); no accuracy measured or claimed"
+      }
+    },
+    "gru3_clean_ensemble3": {
+      "description": "frozen prediction: mean of gru3_clean seeds 0/1/2, features extracted once, d_in=30",
+      "compute_ms": {
+        "mean_ms": 6.914703590000001,
+        "p50_ms": 2.957641,
+        "p95_ms": 52.3672446,
+        "p99_ms": 59.03307616,
+        "max_ms": 72.532087,
+        "min_ms": 2.675151,
+        "jitter_p95_minus_p50_ms": 49.4096036,
+        "n_windows": 1000,
+        "p10_ms": 2.7183979000000003,
+        "best_block_median_ms": 2.762358,
+        "median_block_median_ms": 3.014116
+      },
+      "deadline": {
+        "stride_ms": 50,
+        "compute_miss_rate": 0.058,
+        "compute_misses": 58,
+        "headroom_p95_ms": -2.3672445999999994
+      },
+      "sustained_throughput_windows_per_sec_at_mean_compute": 144.6193588755118,
+      "backlog_simulation": {
+        "arrival_stride_ms": 50,
+        "server": "single FIFO, one window at a time, no dropping",
+        "max_backlog_wait_ms": 22.532086999999592,
+        "mean_backlog_wait_ms": 0.3992998259999873,
+        "windows_that_waited": 58,
+        "max_completion_delay_ms": 72.53208699999959,
+        "final_backlog_wait_ms": 0.0,
+        "backlog_grows_unboundedly": false,
+        "simulated_deadline_miss_rate": 0.058,
+        "note": "deadline = result ready before the next window arrives (arrival + 50 ms), queueing included"
+      },
+      "latency_budget_ms": {
+        "window_ms": 200,
+        "lag_ms": 100,
+        "algorithmic_window_plus_lag_ms": 300,
+        "compute_p50_ms": 2.957641,
+        "compute_p95_ms": 52.3672446,
+        "effective_delay_p50_ms": 302.957641,
+        "effective_delay_p95_ms": 352.3672446,
+        "newest_sample_age_at_result_p95_ms": 152.3672446,
+        "ready_relative_to_described_timestamp_p95_ms": -47.6327554,
+        "definitions": "effective_delay = window + lag + compute (age of the oldest EMG sample in the window when the result is ready, compute starting when the newest sample arrives). The result describes the angle timestamped lag_ms after the newest sample, so it is ready (lag - compute) ms before that timestamp when compute < lag; ready_relative_to_described_timestamp is negative in that case. Stride quantisation (up to 50 ms waiting for the next window end) is not included."
+      },
+      "dead_channel_detection_included": false,
+      "dead_windows_observed": null,
+      "output_sanity": {
+        "all_finite": true,
+        "min_deg": -5.601741313934326,
+        "max_deg": 78.40558624267578,
+        "mean_deg": 35.93256392284948,
+        "fraction_within_minus20_to_120_deg": 1.0,
+        "first_window_angles_deg": [
+          21.521894454956055,
+          40.96395492553711,
+          32.7452278137207,
+          46.7947883605957,
+          18.685392379760742,
+          51.90647888183594,
+          17.618118286132812,
+          43.951290130615234
+        ],
+        "note": "sanity only (finite, plausible range); no accuracy measured or claimed"
+      }
+    }
+  },
+  "components_ms": {
+    "dead_detection_200x7": {
+      "mean_ms": 0.088020007,
+      "p50_ms": 0.079289,
+      "p95_ms": 0.1073215,
+      "p99_ms": 0.22605433,
+      "max_ms": 1.23672,
+      "min_ms": 0.077055,
+      "jitter_p95_minus_p50_ms": 0.028032500000000002,
+      "n_windows": 1000,
+      "p10_ms": 0.0781961,
+      "best_block_median_ms": 0.0783675,
+      "median_block_median_ms": 0.079234
+    },
+    "partial_dead_sample_mask_200x7": {
+      "mean_ms": 0.5815105010000001,
+      "p50_ms": 0.20621499999999998,
+      "p95_ms": 0.2988350999999997,
+      "p99_ms": 1.1142053599999964,
+      "max_ms": 54.739639,
+      "min_ms": 0.19311,
+      "jitter_p95_minus_p50_ms": 0.0926200999999997,
+      "n_windows": 1000,
+      "p10_ms": 0.1965341,
+      "best_block_median_ms": 0.201208,
+      "median_block_median_ms": 0.205804
+    },
+    "partial_dead_sample_mask_200x3": {
+      "mean_ms": 0.399637297,
+      "p50_ms": 0.1349025,
+      "p95_ms": 0.17134914999999992,
+      "p99_ms": 0.31991877999999996,
+      "max_ms": 54.332608,
+      "min_ms": 0.130737,
+      "jitter_p95_minus_p50_ms": 0.036446649999999914,
+      "n_windows": 1000,
+      "p10_ms": 0.13236699999999998,
+      "best_block_median_ms": 0.1332955,
+      "median_block_median_ms": 0.13483475
+    },
+    "ridge7_features_only": {
+      "mean_ms": 0.153403947,
+      "p50_ms": 0.043084,
+      "p95_ms": 0.05677449999999999,
+      "p99_ms": 0.09272906999999991,
+      "max_ms": 59.250811,
+      "min_ms": 0.042013,
+      "jitter_p95_minus_p50_ms": 0.013690499999999994,
+      "n_windows": 1000,
+      "p10_ms": 0.042574,
+      "best_block_median_ms": 0.0425895,
+      "median_block_median_ms": 0.0430575
+    },
+    "gru7_features_only": {
+      "mean_ms": 2.827635099,
+      "p50_ms": 1.3012315,
+      "p95_ms": 2.5526385999999937,
+      "p99_ms": 55.730714060000004,
+      "max_ms": 62.960207,
+      "min_ms": 1.248357,
+      "jitter_p95_minus_p50_ms": 1.2514070999999936,
+      "n_windows": 1000,
+      "p10_ms": 1.2757440000000002,
+      "best_block_median_ms": 1.284326,
+      "median_block_median_ms": 1.2973305
+    },
+    "gru3_clean_features_only": {
+      "mean_ms": 2.76569524,
+      "p50_ms": 1.218817,
+      "p95_ms": 2.5851879999999987,
+      "p99_ms": 53.684748379999995,
+      "max_ms": 60.773911,
+      "min_ms": 1.185392,
+      "jitter_p95_minus_p50_ms": 1.3663709999999987,
+      "n_windows": 1000,
+      "p10_ms": 1.1960529,
+      "best_block_median_ms": 1.2037095,
+      "median_block_median_ms": 1.21911025
+    }
+  },
+  "laptop_torch_benchmark_reference": {
+    "source": "results/latency_results.json",
+    "hardware": {
+      "platform": "Windows-10-10.0.26300-SP0",
+      "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+      "cpu_count_logical": 20,
+      "torch_version": "2.5.1+cu121",
+      "torch_cpu_threads": 14,
+      "cuda_available": true,
+      "gpu": "NVIDIA GeForce RTX 4050 Laptop GPU"
+    },
+    "end_to_end": {
+      "ridge7_cpu": {
+        "mean_ms": 0.11523333300525944,
+        "p50_ms": 0.11264992645010352,
+        "p95_ms": 0.1278199313674122,
+        "min_ms": 0.06510003004223108,
+        "reps": 300
+      },
+      "ridge3_cpu": {
+        "mean_ms": 0.09307700325734913,
+        "p50_ms": 0.10170001769438386,
+        "p95_ms": 0.14230003580451014,
+        "min_ms": 0.057200086303055286,
+        "reps": 300
+      },
+      "gru7_cpu": {
+        "mean_ms": 7.612852999397243,
+        "p50_ms": 7.568700006231666,
+        "p95_ms": 8.579785010078922,
+        "min_ms": 4.131799913011491,
+        "reps": 300
+      },
+      "gru3_clean_cpu": {
+        "mean_ms": 7.189730663473408,
+        "p50_ms": 7.239149999804795,
+        "p95_ms": 8.229860023129731,
+        "min_ms": 3.7445001071318984,
+        "reps": 300
+      },
+      "gru7_gpu": {
+        "mean_ms": 5.4617876664269716,
+        "p50_ms": 5.4980500135570765,
+        "p95_ms": 6.691669957945123,
+        "min_ms": 3.152000019326806,
+        "reps": 300
+      },
+      "gru3_clean_gpu": {
+        "mean_ms": 5.280488999172424,
+        "p50_ms": 5.184900015592575,
+        "p95_ms": 6.386040046345443,
+        "min_ms": 2.7905000606551766,
+        "reps": 300
+      }
+    },
+    "note": "Revo's laptop, torch, random-init GRU, single synthetic segment repeated; NOT directly comparable to the VM numpy frozen-weight numbers above - shown so the two are never quoted interchangeably"
+  },
+  "script_runtime_s": 43.15602372800004
+}

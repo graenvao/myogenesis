@@ -106,11 +106,31 @@ this README and the docs still match those files.
 - **Latency (offline compute benchmark only):** end-to-end raw window →
   8 angles, GRU 7ch 7.61 ms CPU / 5.46 ms RTX 4050; ridge 7ch 0.115 ms
   CPU, measured on recorded windows on one laptop (GRU weights random-init,
-  timing only; no sensor acquisition, OS scheduling, or rendering). That
-  compute fits the 50 ms stride does **not** make this a real-time system:
-  algorithmic latency dominates (200 ms window + 100 ms lag) and no live
-  sensor or closed loop has been run. Source:
-  `results/latency_results.json`.
+  timing only; no sensor acquisition, OS scheduling, or rendering). A
+  streaming-style replay of the **frozen** models (batch=1, 1,000 real
+  dev windows, VM CPU, numpy GRU forward, dead-channel detection
+  included in the ridge pipelines) gives median compute 0.36 ms
+  (ridge7), 0.28 ms (ridge3), 3.10 ms (GRU7 3-seed ensemble),
+  2.96 ms (GRU3 ensemble) per window against the 50 ms stride, with
+  a latency budget of 200 ms window + 100 ms lag + compute; tail
+  figures on the shared VM are contention-dominated and reported as
+  such in the JSON. That compute fits the stride does **not** make
+  this a real-time system: algorithmic latency dominates and no live
+  sensor or closed loop has been run. Sources:
+  `results/latency_results.json`, `results/e2e_latency.json`.
+- **Dead-channel robustness (simulated, dev only):** one whole-session
+  dead channel costs +16.03° (ridge7) / +29.60° (ridge3) unhandled;
+  automatic detection + sensor-scoped imputation caps it at +0.27° /
+  +0.55°. Intermittent 50–150 ms dropouts (periodic, up to 15% duty
+  cycle) are invisible to whole-window detection; sample-level
+  masking + live-sample features cap the residual at ≤ +0.02° for
+  pinned zero/offset/NaN modes and ≤ +0.10° for ×0.01 attenuated
+  bursts, vs up to +1.53° / +29.60° unhandled. Simulated failures on
+  recorded signal only — no real dead electrode, reattachment, or
+  field failure has been measured. Sources:
+  `results/dead_detection_validation.json`,
+  `results/intermittent_dropout_validation.json`,
+  `docs/DEAD_CHANNEL.md`.
 - **Error structure:** GRU 3ch seed-ensemble 15.60° dev LOSO; index finger
   R² ≈ 0 / negative even for GRU 7ch raw; predictions compressed (SD ratio
   0.59–0.74); only 26% of windows under 10° mean error.
